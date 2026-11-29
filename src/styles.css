@@ -1129,3 +1129,29 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .goes-card.goes-near-boundary strong { color: var(--sun); }
 .goes-card.goes-possible-crossing strong { color: var(--bad); }
 .goes-card.goes-nightside strong, .goes-card.goes-no-data strong { color: var(--muted-foreground); }
+
+/* Sun's magnetic field now (SDO/HMI + NOAA regions) */
+.sunmag-topbar { color: var(--field); border-color: color-mix(in oklab, var(--field) 45%, var(--border)); }
+.sunmag-teaser { border-color: color-mix(in oklab, var(--field) 45%, var(--border)); background: color-mix(in oklab, var(--field) 5%, var(--card)); }
+.sunmag-teaser:hover, .sunmag-teaser:focus-visible { border-color: var(--field); }
+.sunmag-teaser > span:first-child, .sunmag-teaser .incoming-teaser-cta { color: var(--field); }
+.sunmag-teaser strong { font-size: 1.1rem; }
+.sunmag-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+@media (max-width: 900px) { .sunmag-grid { grid-template-columns: 1fr; } }
+.sunmag-figure { margin: 0; }
+.sunmag-disk { position: relative; max-width: 100%; aspect-ratio: 1; border-radius: .4rem; overflow: hidden; background: #000; }
+.sunmag-disk img, .sunmag-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sunmag-noimg { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; font-size: .78rem; color: var(--muted-foreground); }
+.sunmag-grid-line { fill: none; stroke: color-mix(in oklab, var(--cyan) 35%, transparent); stroke-width: .7; }
+.sunmag-eq { fill: none; stroke: color-mix(in oklab, var(--cyan) 65%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
+.sunmag-foot { fill: none; stroke: var(--aurora); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.sunmag-foot-dot { fill: var(--aurora); stroke: #000; stroke-width: 1.5; }
+.sunmag-foot-label, .sunmag-region-label, .sunmag-limb-label { font-family: var(--font-mono); font-size: 11px; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+.sunmag-foot-label { fill: var(--aurora); }
+.sunmag-region-label { font-weight: 700; }
+.sunmag-limb-label { fill: var(--muted-foreground); }
+.sunmag-figure figcaption { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: baseline; margin-top: .45rem; font-size: .66rem; color: var(--muted-foreground); max-width: 560px; }
+.forecast-overview.sunmag-cards { grid-template-columns: 1fr; }
+.sunmag-swatch { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; vertical-align: middle; }
+.sunmag-near { color: var(--aurora); }
+.sunmag-table td small, .sunmag-table th small { color: var(--muted-foreground); }

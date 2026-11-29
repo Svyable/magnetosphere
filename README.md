@@ -79,6 +79,17 @@ Each run writes a UTC, source-attributed **feed-health.json** and a Markdown rep
 
 **Interpretation:** This is a check from one GitHub-hosted runner, **not** global service monitoring; an unreachable feed does not prove a worldwide outage. It validates URL availability, JSON shape and source timestamp freshness—not browser CORS, image content, WebGL, physical accuracy of the Shue model, or an operational forecast. A recent NASA EPIC image is labeled **released**, never live; NOAA GOES image HTTP Last-Modified is *not* assumed to be acquisition time. The on-screen **Data Passport** provides a corresponding user-visible source/freshness ledger.
 
+## The Sun's magnetic field now (`S`)
+
+Every flare, CME and solar energetic particle event starts in the Sun's magnetic field. The **☉ Sun's field** panel shows it as it is today:
+
+- **NASA SDO/HMI's latest magnetogram** (white = field out of the Sun, black = into it), greyscale or colour, refreshed by NASA about every 15 minutes.
+- **NOAA's numbered active regions** drawn on that disk, coloured by their **Mount Wilson magnetic class** (α simple → βγδ most flare-productive). Positions come from NOAA's Carrington longitudes and the central-meridian longitude for the moment shown, so they turn with the Sun; on 2026-11-29 all four listed regions landed within ~3° of the strong-field patches in the 13:30 UTC magnetogram.
+- **Earth's magnetic footpoint** on the Sun — the Parker-spiral estimate from the measured L1 solar-wind speed (~60° W at 400 km/s). Regions near it are best placed to send energetic particles to Earth; real connectivity often differs by tens of degrees.
+- A per-region table (position now, class, spots and area with change over the file, NOAA C/M/X probabilities, flares, days to the west limb) and NOAA's whole-Sun 3-day flare and proton probabilities.
+
+Code: `src/lib/space/sun-mag.ts` (tested on real NOAA fixtures, Meeus examples and the HMI cross-check), `SunMagnetic.tsx`.
+
 ## Grid & GEO: hidden instruments (`W`)
 
 Two NOAA products that public space-weather sites rarely surface, shown on the 3D globe and in the **⚡ Grid & GEO** panel:

@@ -4,6 +4,7 @@ import { FORECAST_URLS, parseKpForecast, parseGeomagBulletin, parse27DayOutlook 
 import { OPS_URLS, parseAlerts, parseThreeDayForecast } from "./ops";
 import { EFIELD_INDEX_URL, efieldStats, efieldUrls, parseEfield, pickEvery } from "./geoelectric";
 import { GOES_MAG_URLS, parseGoesLongitudes, parseGoesMag } from "./goes-mag";
+import { parseRegions, parseSolarProbabilities, SUN_URLS } from "./sun-mag";
 import { ENLIL_URL, parseEnlil } from "./enlil";
 import { ARCHIVE_BASE, parseCmeArchive } from "./ccmc";
 import { useQuery } from "@tanstack/react-query";
@@ -228,4 +229,16 @@ export const useCmeArchive = () =>
       return parseCmeArchive(await r.json());
     },
     refetchInterval: 15 * 60_000, refetchOnWindowFocus: false, retry: 1, staleTime: 10 * 60_000,
+  });
+
+/** NOAA active regions (daily, with magnetic classes) and 3-day whole-disk flare/proton probabilities. */
+export const useSunMagnetic = (enabled: boolean) =>
+  useQuery({
+    queryKey: ["noaa-solar-regions"], enabled,
+    queryFn: async () => {
+      const [r, p] = await Promise.allSettled([getJson(SUN_URLS.regions), getJson(SUN_URLS.probabilities)]);
+      if (r.status !== "fulfilled") throw new Error("NOAA solar region list unavailable");
+      return { rows: parseRegions(r.value), probs: p.status === "fulfilled" ? parseSolarProbabilities(p.value) : null };
+    },
+    refetchInterval: enabled ? 30 * 60_000 : false, refetchOnWindowFocus: false, retry: 1, staleTime: 20 * 60_000,
   });

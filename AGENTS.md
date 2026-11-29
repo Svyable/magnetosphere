@@ -103,3 +103,10 @@ This repository is the dedicated GitHub source workspace. Its code was migrated 
 - The Milky Way map is derived from HYG star counts; describe it as such, never as a photograph.
 - Sun/Moon/planet positions come from astronomy-engine in the J2000 frame, the same frame as the catalogue. Place objects by RA offset from the Sun so the sky stays consistent with the scene's +X Sun.
 
+
+## Sun's magnetic field (`S`)
+- `src/lib/space/sun-mag.ts`: NOAA SWPC `solar_regions.json` is the only source of active-region numbers, positions, Mount Wilson classes and per-region probabilities. Never invent a region or a class; an empty list is "no numbered regions", a failed fetch is "unavailable", not quiet.
+- Place regions by NOAA Carrington longitude and the Meeus central-meridian longitude L0 for the time shown. Do not assume NOAA's `observed_date` is a validity time (it was ~1 day off when checked against HMI). Fall back to rotating the listed location only when the Carrington longitude is missing.
+- The SDO/HMI magnetogram is a separate image (no CORS): show it only as `<img>`, credit "NASA/SDO and the HMI science team", and never sample its pixels in the app.
+- Earth's footpoint is the Parker-spiral estimate (Ω·r/v) from the **measured** L1 speed only; with no live speed, show none. Always say real connectivity can differ by tens of degrees.
+- NOAA whole-Sun probabilities are an official forecast; label them as NOAA's.

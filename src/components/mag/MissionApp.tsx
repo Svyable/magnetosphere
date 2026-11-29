@@ -9,7 +9,8 @@ import { loadPrefs, savePrefs, clearPrefs } from "@/lib/space/prefs";
 import { FIELD_DETAIL_CHOICES, parseFieldDetail, type FieldDetail } from "@/lib/space/visuals";
 import { validateTarget, type Target } from "@/lib/space/explorer";
 import { measuredWindCsv } from "@/lib/space/export";
-import { useHp30, useKp, useMag, useOvation, useWind, useXray, useKpForecast, useSwpcAlerts, useEnlil, useCmeArchive, useGeoelectricLatest, useGoesMag, URLS } from "@/lib/space/data";
+import { useHp30, useKp, useMag, useOvation, useWind, useXray, useKpForecast, useSwpcAlerts, useEnlil, useCmeArchive, useGeoelectricLatest, useGoesMag, useSunMagnetic, URLS } from "@/lib/space/data";
+import { currentRegions, hale } from "@/lib/space/sun-mag";
 import { cmeState, ensemble } from "@/lib/space/ccmc";
 import { outlook as enlilOutlook } from "@/lib/space/enlil";
 import { efieldColorT, efieldStats } from "@/lib/space/geoelectric";
@@ -32,6 +33,7 @@ const TimeAtlas = lazy(() => import("./TimeAtlas"));
 const ForecastCenter = lazy(() => import("./ForecastCenter"));
 const MissionLab = lazy(() => import("./MissionLab"));
 const GridGeo = lazy(() => import("./GridGeo"));
+const SunMagnetic = lazy(() => import("./SunMagnetic"));
 
 const LAYERS: { key: LayerKey; name: string; kind: string; hint: string }[] = [
   { key: "saa", name: "Field strength · SAA", kind: "IGRF-14 model", hint: "Surface total field intensity. Warm = below 32,000 nT; the South Atlantic Anomaly is the weak-field dent where the inner radiation belt dips closest to Earth." },
@@ -116,6 +118,7 @@ export default function MissionApp() {
   const [forecastOpen, setForecastOpen] = useState(() => parseForecastHorizon(initQ.get("forecast")) !== null);
   const [missionLabOpen,setMissionLabOpen] = useState(false);
   const [gridOpen,setGridOpen] = useState(false);
+  const [sunOpen,setSunOpen] = useState(false);
   const [whatIf,setWhatIf] = useState<ScenarioInput|null>(null);
   const [forecastHorizon,setForecastHorizon] = useState<ForecastHorizon>(() => parseForecastHorizon(initQ.get("forecast")) ?? "incoming");
   const [stormFocus,setStormFocus] = useState<number|null>(() => parseStormTarget(initQ.get("storm")));
@@ -192,7 +195,7 @@ export default function MissionApp() {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") {
-        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false);
+        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false); setSunOpen(false);
         return;
       }
       const t = e.target;
@@ -211,6 +214,7 @@ export default function MissionApp() {
       else if (k === "p") setForecastOpen(true);
       else if (k === "m") setMissionLabOpen(true);
       else if (k === "w") setGridOpen(true);
+      else if (k === "s") setSunOpen(true);
       else if (k === "v") setFieldDetail((d) => FIELD_DETAIL_CHOICES[(FIELD_DETAIL_CHOICES.indexOf(d) + 1) % FIELD_DETAIL_CHOICES.length]!);
     };
     window.addEventListener("keydown", onKey);
@@ -268,6 +272,9 @@ export default function MissionApp() {
   const model = shue(P ?? 2, bz ?? 0);
   const efieldQ = useGeoelectricLatest(true);
   const goesQ = useGoesMag(true);
+  const sunQ = useSunMagnetic(true);
+  const sunCur = useMemo(() => (sunQ.data ? currentRegions(sunQ.data.rows) : null), [sunQ.data]);
+  const sunTop = sunCur?.regions[0] ?? null;
   const efieldStatsNow = efieldQ.data ? efieldStats(efieldQ.data.map) : null;
   const efieldPoints = useMemo(() => efieldQ.data ? efieldQ.data.map.points.map(p => [p.lon, p.lat, efieldColorT(p.mag)] as [number, number, number]) : null, [efieldQ.data]);
   const goesStatuses = goesQ.data ? [19, 18].filter(s => goesQ.data!.longitudes.has(s)).map(s => satStatus(goesQ.data!.samples, s, goesQ.data!.longitudes.get(s)!, now)) : [];
@@ -436,6 +443,7 @@ export default function MissionApp() {
           <a className="btn-ghost" href={import.meta.env.BASE_URL+"?broadcast=1"} title="OBS-ready 16:9 always-on space-weather broadcast">◉ Broadcast</a>
           <button className="btn-ghost forecast-topbar" onClick={() => setForecastOpen(true)}>↗ Incoming & future</button>
           <button className="btn-ghost gridgeo-topbar" onClick={() => setGridOpen(true)}>⚡ Grid & GEO</button>
+          <button className="btn-ghost sunmag-topbar" onClick={() => setSunOpen(true)}>☉ Sun's field</button>
           <button className="btn-ghost mlab-topbar" onClick={() => setMissionLabOpen(true)}>⌖ Mission Lab</button>
           <button className="btn-ghost" onClick={() => setGalleryOpen(true)}>◉ Eyes on Earth</button>
           <button className="btn-ghost" onClick={() => setFieldOpen(true)}>⌖ Field explorer</button>
@@ -555,6 +563,12 @@ export default function MissionApp() {
             <small>{efieldStatsNow ? `Strongest US grid E-field · ${Math.abs(efieldStatsNow.max.lat).toFixed(1)}°N ${Math.abs(efieldStatsNow.max.lon).toFixed(1)}°W` : "Geoelectric field under the power grid"}{goesStatuses.length ? " · " + goesStatuses.map(s => `GOES-${s.sat} ${s.state === "inside" ? "inside" : s.state.replace("-", " ")}`).join(", ") : ""}</small>
             <span className="incoming-teaser-cta">See the hidden instruments ↗</span>
           </button>
+          <button type="button" className="gridgeo-teaser sunmag-teaser" onClick={() => setSunOpen(true)} aria-label="Open the Sun's magnetic field now: SDO magnetogram and NOAA active regions">
+            <span>☉ SUN'S MAGNETIC FIELD · NASA SDO / NOAA</span>
+            <strong>{sunTop ? `AR ${sunTop.region} · ${hale(sunTop.magClass).name}` : sunQ.isError ? "Unavailable" : sunCur ? "No numbered regions" : "Loading"}</strong>
+            <small>{sunCur ? `${sunCur.regions.length} active region${sunCur.regions.length === 1 ? "" : "s"} listed${sunQ.data?.probs?.[0] ? ` · NOAA X-flare chance today ${sunQ.data.probs[0].x}%` : ""}` : "Magnetogram, active-region complexity and Earth's footpoint"}</small>
+            <span className="incoming-teaser-cta">See where flares come from ↗</span>
+          </button>
           <h2>Solar wind at L1 <StatusDot s={st.wind} /></h2>
           <p className="sub">{sample ? `Sample ${fmtUtc(sample.t)} · ${sample.windSource ?? "?"} plasma / ${sample.magSource ?? "?"} mag` : "Awaiting valid propagated sample"}</p>
           <div className="metrics">
@@ -633,6 +647,11 @@ export default function MissionApp() {
             onShowGoes={() => { setLayers(l => ({ ...l, goes: true, geo: true, labels: true })); setEarthOnly(false); setPreset("global"); setNonce(n => n + 1); setGridOpen(false); }} />
         </Suspense>
       </Overlay>}
+      {sunOpen && <Overlay title="The Sun's magnetic field · now" onClose={() => setSunOpen(false)} wide>
+        <Suspense fallback={<p role="status">Loading SDO magnetogram and NOAA active regions…</p>}>
+          <SunMagnetic now={now} speed={live && st.wind === "live" && sample ? sample.v : null} />
+        </Suspense>
+      </Overlay>}
       {missionLabOpen && <Overlay title="Earth Mission Lab" onClose={() => setMissionLabOpen(false)} wide>
         <Suspense fallback={<p role="status">Loading mission utilities…</p>}>
           <MissionLab now={now} onClose={() => setMissionLabOpen(false)} site={fieldTarget} onSite={setFieldTarget}
@@ -656,7 +675,7 @@ export default function MissionApp() {
           <div className="guide-shortcuts">
             <p><kbd>1</kbd> Global · <kbd>2</kbd> Earth · <kbd>3</kbd> Tail · <kbd>4</kbd> SAA · <kbd>5</kbd> Arctic</p>
             <p><kbd>L</kbd> Live · <kbd>E</kbd> Earth only · <kbd>F</kbd> Focus · <kbd>G</kbd> Satellite photos · <kbd>I</kbd> Field explorer · <kbd>D</kbd> Data passport</p>
-            <p><kbd>P</kbd> Future NOAA predictions · <kbd>M</kbd> Mission Lab · <kbd>W</kbd> Grid &amp; GEO · <kbd>T</kbd> 4D Time Atlas · <kbd>V</kbd> Cycle field-line detail · <kbd>?</kbd> or <kbd>H</kbd> Help · <kbd>Esc</kbd> Close overlays</p>
+            <p><kbd>P</kbd> Future NOAA predictions · <kbd>M</kbd> Mission Lab · <kbd>W</kbd> Grid &amp; GEO · <kbd>S</kbd> Sun's magnetic field · <kbd>T</kbd> 4D Time Atlas · <kbd>V</kbd> Cycle field-line detail · <kbd>?</kbd> or <kbd>H</kbd> Help · <kbd>Esc</kbd> Close overlays</p>
           </div>
           <div className="guide-actions">
             <button className="btn" role="switch" aria-checked={lowPower} onClick={() => setLowPower((v) => !v)}>{lowPower ? "✓ Low-power mode" : "Low-power mode"}</button>

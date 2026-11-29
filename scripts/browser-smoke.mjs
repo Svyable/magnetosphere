@@ -294,6 +294,17 @@ try {
     await dlg.getByText(/need validation against measured geoelectric fields/i).waitFor();
     await closeOverlay(page);
   });
+  await check("Sun's magnetic field shows NOAA active regions on the SDO disk, or an explicit unavailable state", async () => {
+    await page.getByRole("button", { name: /Sun's field/i }).first().click();
+    const dlg = page.getByRole("dialog", { name: /Sun's magnetic field/i });
+    await dlg.waitFor();
+    await dlg.locator(".sunmag-overlay").waitFor();
+    // Either a region table, an explicit "no numbered regions", or an honest unavailable line.
+    await dlg.locator(".sunmag-table, .ops-clear, .forecast-empty").first().waitFor({ timeout: 30_000 });
+    await dlg.getByText(/courtesy of NASA\/SDO and the HMI science team/i).waitFor();
+    await dlg.getByText(/real magnetic connectivity often differs/i).waitFor();
+    await closeOverlay(page);
+  });
   await check("4D Time Atlas reconstructs 2012 core field and opens 500 Ma evidence", async () => {
     await page.getByRole("button", { name: /4D Time Atlas/i }).click();
     await page.getByRole("dialog", { name: /Temporal Observatory/i }).waitFor({ timeout: 15_000 });
