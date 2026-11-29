@@ -51,6 +51,7 @@ describe("future forecast time and share links",()=>{
   });
   it("parses forecast tabs and valid 3-hour UTC target and preserves the rest of the view",()=>{
     expect(parseForecastHorizon("verify")).toBe("verify");
+    expect(parseForecastHorizon("sw")).toBe("sw");
     expect(parseForecastHorizon("alert")).toBeNull();
     const u=forecastViewUrl("https://svyable.github.io/magnetosphere/?view=earth&detail=quiet","72h",NOW+3*3_600_000);
     expect(new URL(u).searchParams.get("view")).toBe("earth");

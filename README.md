@@ -88,6 +88,17 @@ Two NOAA products that public space-weather sites rarely surface, shown on the 3
 
 Code: `src/lib/space/geoelectric.ts`, `src/lib/space/goes-mag.ts` (tested on real NOAA fixtures against independent calculations), `GridGeo.tsx`, and two Scene layers (`efield`, `goes`; off by default).
 
+## Forecast archive (issued products and CME ensemble)
+
+Complements the [Kp forecast ledger](#forecast-accountability-immutable-public-noaa-prediction-receipts) (which owns the 72-hour Kp forecast, observed Kp and their scoring). The [forecast archive workflow](.github/workflows/forecast-archive.yml) runs hourly and writes to the separate **`forecast-archive` branch** (never `main`):
+
+- every issued NOAA 3-day forecast (G/S/R), 3-day geomagnetic bulletin and 27-day outlook, named by their own `:Issued:` time;
+- WSA–Enlil hourly summaries, snapshotted when the model content changes (NOAA rewrites the file every few minutes even with an unchanged run);
+- every NOAA alert, watch and warning, by month (NOAA's own list only spans about 30 days);
+- a validated copy of NASA CCMC's CME Scoreboard for the last 45 days. CCMC's API is not reachable from browsers, so the site reads this copy from `raw.githubusercontent.com`.
+
+Each product is fetched independently; one failure never blocks the others, and nothing is filled in for a failed product (`latest/manifest.json` records per-product success). The script is `scripts/archive-forecasts.ts`.
+
 ## Public hosting via GitHub Pages
 
 The [Pages workflow](.github/workflows/publish-pages.yml) has a special `GITHUB_PAGES=1` build mode, with the correct `/magnetosphere/` base path and static TanStack Start prerendering. Normal Lovable and local builds retain their original root path and runtime. GitHub Pages was successfully published by [Actions run 44442668882](https://github.com/Svyable/magnetosphere/actions/runs/44442668882). The deployed project address is **https://svyable.github.io/magnetosphere/**. The GitHub Actions workflow (rather than a manually updated `docs/` folder) produces its static artifact and publishes it on successful `main` builds. Check [deployment history](https://github.com/Svyable/magnetosphere/actions/workflows/publish-pages.yml) for newer publish attempts.
@@ -127,11 +138,13 @@ The app fetches NOAA SWPC's independently published products directly into the b
 | 3 days | NOAA published **daily geomagnetic storm probabilities** (active, minor, moderate, strong–extreme) with **bulletin issue UTC** | [NOAA 3-day geomag bulletin](https://services.swpc.noaa.gov/text/3-day-geomag-forecast.txt) | Official issued probabilities, not probabilities reverse-engineered from Kp |
 | In effect now | **NOAA-issued warnings and watches** with validity windows (extensions and cancellations applied; newest geomagnetic watch supersedes older ones), plus threshold **alerts** from the last 24 h. Shown in the sidebar, as a pill on the globe on phones, and at the top of the forecast panel | [NOAA alerts JSON](https://services.swpc.noaa.gov/products/alerts.json) | Official issued messages, never inferred from predicted Kp; a failed fetch reads "not an all-clear" |
 | 3 days | **S1+ solar radiation storm** and **R1–R2 / R3+ radio blackout** probabilities with bulletin issue UTC and NOAA's rationale | [NOAA 3-day forecast](https://services.swpc.noaa.gov/text/3-day-forecast.txt) | Separate G/S/R scales; flare and radiation odds are never derived from Kp |
+| ~4 days ahead (+ ~2.5 days of hindcast) | **WSA–Enlil modelled solar wind at Earth**: speed, density, dynamic pressure and the model's CME-material tracer, with NOAA's **measured L1 plasma laid over the past part of the run** and a live hindcast error (speed/density bias and MAE). Magnetopause standoff is shown for two stated Bz values (0 and −10 nT), not predicted | [NOAA WSA–Enlil time series](https://services.swpc.noaa.gov/json/enlil_time_series.json) | Physics model output. Enlil does not model CME internal field, so **no Bz forecast is shown**; CME timing depends on forecaster-inserted cones; NOAA rewrites the file every few minutes, so its Last-Modified is shown only as "file last rewritten"; the model run time is not stated in the file |
+| Each CME, until it arrives | **CME arrival ensemble**: every independent method's arrival call from NASA CCMC's CME Scoreboard, each with its own error bar, the ensemble median and spread, NOAA Enlil's tracer window on the same strip, and a **track record** scoring each method against the shock actually observed at L1 | [CCMC CME Scoreboard](https://ccmc.gsfc.nasa.gov/CMESB-Earth/) via our hourly archive | Community predictions as submitted; CCMC's own average/median entries are kept out of the member list; the spread is shown, never collapsed into one "official" time |
 | 27 days | Daily highest Kp, Ap and F10.7 outlook with issue timestamp; deliberately separate longer-range tab | [NOAA 27-day outlook](https://services.swpc.noaa.gov/text/27-day-outlook.txt) | Lower-resolution/less reliable outlook, **not** a daily 3D magnetic-field forecast |
 
 If a product fails to load or expires, it is visibly unavailable or marked outdated. There are **no invented forecast values** or assumed confidence intervals. The "G1–G5" indicator is derived from NOAA's **predicted Kp** thresholds and is explicitly *not* an issued official watch or warning. Open [NOAA SWPC](https://www.swpc.noaa.gov/) for safety-critical decisions.
 
-All plots show UTC and source provenance. The 4D historical atlas continues to work, but predicted geomagnetic activity is **not projected onto the 3D Shue magnetopause geometry** without the required forecast wind/IMF inputs. See `src/lib/space/forecast.ts`, `src/lib/space/ops.ts` (issued products and S/R odds, tested against real NOAA fixtures in `src/lib/space/fixtures/`), `ForecastCenter.tsx`, `OfficialProducts.tsx` and corresponding unit/browser tests.
+All plots show UTC and source provenance. The 4D historical atlas continues to work, but predicted geomagnetic activity is **not projected onto the 3D Shue magnetopause geometry** without the required forecast wind/IMF inputs. See `src/lib/space/forecast.ts`, `src/lib/space/ops.ts` (issued products and S/R odds), `src/lib/space/enlil.ts` (model parsing, CME windows and hindcast skill), `ForecastCenter.tsx`, `OfficialProducts.tsx`, `SolarWindAhead.tsx` and their unit/browser tests. Parser tests run against real NOAA products saved in `src/lib/space/fixtures/`; the Enlil hindcast score is checked against an independent calculation on the same data.
 
 ## Arrival Intelligence: measured solar wind that has not yet reached Earth
 
@@ -272,3 +285,14 @@ Priority is **current, non-cancelled, non-superseded warnings** within their val
 If the products fail to load or the last successful download is over 10 minutes old, the ribbon switches to **"NOAA ISSUED-PRODUCT FEED UNAVAILABLE"** and suppresses any prior alert text. Avoid placing automated weather-warning sounds, emergency sirens, or unrelated alerts on the OBS scene.
 
 The telemetry display also adds a **nominal L1-to-Earth transit time** (based on the live measured upstream wind speed). This value is a basic propagation estimate, **not a verified CME arrival time or a promise about when a geomagnetic storm will begin**. NOAA's official alerts page is the authoritative source for alerts and warnings.
+
+
+### Viewer-first 24/7 production: automated camera director and readable destination
+
+The default `?broadcast=1` source now automatically cycles **Earth close-up → full magnetopause → magnetotail → Arctic** every **six minutes**, with a brief soft-dark scene fade to hide abrupt WebGL camera cuts. All views show the *same current sources*, not historical reconstructions or synthetic changes in space weather. The rotating explanatory cards continue independently.
+
+A fixed `shot=earth|global|tail|arctic` query takes precedence for a camera that never cuts automatically. Operators can override this with `director=1`, or disable the tour explicitly with `director=0`. `motion=off` or an operating-system/browser reduced-motion preference disables the tour (and visual orbit) even if `director=1`; both are deliberate accessibility controls.
+
+The 16:9 overlay also prints **`svyable.github.io/magnetosphere`** inside the title-safe lower third. That matters because a YouTube viewer cannot click the website's link merely by seeing it in a video frame. Put the same URL in the eventual stream description and pinned comment if those are available.
+
+The automatic director is a **webpage feature**, not a YouTube stream switcher or recorder; an actual 24/7 broadcast still needs a long-running capture/encoder system.

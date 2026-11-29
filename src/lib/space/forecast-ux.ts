@@ -5,13 +5,13 @@
  */
 import {type KpForecastSlot} from "./forecast";
 
-export type ForecastHorizon = "incoming" | "72h" | "verify" | "27d";
+export type ForecastHorizon = "incoming" | "72h" | "sw" | "verify" | "27d";
 export type ForecastClock = "utc" | "local";
 export const THREE_HOURS_MS = 3 * 3_600_000;
 export const FORECAST_SNAPSHOT_KEY = "magnetosphere.noaa-forecast-snapshot.v1";
 
 export function parseForecastHorizon(value:string|null):ForecastHorizon|null {
-  return value==="incoming" || value==="72h" || value==="verify" || value==="27d" ? value:null;
+  return value==="incoming" || value==="72h" || value==="sw" || value==="verify" || value==="27d" ? value:null;
 }
 export function parseForecastClock(value:string|null):ForecastClock|null {
   return value==="utc" || value==="local" ? value:null;
