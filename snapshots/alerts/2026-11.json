@@ -253,5 +253,10 @@
   "issuedAt": "2026-11-01T00:08:00.000Z",
   "productId": "K05W",
   "message": "Space Weather Message Code: WARK05\nSerial Number: 2274\nIssue Time: 2026 Nov 01 0008 UTC\n\nWARNING: Geomagnetic K-index of 5 expected \nValid From: 2026 Nov 01 0007 UTC\nValid To: 2026 Nov 01 0900 UTC\nWarning Conditions: Persistence\nNoaa Scale: G1 - Minor\nComment: Re-issued due to technical issues with end date of previous warning.\n\n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "ALTEF3#3779": {
+  "issuedAt": "2026-11-29T13:38:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3779\nIssue Time: 2026 Nov 29 1338 UTC\n\nALERT: Electron 2MeV Integral Flux exceeded 1,000pfu \nThreshold Reached: 2026 Nov 29 1320 UTC\nStation: GOES-19\nComment:"
  }
 }
