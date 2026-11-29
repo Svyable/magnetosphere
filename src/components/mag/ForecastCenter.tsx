@@ -8,6 +8,7 @@ import {
 import { Overlay, fmtUtc, fmtUtcS, fmtAgo } from "./ui";
 import { IssuedProducts, SolarRadioOdds } from "./OfficialProducts";
 import SolarWindAhead from "./SolarWindAhead";
+import CmeEnsemble from "./CmeEnsemble";
 import IncomingConditions from "./IncomingConditions";
 import ForecastVerification from "./ForecastVerification";
 import type { L1Sample } from "@/lib/space/model";
@@ -147,7 +148,7 @@ export default function ForecastCenter(p:Props) {
     <div className="ev-tabs forecast-tabs" role="tablist" aria-label="Forecast horizon">
       <button role="tab" aria-selected={p.horizon==="incoming"} className={"btn"+(p.horizon==="incoming"?" active":"")} onClick={()=>p.onHorizon("incoming")}>Incoming L1 · up to 2h</button>
       <button role="tab" aria-selected={p.horizon==="72h"} className={"btn"+(p.horizon==="72h"?" active":"")} onClick={()=>p.onHorizon("72h")}>Now → 72h · NOAA warnings, G/S/R</button>
-      <button role="tab" aria-selected={p.horizon==="sw"} className={"btn"+(p.horizon==="sw"?" active":"")} onClick={()=>p.onHorizon("sw")}>Solar wind · 7-day model</button>
+      <button role="tab" aria-selected={p.horizon==="sw"} className={"btn"+(p.horizon==="sw"?" active":"")} onClick={()=>p.onHorizon("sw")}>CMEs & solar wind · models</button>
       <button role="tab" aria-selected={p.horizon==="verify"} className={"btn"+(p.horizon==="verify"?" active":"")} onClick={()=>p.onHorizon("verify")}>Forecast receipts · verification</button>
       <button role="tab" aria-selected={p.horizon==="27d"} className={"btn"+(p.horizon==="27d"?" active":"")} onClick={()=>p.onHorizon("27d")}>Next 27 days · outlook</button>
     </div>
@@ -160,9 +161,9 @@ export default function ForecastCenter(p:Props) {
     </div>
     {p.horizon==="incoming" ? <IncomingConditions now={p.now} samples={p.incomingSamples} previewedAt={p.previewedAt} onPreview={p.onPreview} onClose={p.onClose}/> : p.horizon==="72h" ?
       <NextThreeDays now={p.now} data={p.data} fetchedAt={p.fetchedAt} loading={p.loading} error={p.error} ovation={p.ovation} clock={p.clock} selectedStorm={p.selectedStorm} onSelectedStorm={p.onSelectedStorm}/> :
-      p.horizon==="sw" ? <SolarWindAhead now={p.now}/> :
+      p.horizon==="sw" ? <><CmeEnsemble now={p.now}/><SolarWindAhead now={p.now}/></> :
       p.horizon==="27d" ? <OutlookBars now={p.now}/> : <ForecastVerification now={p.now} enabled={p.horizon==="verify"}/>}
-    <button className="btn forecast-refetch" onClick={() => {p.onRefresh(); void queryClient.invalidateQueries({queryKey:["noaa-geomag-bulletin"]}); void queryClient.invalidateQueries({queryKey:["noaa-27-day-outlook"]}); void queryClient.invalidateQueries({queryKey:["noaa-swpc-alerts"]}); void queryClient.invalidateQueries({queryKey:["noaa-3-day-forecast"]}); void queryClient.invalidateQueries({queryKey:["noaa-enlil"]});}}>↻ Refresh predictions from NOAA</button>
+    <button className="btn forecast-refetch" onClick={() => {p.onRefresh(); void queryClient.invalidateQueries({queryKey:["noaa-geomag-bulletin"]}); void queryClient.invalidateQueries({queryKey:["noaa-27-day-outlook"]}); void queryClient.invalidateQueries({queryKey:["noaa-swpc-alerts"]}); void queryClient.invalidateQueries({queryKey:["noaa-3-day-forecast"]}); void queryClient.invalidateQueries({queryKey:["noaa-enlil"]}); void queryClient.invalidateQueries({queryKey:["ccmc-cme-archive"]});}}>↻ Refresh predictions from NOAA</button>
     <p className="caveat">Forecasts are fallible, especially following CMEs and changing southward IMF Bz. These values are published NOAA products, not our independently generated storm predictions. Kp ≥5 corresponds to G1 threshold, but **a threshold projection is not an issued NOAA watch or warning**. For operational decisions consult <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noreferrer">NOAA SWPC ↗</a>.</p>
   </Overlay>;
 }

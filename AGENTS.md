@@ -85,3 +85,10 @@ This repository is the dedicated GitHub source workspace. Its code was migrated 
 - Ground H variation is site-specific *observed* provisional data. Offset plots use the first valid measurement within the request, not a quiet-day correction; a 60-minute max-minus-min range is not a K-index, dB/dt, geoelectric hazard, or validated storm severity.
 - Station measurements cannot independently verify arrival of a specific L1 discontinuity or CME without separate timing/causal analysis. Show source observation time and browser retrieval time distinctly; no false all-clear on stale, failed or CORS-blocked sources.
 - Preserve USGS attribution, direct query links and honest unavailable states. Ground data must be an on-demand fetch to minimize load on public USGS infrastructure.
+
+## Forecast archive and CME ensemble
+- `.github/workflows/forecast-archive.yml` + `scripts/archive-forecasts.ts` write hourly to the `forecast-archive` branch only (issued NOAA text bulletins, Enlil summaries, alerts history, CCMC CME Scoreboard). Kp forecasts/observations belong to the `forecast-ledger` collector; do not duplicate them. Never write archive data to `main`, never edit archived snapshots, and never back-fill a missing product.
+- Archive file names use the product's own issue time when it has one; otherwise the archive fetch time, labelled as such.
+- CCMC CME Scoreboard predictions are community submissions. Show the spread between independent methods with their own error bars; keep CCMC aggregate entries separate; never present one member or the median as an official arrival time.
+- Verification statistics may only be computed from archived issue-time snapshots against observed values, never from the current rolling product.
+
