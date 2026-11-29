@@ -65,6 +65,18 @@ try {
     await balanced.click();
     if (await balanced.getAttribute("aria-pressed") !== "true") throw new Error("Balanced view did not restore");
   });
+  await check("Real sky: bundled HYG catalogue and Milky Way map load, with visible attribution", async () => {
+    const sky = await page.evaluate(async () => {
+      const base = new URL("data/sky/", location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, ""));
+      const cat = await (await fetch(new URL("stars-v7.json", base))).json();
+      const png = await fetch(new URL("milkyway-hyg-1024.png", base));
+      return { count: cat.count, n: cat.ra.length, license: cat.license, png: png.status, type: png.headers.get("content-type") };
+    });
+    if (sky.count < 15000 || sky.n !== sky.count) throw new Error("Star catalogue incomplete: " + JSON.stringify(sky));
+    if (!/CC BY-SA 4\.0/.test(sky.license)) throw new Error("Star catalogue licence missing");
+    if (sky.png !== 200 || !/image\/png/.test(sky.type || "")) throw new Error("Milky Way map missing");
+    await page.getByRole("link", { name: /HYG Database v4\.1/ }).first().waitFor({ state: "attached" });
+  });
   await check("Data passport shows NOAA/GOES/GFZ source details", async () => {
     await page.getByRole("button", { name: /Data passport/i }).click();
     await page.getByRole("dialog", { name: /Data passport/i }).waitFor();

@@ -98,3 +98,8 @@ This repository is the dedicated GitHub source workspace. Its code was migrated 
 - `src/lib/space/goes-mag.ts`: a *possible magnetopause crossing* requires ≥ 2 consecutive dayside (06–18 LT) minutes of Hp < 0 with no arcjet flag. Nightside data never counts. Stale (> 20 min) or missing feeds are "no data", never "inside". Use NOAA's `satellite-longitudes.json`, not hard-coded positions, for the globe.
 - Compare GOES (measurement) with the Shue standoff (model) only when the L1 pressure and Bz are actually measured.
 
+## Real sky
+- Never draw random or procedural stars. Stars come only from the bundled HYG v4.1 subset (`public/data/sky/stars-v7.json`, CC BY-SA 4.0); keep its attribution visible in the UI and its licence note in `public/data/sky/README.md`. If the catalogue fails to load, show no stars rather than fakes.
+- The Milky Way map is derived from HYG star counts; describe it as such, never as a photograph.
+- Sun/Moon/planet positions come from astronomy-engine in the J2000 frame, the same frame as the catalogue. Place objects by RA offset from the Sun so the sky stays consistent with the scene's +X Sun.
+
