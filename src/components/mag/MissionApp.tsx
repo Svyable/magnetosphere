@@ -502,7 +502,7 @@ export default function MissionApp() {
             <div><i className="sw sw-saa" />Weak field &lt; 32,000 nT (SAA)</div>
             <div><i className="sw sw-cyan" />N / <i className="sw sw-orange sw-short" />S dip-pole path 1900→now</div>
           </div>
-          <p className="caveat">Only the boundary size is data-driven. Shapes, field lines and the tail are illustrative; distances in Earth radii (R<sub>E</sub>). Sun position approximate (±1°).</p>
+          <p className="caveat">Only the boundary size is data-driven. Shapes, field lines and the tail are illustrative; distances in Earth radii (R<sub>E</sub>). Sun position approximate (±1°). Background sky: real stars at true positions from the <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noreferrer">HYG Database v4.1</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>), Milky Way glow from its faint-star counts, Moon and planets from <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">astronomy-engine</a>.</p>
         </aside>
 
         <aside className="panel panel-right" aria-label="Live metrics">
@@ -527,7 +527,7 @@ export default function MissionApp() {
                 : <span>No NOAA watch or warning in effect{ops.recentAlerts.length ? ` · ${ops.recentAlerts.length} alert${ops.recentAlerts.length > 1 ? "s" : ""} in last 24 h` : ""}</span>}
             </div>
             {incomingCme && <div className="teaser-model on">
-              <span><b>CME ENSEMBLE</b> {ensemble(incomingCme)!.n} methods · median arrival {new Date(ensemble(incomingCme)!.median).toLocaleString("en-US", { timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} UTC · spread {Math.round((ensemble(incomingCme)!.latest - ensemble(incomingCme)!.earliest) / 3_600_000)} h (NASA CCMC)</span>
+              <span><b>CME ENSEMBLE</b> {ensemble(incomingCme)!.n} method{ensemble(incomingCme)!.n === 1 ? "" : "s"} · median arrival {new Date(ensemble(incomingCme)!.median).toLocaleString("en-US", { timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} UTC · spread {Math.round((ensemble(incomingCme)!.latest - ensemble(incomingCme)!.earliest) / 3_600_000)} h (NASA CCMC)</span>
             </div>}
             {enlil.data && <div className={"teaser-model" + (modelCme ? " on" : "")}>
               {modelCme ? <span><b>MODEL CME</b> {modelCme.now ? "material at Earth now in WSA–Enlil" : "material reaches Earth ~" + new Date(modelCme.w.start).toLocaleString("en-US", { timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) + " UTC in WSA–Enlil"} · timing uncertain</span>

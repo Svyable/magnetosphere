@@ -1,5 +1,6 @@
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Line, OrbitControls, Stars } from "@react-three/drei";
+import { Line, OrbitControls } from "@react-three/drei";
+import RealSky from "./RealSky";
 import { createContext, Suspense, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitImpl } from "three-stdlib";
@@ -442,7 +443,7 @@ function World(p: SceneProps) {
   return (
     <>
       <ambientLight intensity={0.15} />
-      <Stars radius={300} depth={80} count={p.lowPower ? 2000 : 5000} factor={4} saturation={0} fade speed={p.reducedMotion ? 0 : 0.3} />
+      <RealSky time={p.time} lowPower={!!p.lowPower} labels={!!p.layers.labels} Label={Label} />
       <mesh position={[160, 0, 0]}>
         <sphereGeometry args={[4, 32, 16]} />
         <meshBasicMaterial color="#ffd28a" />

@@ -92,3 +92,8 @@ This repository is the dedicated GitHub source workspace. Its code was migrated 
 - CCMC CME Scoreboard predictions are community submissions. Show the spread between independent methods with their own error bars; keep CCMC aggregate entries separate; never present one member or the median as an official arrival time.
 - Verification statistics may only be computed from archived issue-time snapshots against observed values, never from the current rolling product.
 
+## Real sky
+- Never draw random or procedural stars. Stars come only from the bundled HYG v4.1 subset (`public/data/sky/stars-v7.json`, CC BY-SA 4.0); keep its attribution visible in the UI and its licence note in `public/data/sky/README.md`. If the catalogue fails to load, show no stars rather than fakes.
+- The Milky Way map is derived from HYG star counts; describe it as such, never as a photograph.
+- Sun/Moon/planet positions come from astronomy-engine in the J2000 frame, the same frame as the catalogue. Place objects by RA offset from the Sun so the sky stays consistent with the scene's +X Sun.
+

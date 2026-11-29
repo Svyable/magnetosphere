@@ -90,6 +90,17 @@ Complements the [Kp forecast ledger](#forecast-accountability-immutable-public-n
 
 Each product is fetched independently; one failure never blocks the others, and nothing is filled in for a failed product (`latest/manifest.json` records per-product success). The script is `scripts/archive-forecasts.ts`.
 
+## Real sky
+
+The background is the real sky, not random dots:
+
+- **Stars** — all ~15,600 catalogued stars brighter than V = 7.0 from the [HYG Database v4.1](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0), at J2000 positions, sized and coloured from catalogue magnitude and B–V (Ballesteros temperature → blackbody colour), drawn as round soft points. Low-power mode limits to V ≤ 5.5.
+- **Milky Way** — a glow map built from the summed light of HYG stars with 7 < V ≤ 9.5 (a star-count map, not a photograph), looked up by real RA/Dec in a shader.
+- **Sun, Moon and planets** — geocentric J2000 positions from [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT). The Moon is a 3D sphere at its true distance (~60 R<sub>E</sub>), lit by the scene's sunlight so its phase is right; Mercury–Saturn are drawn at their true positions; with HUD labels on, the brightest stars, planets and the Moon are named.
+- **Alignment** — every object is placed by its RA offset from the Sun and its declination in the scene's tilted frame, so the Sun on +X sits in front of its true constellation. The scene's own Sun direction is approximate (±1–4°, no equation of time), and the whole sky inherits that small offset; relative positions are catalogue-exact.
+
+Data and licences: `public/data/sky/README.md`. Science: `src/lib/space/sky.ts` (tested against the 2024-04-08 eclipse geometry, equinox precession and catalogue positions); renderer: `src/components/mag/RealSky.tsx`.
+
 ## Public hosting via GitHub Pages
 
 The [Pages workflow](.github/workflows/publish-pages.yml) has a special `GITHUB_PAGES=1` build mode, with the correct `/magnetosphere/` base path and static TanStack Start prerendering. Normal Lovable and local builds retain their original root path and runtime. GitHub Pages was successfully published by [Actions run 44442668882](https://github.com/Svyable/magnetosphere/actions/runs/44442668882). The deployed project address is **https://svyable.github.io/magnetosphere/**. The GitHub Actions workflow (rather than a manually updated `docs/` folder) produces its static artifact and publishes it on successful `main` builds. Check [deployment history](https://github.com/Svyable/magnetosphere/actions/workflows/publish-pages.yml) for newer publish attempts.
