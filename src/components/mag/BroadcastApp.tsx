@@ -5,7 +5,7 @@ import {issuedBroadcastBulletin} from "@/lib/space/broadcast-bulletin";
 import {broadcastSourceState,broadcastStory,canShowMeasurement,observationAge} from "@/lib/space/broadcast";
 import {dynamicPressure,freshness,joinL1,kpLabel,laggedSample,propagationSeconds,shue,type Freshness,type L1Sample} from "@/lib/space/model";
 import type {LayerKey} from "./Scene";
-import {DIRECTOR_INTERVAL_MS,isDirectorShot,nextDirectorShot,useAutoDirector,type DirectorShot} from "@/lib/space/broadcast-director";
+import {DIRECTOR_INTERVAL_MS,isDirectorShot,nextDirectorShot,shouldAutoDirect,type DirectorShot} from "@/lib/space/broadcast-director";
 const Scene=lazy(()=>import("./Scene"));
 const LAYERS:Record<LayerKey,boolean>={saa:false,poles:false,mp:true,bs:true,fl:true,tail:true,wind:true,aurora:true,axes:false,geo:false,labels:false};
 const BASE=import.meta.env.BASE_URL;
@@ -55,7 +55,7 @@ export default function BroadcastApp(){
  const motionDisabled=params.get("motion")==="off";
  const lowPower=params.get("quality")==="low";
  const safetyGuide=params.get("safe")==="1";
- const autoDirector=useAutoDirector(params,reducedMotion);
+ const autoDirector=shouldAutoDirect(params,reducedMotion);
  useEffect(()=>{
   const clock=window.setInterval(()=>setNow(Date.now()),15_000);
   const stories=window.setInterval(()=>setStoryStep(s=>(s+1)%6),32_000);
