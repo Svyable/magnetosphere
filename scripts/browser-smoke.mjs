@@ -134,6 +134,131 @@ try {
     await page.getByRole("tab", { name: /72h · NOAA warnings/i }).click();
     await closeOverlay(page);
   });
+  await check("Four forecast utilities: storm windows, revisions, local time and deep links", async () => {
+    await page.getByRole("button", { name: /Incoming & future/i }).click();
+    await page.getByRole("dialog", { name: /FORECAST.*EARTH AHEAD/i }).waitFor();
+    await page.getByRole("tab", { name: /Now.*72h/i }).click();
+    await page.getByRole("heading", { name: /Predicted storm windows/i }).waitFor();
+    await page.getByRole("heading", { name: /What changed since your saved forecast/i }).waitFor();
+    const utc = page.getByRole("button", { name: "UTC", exact: true });
+    const local = page.getByRole("button", { name: "My local time", exact: true });
+    await local.click();
+    if (await local.getAttribute("aria-pressed") !== "true") throw new Error("Local timezone mode not selected");
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("clock") === "local");
+    const save = page.getByRole("button", { name: /Save current NOAA forecast/i });
+    if (await save.isEnabled()) {
+      await save.click();
+      await page.getByRole("button", { name: /Clear saved comparison/i }).waitFor();
+      await page.getByText(/matching 3h periods/i).waitFor();
+    } else await page.getByText(/No recently fetched|No valid NOAA|No baseline saved/i).first().waitFor();
+    const windows = page.locator(".fc-storm-window");
+    if (await windows.count()) {
+      await windows.first().click();
+      await page.waitForFunction(() => new URL(location.href).searchParams.has("storm"));
+      if (await windows.first().getAttribute("aria-pressed") !== "true") throw new Error("Storm window not selected");
+    }
+    await page.getByRole("button", { name: /Copy link to forecast view/i }).click();
+    await page.getByText(/Forecast view link copied|Clipboard unavailable/i).waitFor();
+    await page.getByRole("tab", { name: /Forecast receipts/i }).click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("forecast") === "verify");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.getByRole("dialog", { name: /FORECAST.*EARTH AHEAD/i }).waitFor({ timeout: 20000 });
+    if (await page.getByRole("tab", { name: /Forecast receipts/i }).getAttribute("aria-selected") !== "true")
+      throw new Error("Shared forecast tab did not restore on reload");
+    await utc.click();
+    await page.waitForFunction(() => !new URL(location.href).searchParams.has("clock"));
+    await closeOverlay(page);
+    await page.waitForFunction(() => !new URL(location.href).searchParams.has("forecast"));
+  });
+  await check("Mission Lab local aurora, Shue what-if, L1 event patterns and evidence brief", async () => {
+    await page.getByRole("button", { name: /Mission Lab/i }).click();
+    await page.getByRole("dialog", { name: /Earth Mission Lab/i }).waitFor({ timeout: 20000 });
+    await page.getByRole("tab", { name: /Aurora at a point/i }).waitFor();
+    await page.getByRole("textbox", { name: /Observer latitude/i }).fill("69.65");
+    await page.getByRole("textbox", { name: /Observer longitude/i }).fill("18.96");
+    await page.getByRole("button", { name: /Inspect coordinates/i }).click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("lat") === "69.65");
+    await page.getByText(/Model ≠ visibility forecast/i).waitFor();
+    await page.getByRole("tab", { name: /Shue what-if lab/i }).click();
+    await page.getByRole("heading", { name: /Change the drivers/i }).waitFor();
+    await page.getByRole("button", { name: /Preview what-if geometry/i }).click();
+    await page.getByText(/HYPOTHETICAL MODEL · NOT OBSERVED \/ NOT FORECAST/i).waitFor();
+    await page.getByRole("button", { name: /Return observed geometry/i }).click();
+    await page.keyboard.press("m");
+    await page.getByRole("dialog", { name: /Earth Mission Lab/i }).waitFor();
+    await page.getByRole("tab", { name: /Upstream event patterns/i }).click();
+    await page.getByRole("heading", { name: /Detect distinctive upstream patterns/i }).waitFor();
+    await page.getByRole("tab", { name: /Evidence brief/i }).click();
+    await page.getByRole("heading", { name: /Make a portable evidence brief/i }).waitFor();
+    const text = await page.locator(".mlab-report").innerText();
+    if (!text.includes("NOAA") || !text.includes("Science limits")) throw new Error("Source-linked evidence brief incomplete");
+    await page.getByRole("button", { name: /Download .md brief/i }).click();
+    await page.getByText(/Markdown evidence brief exported/i).waitFor();
+    await page.getByRole("tab", { name: /Earth receipts · ground stations/i }).click();
+    await page.getByRole("heading", { name: /Space weather, measured underfoot/i }).waitFor();
+    await page.getByRole("button", { name: /Sitka.*Alaska/i }).click();
+    await page.getByText(/Sitka \(SIT\)/).waitFor();
+    await page.getByText(/Ground truth is local, not a global storm diagnosis/i).waitFor();
+    // USGS access can fail or be CORS-blocked: never turn a failed fetch into synthetic numbers.
+    await page.locator(".ground-stations button[aria-pressed='true']").waitFor();
+    // Deterministic archive fixture exercises actual UI/chart wiring without assuming GFZ CORS.
+    const archiveRoute = u => u.pathname.includes("/data/event-kp/") && u.pathname.endsWith(".json");
+    await page.route(archiveRoute, async route => {
+      const id = new URL(route.request().url()).pathname.split("/").at(-1)?.replace(".json","");
+      const dates = id === "may-2024" ? ["2024-05-08","2024-05-14"] :
+                    id === "quebec-1989" ? ["1989-03-06","1989-03-15"] : null;
+      if (!dates) throw new Error("Unrecognized archived event fixture: "+id);
+      const [start,end] = dates;
+      const begin = Date.parse(start+"T00:00:00Z");
+      const count = (Date.parse(end+"T00:00:00Z")+86400000-begin)/10800000;
+      const readings = Array.from({length:count},(_,i)=>i===1?null:{
+        utc:new Date(begin+i*10800000).toISOString().replace(".000Z","Z"),kp:i%8
+      }).filter(Boolean);
+      const q = new URLSearchParams({start:start+"T00:00:00Z",end:end+"T23:59:59Z",index:"Kp",status:"def"});
+      const receipt = {schemaVersion:1,eventId:id,source:"GFZ definitive planetary Kp",
+        sourceUrl:"https://kp.gfz.de/app/json/?"+q.toString(),license:"CC BY 4.0",
+        accessedAtUtc:"2026-11-22T13:59:54Z",timeBasis:"UTC start of three-hour Kp interval",
+        expectedBins:count,readings};
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(receipt)});
+    });
+    const omniDataRoute = u => u.hostname === "cdaweb.gsfc.nasa.gov" && u.pathname === "/hapi/data";
+    await page.route(omniDataRoute, async route => {
+      const params = new URL(route.request().url()).searchParams;
+      const start = params.get("time.min")?.slice(0,10);
+      if (!start) throw new Error("Missing NASA HAPI date range");
+      await route.fulfill({ status:200, contentType:"application/json", headers:{"access-control-allow-origin":"*"},
+        body: JSON.stringify({
+          HAPI:"2.0",status:{code:1200,message:"OK"},
+          parameters:[{name:"Time",type:"isotime"},{name:"BZ_GSM",type:"double",fill:"9999.99"},{name:"flow_speed",type:"double",fill:"99999.9"}],
+          data:[[start+"T12:00:00.000Z",-17.5,650],[start+"T12:05:00.000Z",-21,790],[start+"T12:10:00.000Z",9999.99,99999.9]]
+        })});
+    });
+    await page.getByRole("tab", { name: /Major events · Sun/i }).click();
+    await page.getByRole("heading", { name: /major event replay/i }).waitFor();
+    await page.getByRole("heading", { name: /observed planetary Kp/i }).waitFor();
+    await page.getByText(/coverage 55\/56 bins/).waitFor();
+    await page.getByText(/Valid 5-minute bins: Bz 2\/2016; speed 2\/2016/).waitFor();
+    if (await page.getByRole("slider", { name: /Historical UTC observation time/i }).inputValue() !== String(Date.parse("2024-05-08T12:00:00Z"))) throw new Error("Milestone did not initialize the shared cursor");
+    await page.getByText(/GSM Bz:.*-17\.5 nT/).waitFor();
+    await page.getByText(/speed:.*650 km\/s/).waitFor();
+    await page.locator(".replay-kp-bar.missing").first().waitFor();
+    await page.getByRole("button", { name: /Later/i }).click();
+    await page.getByText(/Selected milestone date:.*2024-05-10/).waitFor();
+    // Unlike mocked OMNI and Kp, these are actual committed 2024 USGS source receipts.
+    await page.getByRole("heading", { name: /USGS magnetic observatories/i }).waitFor();
+    await page.getByText(/Archive coverage: 844\/864 actual 5-minute samples/).waitFor();
+    await page.getByRole("button", { name: /Boulder · BOU/i }).click();
+    await page.getByText(/Archive coverage: 864\/864 actual 5-minute samples, drawn from 4320\/4320/).waitFor();
+    await page.getByRole("button", { name: /Sitka · SIT/i }).click();
+    await page.getByText(/Archive coverage: 864\/864 actual 5-minute samples, drawn from 4317\/4320/).waitFor();
+    if (await page.getByRole("button", { name: /Sitka · SIT/i }).getAttribute("aria-pressed")!=="true") throw new Error("USGS station comparison did not switch");
+
+    await page.getByRole("combobox", { name: /Choose major space weather event/i }).selectOption("quebec-1989");
+    await page.getByText(/coverage 79\/80 bins/).waitFor();
+    await page.unroute(archiveRoute);
+    await page.unroute(omniDataRoute);
+    await closeOverlay(page);
+  });
   await check("Forecast receipts never claim accuracy without archived, later observed NOAA pairs", async () => {
     await page.getByRole("button", { name: /Incoming & future/i }).click();
     await page.getByRole("dialog", { name: /FORECAST \/ EARTH AHEAD/i }).waitFor();
@@ -170,13 +295,101 @@ try {
       "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
       "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
       "https://epic.gsfc.nasa.gov/api/natural",
+      "https://kp.gfz.de/app/json/?start=2024-05-10T00:00:00Z&end=2024-05-11T23:59:59Z&index=Kp&status=def",
+      "https://cdaweb.gsfc.nasa.gov/hapi/info?id=OMNI_HRO2_5MIN",
+      "https://cdaweb.gsfc.nasa.gov/hapi/data?id=OMNI_HRO2_5MIN&parameters=BZ_GSM,flow_speed&time.min=2024-05-10T00%3A00%3A00Z&time.max=2024-05-10T01%3A00%3A00Z&format=json",
     ];
     return Promise.all(urls.map(async url => {
-      try { const r = await fetch(url, { signal: AbortSignal.timeout(8000) }); return { url, browserReached: r.ok, status: r.status }; }
+      try { const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+        if (!url.includes("/hapi/data")) return { url, browserReached:r.ok, status:r.status };
+        const data = r.ok ? await r.json() : null;
+        return {url,browserReached:r.ok,status:r.status,hasTimeAndVariables:Array.isArray(data?.parameters)&&data.parameters.some(p=>p.name==="BZ_GSM")&&data.parameters.some(p=>p.name==="flow_speed"),rowCount:Array.isArray(data?.data)?data.data.length:0};
+      }
       catch (e) { return { url, browserReached: false, error: String(e) }; }
     }));
   });
   console.log("CORS/Browser access:", JSON.stringify(browserCors));
+
+  await check("OBS 16:9 broadcast mode shows real-source metrics with readable source attribution", async () => {
+    const cast = await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1,reducedMotion:"reduce"});
+    cast.on("pageerror", err => pageErrors.push("broadcast: "+err.message));
+    try {
+      await cast.route(u => u.hostname==="services.swpc.noaa.gov" &&
+        (/\/json\/rtsw\/rtsw_(wind|mag)_1m.json/.test(u.pathname) || u.pathname.includes("noaa-planetary-k-index.json") || u.pathname.includes("ovation_aurora_latest.json")),async route=>{
+        const path=new URL(route.request().url()).pathname;
+        const stamp=m=>new Date(Date.now()-m*60_000).toISOString().replace(".000Z","Z");
+        let body;
+        if(path.includes("rtsw_wind"))body=[{time_tag:stamp(41),proton_speed:620,proton_density:6,source:"DSCOVR"},{time_tag:stamp(1),proton_speed:610,proton_density:5.8,source:"DSCOVR"}];
+        else if(path.includes("rtsw_mag"))body=[{time_tag:stamp(41),bz_gsm:-8.3,bt:12,source:"DSCOVR"},{time_tag:stamp(1),bz_gsm:-8.1,bt:11.8,source:"DSCOVR"}];
+        else if(path.includes("planetary-k-index"))body=[{time_tag:stamp(2),Kp:5.3}];
+        else body={};
+        await route.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify(body)});
+      });
+      const fmtSwpc = t => {const d=new Date(t);return d.getUTCFullYear()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()]+" "+String(d.getUTCDate()).padStart(2,"0")+" "+String(d.getUTCHours()).padStart(2,"0")+String(d.getUTCMinutes()).padStart(2,"0")+" UTC";};
+      await cast.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname==="/products/alerts.json",async route=>{
+        const now=Date.now();
+        const message="Space Weather Message Code: WARK05\nSerial Number: 5001\nIssue Time: "+fmtSwpc(now-15*60000)+"\n\nWARNING: Geomagnetic K-index of 5 expected\nValid From: "+fmtSwpc(now-10*60000)+"\nNow Valid Until: "+fmtSwpc(now+90*60000)+"\nNOAA Scale: G1 - Minor";
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{product_id:"K05W",issue_datetime:new Date(now-15*60000).toISOString(),message}])});
+      });
+      await cast.goto(new URL("?broadcast=1",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await cast.getByRole("main",{name:/continuous live broadcast view/i}).waitFor({timeout:20_000});
+      await cast.locator('#scene-wrap[data-globe-ready="true"]').waitFor({timeout:30_000});
+      await cast.getByText("NOAA INPUTS CURRENT").waitFor({timeout:20_000});
+      await cast.getByText("NOAA WARNING · CURRENT VALIDITY WINDOW").waitFor({timeout:20_000});
+      await cast.getByRole("heading",{name:/Earth is inside a magnetic ocean/i}).waitFor();
+      await cast.getByText("VIEW / EARTH").waitFor();
+      await cast.getByText("svyable.github.io/magnetosphere").waitFor();
+      await cast.getByRole("heading",{name:/MAGNETOSPHERE/i}).count(); // wordmark is visual text, not a heading
+      const readings=cast.locator(".broadcast-reading");
+      if(await readings.count()!==3)throw new Error("Broadcast telemetry panels missing");
+      if(!await cast.getByText("610",{exact:true}).count())throw new Error("Measured wind speed was not displayed");
+      if(!await cast.getByText("-8.1",{exact:true}).count())throw new Error("Measured Bz was not displayed");
+      if(!await cast.getByText("5.3",{exact:true}).count())throw new Error("Planetary Kp was not displayed");
+      await cast.getByText(/not measured/i).first().waitFor();
+      await cast.screenshot({path:out+"/broadcast-1920x1080.png",fullPage:true});
+      const bounds=await cast.locator(".broadcast-screen").boundingBox();
+      if(!bounds||Math.abs(bounds.width-1920)>2||Math.abs(bounds.height-1080)>2)throw new Error("Broadcast source not full-bleed 1920x1080");
+      const bulletinBounds=await cast.locator(".broadcast-noaa-bulletin").boundingBox();
+      const panelBounds=await cast.locator(".broadcast-right").boundingBox();
+      if(!bulletinBounds||!panelBounds||bulletinBounds.y+bulletinBounds.height>panelBounds.y-2)throw new Error("Official NOAA status overlaps science panel");
+      const viewerBounds=await cast.locator(".broadcast-viewer-url").boundingBox();
+      if(!viewerBounds||viewerBounds.y+viewerBounds.height>1026||viewerBounds.x+viewerBounds.width>1824)throw new Error("On-video website address outside the 5% title-safe frame");
+      const brandBounds=await cast.locator(".broadcast-identity").boundingBox();
+      const sourceBounds=await cast.locator(".broadcast-bottom-source").boundingBox();
+      if(!brandBounds||brandBounds.x<96||brandBounds.y<54)throw new Error("Broadcast branding outside 5% title-safe frame");
+      if(!sourceBounds||sourceBounds.y+sourceBounds.height>1026)throw new Error("Broadcast source credit outside 5% bottom-safe frame");
+      await cast.goto(new URL("?broadcast=1&shot=global&motion=off",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await cast.getByText("VIEW / GLOBAL").waitFor({timeout:20_000});
+      await cast.goto(new URL("?broadcast=1&shot=tail&motion=off",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await cast.getByText("VIEW / TAIL").waitFor({timeout:20_000});
+      await cast.getByText("FIXED OBS CAMERA").waitFor();
+      await cast.emulateMedia({reducedMotion:"no-preference"});
+      await cast.goto(new URL("?broadcast=1&director=1",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await cast.getByText(/AUTOMATED CAMERA TOUR/).waitFor({timeout:20_000});
+    } finally {await cast.close();}
+  });
+  await check("OBS stream treats stale NOAA values as unavailable and labels reference geometry",async()=>{
+    const cast=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1,reducedMotion:"reduce"});
+    cast.on("pageerror",err=>pageErrors.push("broadcast offline: "+err.message));
+    try{
+      await cast.route(u=>u.hostname==="services.swpc.noaa.gov"&&(/\/json\/rtsw\/rtsw_(wind|mag)_1m.json/.test(u.pathname)||u.pathname.includes("noaa-planetary-k-index.json")),async route=>{
+        const path=new URL(route.request().url()).pathname,stamp=new Date(Date.now()-24*3600_000).toISOString();
+        const body=path.includes("rtsw_wind")?[{time_tag:stamp,proton_speed:780,proton_density:9}]:path.includes("rtsw_mag")?[{time_tag:stamp,bz_gsm:-25}]:[{time_tag:stamp,Kp:8}];
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(body)});
+      });
+      await cast.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname==="/products/alerts.json",async route=>{
+        await route.fulfill({status:503,contentType:"text/plain",body:"NOAA unreachable for this fixture"});
+      });
+      await cast.goto(new URL("?broadcast=1&motion=off",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await cast.getByText("NOAA INPUTS UNAVAILABLE").waitFor({timeout:20_000});
+      await cast.getByText("NOAA ISSUED-PRODUCT FEED UNAVAILABLE").waitFor({timeout:20_000});
+      await cast.getByText(/REFERENCE MAGNETOSPHERE/).waitFor();
+      const noData=await cast.locator(".broadcast-no-reading").count();
+      if(noData!==3)throw new Error("Broadcast displayed stale values as current: "+noData+" blocked / 3");
+      await cast.locator('#scene-wrap[data-globe-ready="true"]').waitFor({timeout:30_000});
+      await cast.screenshot({path:out+"/broadcast-stale-source.png",fullPage:true});
+    }finally{await cast.close();}
+  });
 
   await page.close();
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce", isMobile: true, hasTouch: true });
