@@ -65,3 +65,23 @@ This repository is the dedicated GitHub source workspace. Its code was migrated 
 - Source observations may be revised. Keep revisions, Git history and source/provenance links; describe results as measured against NOAA's later *source-labelled* observed Kp, not independent certification.
 - The collector stores only public NOAA products on the evidence-only `forecast-ledger` branch. Permission `contents:write` is reserved for this trusted scheduled workflow. Do not give an untrusted PR or external payload a GitHub write token.
 - The UI must handle an empty/unavailable archive with zero score claims and show visible collection age and source distinctions. Browser smoke and unit tests protect that behavior.
+
+## Forecast usability contract
+- `src/lib/space/forecast-ux.ts` handles four **presentation** enhancements, not a new forecasting model: official Kp storm-threshold windows, explicitly browser-saved predicted revisions, DST-aware timestamp formatting and URL-deep-linked forecast tabs.
+- Only NOAA Kp slots with `status="predicted"` enter projected G1+ storm windows. Do not join missing 3-hour periods, call estimated/observed a future prediction, or call a Kp threshold projection an official watch or warning.
+- Snapshot revisions must be compared only for the **same target UTC 3-hour period**. A browser-saved baseline is not an immutable global archive and is not a forecast-accuracy backtest. Do not imply push notifications or server monitoring.
+- NOAA daily probabilities and 27-day outlook use UTC **days** even if a visitor chooses local display for 3-hour slots. Fetch and issuance provenance stamps should stay explicitly UTC.
+- Shared views must restore tab and optional selected projected window without pinning outdated forecast values or inventing an event that no longer appears. Validate clock/horizon/target URL inputs, and preserve all existing 3D camera/layer URL behavior.
+
+## Mission Lab: scientific integrity and public comfort
+- The first-party `src/lib/space/mission-lab.ts` models location lookups, **hypothetical** Shue sensitivity and explicit empirical *heuristic* patterns. Do not market any as a new operational NOAA forecast.
+- `useOvationGrid(enabled)` fetches NOAA's entire grid only for the local inspector; it must preserve zero-valued cells and keep absent cells distinct. Lookup is geographic, not a calibrated aurora visibility probability. Account for illumination and openly note missing cloud/terrain/light pollution.
+- Shue scenario bounds P 0.2–30 nPa and GSM Bz −25 to 25 nT. 3D preview must display **HYPOTHETICAL MODEL · NOT OBSERVED / NOT FORECAST** and must not change NOAA's measured telemetry, assume unmeasured Bz or combine time-disjoint OVATION imagery.
+- Upstream pressure-jump and sustained Bz detector relies strictly on **measured L1 data** and requires adequate 1-minute-window sample density. No pattern ⇒ **no detected pattern**, never an all-clear. State the thresholds as heuristic, not scientifically validated storm detection probability.
+- Browser-only mission briefs are audit-friendly exports of data actually loaded at generation time. Exclude stale measurements/forecasts; retain source URLs and the measurement/model/forecast distinction. No background watch, claim of historical verification, telemetry upload or automatic notifications.
+
+## Ground receipts (USGS observatory measurements)
+- `src/lib/space/ground.ts` strictly parses USGS one-minute horizontal component H (nT) and never fills instrument gaps, missing-value sentinels or future timestamps.
+- Ground H variation is site-specific *observed* provisional data. Offset plots use the first valid measurement within the request, not a quiet-day correction; a 60-minute max-minus-min range is not a K-index, dB/dt, geoelectric hazard, or validated storm severity.
+- Station measurements cannot independently verify arrival of a specific L1 discontinuity or CME without separate timing/causal analysis. Show source observation time and browser retrieval time distinctly; no false all-clear on stale, failed or CORS-blocked sources.
+- Preserve USGS attribution, direct query links and honest unavailable states. Ground data must be an on-demand fetch to minimize load on public USGS infrastructure.

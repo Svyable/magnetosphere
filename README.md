@@ -148,3 +148,130 @@ The publicly accessible [`summary.json`](https://raw.githubusercontent.com/Svyab
 **Limits:** The NOAA 3-day Kp JSON does **not** include an independent forecast-issued timestamp. Our GitHub runner **retrieval UTC** is the only issuance proxy, accurately labeled. NOAA's later `observed` rows can be revised and are not independent final ground truth. MAE is *not* a probability; deterministic Kp is not a calibrated storm likelihood. This does not yet verify L1 shock arrival times or CME forecasts. Correlated lead buckets, sparse storm events, and missed GitHub schedule runs constrain conclusions. The ledger needs days to build an initial sample, and the initial empty state is intentional.
 
 The archive job requests write access only to push *public source data* to `forecast-ledger`, not main. It runs only for trusted main pushes, scheduled runs, or explicit owner dispatch; no pull-request code gets a write token.
+
+## Four forecast navigation and decision-support upgrades
+
+These features intentionally sit on top of NOAA-published predictions; they do not create new space-weather forecasts.
+
+1. **Predicted storm windows:** *Incoming & Future → Now → 72h* groups consecutive **NOAA-predicted** three-hour Kp ≥ 5 bins into start/end/peak windows with G1–G5 **threshold mappings**. Estimated and observed slots do not enter this projection. Missing forecast data, gaps between slots, and stale retrievals are reported instead of guessed away. These are **not official NOAA-issued watches or warnings**.
+2. **Save/compare a forecast:** a visitor can explicitly save the currently fetched NOAA predicted Kp slots in *this browser* and compare later fetches for the same target three-hour periods. A comparison distinguishes changed, newly introduced, and elapsed/removed slots. It does not calculate actual forecast skill or claim a server-side notification service; use the independent public Forecast Receipts ledger for later Kp observations. Browser storage can be cleared.
+3. **UTC / local time:** choose UTC or your browser's local timezone for the detailed three-hour Kp timeline and storm windows; local display uses the browser's real timezone and daylight-saving rules. Daily geomagnetic probabilities and 27-day outlook rows remain **UTC calendar days**; source issue and fetch stamps remain UTC. The preferred display mode is remembered.
+4. **Shareable forecast deep links:** *Copy link to forecast view* preserves the camera/layers and opens the same forecast tab via `forecast=incoming|72h|verify|27d`, with optional `storm=<UTC epoch milliseconds>` for a specific selected projected storm window and `clock=local` display mode. A shared event that disappears from the latest source shows a transparent notice rather than inventing it. Links intentionally fetch NOAA again, so the values may change after sharing.
+
+Unit tests cover contiguous and gapped storm windows, provenance, saved snapshots with no overlapping target periods, daylight saving changes, URL parsing and restoration. Real browser smoke validates controls, deep-link reload, saved comparison and unavailable-source behavior.
+
+## Earth Mission Lab — five source-aware public utilities
+
+Use **Mission Lab** in the top bar (or press `M`). The five panes deliberately separate measurements, NOAA models, hypothetical analysis and downloaded evidence.
+
+1. **Aurora at a Point:** provide geographic latitude/longitude or pick the same point in the existing Field Explorer. Fetch the **full** NOAA OVATION grid including genuine zero-valued cells (loaded only when this pane opens); locate the nearest sampled model cell and strongest cell within 1,000 km. Report exact model source/forecast UTC and source freshness. An approximate solar elevation at forecast time distinguishes daylight/twilight/darkness. OVATION grid values are **not** independently calibrated probabilities of a person's seeing aurora, and neither cloud, light pollution, nor mountains are included. NOAA notes bright aurora can be visible from a distance ([product documentation](https://www.swpc.noaa.gov/products/aurora-30-minute-forecast)). Invalid/missing grid never silently becomes a zero.
+2. **Shue What-If Lab:** pressure 0.2–30 nPa and GSM Bz −25 to +25 nT feed the published empirical [Shue et al. 1998](https://doi.org/10.1029/98JA01103) subsolar boundary model, with optional comparison against a *recent* fully paired NOAA L1 sample. **Preview what-if geometry** reuses the 3D globe but displays a conspicuous **HYPOTHETICAL MODEL — NOT OBSERVED / NOT FORECAST** banner and an immediate return to measured geometry. No simulated Kp/aurora/CME predictions are claimed.
+3. **Upstream Event Patterns:** a transparent exploratory instrument shows NOAA L1 1-minute intervals with a measured 10-minute compression pattern (pressure mean ≥1.6× and ≥1.2 nPa above previous 10 minutes) or at least 8 minutes of matched GSM Bz ≤ −5 nT within a 10-minute interval. Repeated detections are grouped, sample UTC and source freshness remain visible. This **is not an official shock detection or geomagnetic warning**, and no detected pattern or its absence establishes future Kp. Missing/sparse data are not silently interpreted as quiet weather.
+4. **Portable Evidence Brief:** produce a browser-only Markdown report with current valid L1 speed/density/Bz, derived pressure, latest source-labelled Kp, highest source-labelled future Kp (only from recent NOAA forecast retrievals), timestamps, explicit missing-data messages and original links. Copy the report or download `.md` with no login, account, server upload or continuous monitoring implied.
+
+5. **Earth Receipts — ground stations:** select **Boulder (BOU), Fredericksburg (FRD), Sitka (SIT), or Honolulu (HON)** to load actual USGS one-minute horizontal magnetic intensity (H, nanotesla) for the past 24 hours, using the [official USGS geomagnetism data service](https://www.usgs.gov/tools/web-service-geomagnetism-data). The plot preserves missing-data gaps and subtracts only its **first valid sample** as a visual reference. Scrub observed minutes or export source-stamped readings as CSV. A last-hour raw H range appears only with adequate minute coverage; current status requires a measurement newer than 20 minutes. These values are **not** quiet-day-corrected, a local K-index, global Kp, geoelectric-field hazard, or an independently verified L1→ground causal connection. USGS variation readings are preliminary and can be revised. Browser CORS or station outages show explicit unavailability with a link to the exact source query; no substitute readings are invented.
+
+**Privacy and science:** No location is inferred or requested from GPS; a visitor enters coordinates manually, which are reflected in the existing globe/Field Explorer share URL. Local NOAA grid sampling is a model lookup, not a real-sky observation. Every tab presents assumptions and direct official-source evidence, with strict scientific unit tests and mobile/browser regression checks.
+
+## Major-event Sun → Earth replay
+
+Mission Lab → **Major events · Sun → Earth** presents curated, source-linked stage-by-stage histories for the March 1989 Québec outage, July 2000 Bastille Day storm, October 2003 Halloween storms, March 2015 St Patrick’s Day storm, February 2022 satellite-drag event, and May 2024 G5 storm. Select an event, advance through dated stages, or jump directly to a phase. Each stage links to NASA or NOAA background and identifies whether it represents solar activity, transit, Earth disturbance, or an observed impact.
+
+**Scientific boundary:** These are historical narrative timelines, not recovered one-minute instrument streams, precise CME propagation calculations, a continuous 3D simulation, or an operational prediction. Some markers are day-resolution, and the 2003 and 2024 episodes involve multiple eruptions. Stage selection intentionally does not alter live telemetry or the present-day globe.
+
+### Historical source-data library
+
+Each replay links to candidate primary data archives rather than fabricating event samples. NASA [OMNIWeb](https://omniweb.gsfc.nasa.gov/ow.html) covers near-Earth solar wind since 1963 (hourly), with [high-resolution OMNI](https://omniweb.gsfc.nasa.gov/ow_min.html) since 1981. [GFZ Kp](https://kp.gfz.de/en/data) spans 1932 onward; [USGS observatory service](https://www.usgs.gov/tools/web-service-geomagnetism-data) offers station-dependent magnetic field readings; [NOAA NCEI flare reports](https://www.ncei.noaa.gov/products/space-weather/legacy-data/solar-flares-events) cover historical flare observations; and [ISGI](https://isgi.unistra.fr/data_download.php/indices_kp.php) provides additional indices with coverage gaps. The application explicitly labels these as **archive discovery links, not downloaded or verified event-specific data**. No continuous historical trace is shown until timestamped measurements are fetched, quality-checked, and accompanied by provenance.
+
+
+### Synchronized historical near-Earth replay (NASA OMNI + GFZ Kp)
+
+The major-event replay now includes a **shared UTC observation cursor**. Selecting a narrated milestone places the cursor at noon UTC on the milestone's date; visitors can then scrub by hour across the full event interval. Noon is a navigational default, **not a measured CME arrival timestamp**.
+
+NASA's [CDAWeb HAPI](https://cdaweb.gsfc.nasa.gov/hapi) serves two 5-minute historical series: `BZ_GSM` (nT, geocentric solar-magnetospheric coordinates) and `flow_speed` (km/s). For March 1989 the replay requests `OMNI_HRO_5MIN`; for 2000–2024 it requests `OMNI_HRO2_5MIN` (which uses definitive Wind/SWE plasma). HAPI reports a time-series dataset with source-specific fill values; the application validates both metadata and data bounds, respects gaps and rejects invalid samples. The time tags are **solar-wind measurements shifted to the nose of the Earth's bow shock**, not Sun-to-Earth travel times or directly observed solar activity.
+
+The 3-hour definitive **GFZ planetary Kp** chart uses the *same UTC cursor* but maintains its separate cadence. Its six source-verified datasets are committed under `public/data/event-kp/`, because GFZ's historical JSON API does not allow direct cross-origin browser retrieval. OMNI traces never interpolate across missing source records or convert wind readings into Kp. There is no assumed one-to-one CME association, and the 3D globe remains live rather than showing a falsely reconstructed historical magnetosphere.
+
+**Availability / verification:** The unit tests and browser smoke use deterministic fixtures, not fictitious production telemetry. Live-browser HAPI reachability and CORS are separately recorded in CI diagnostics; NASA or GFZ may block cross-origin access or return no valid records. A failure displays an explicit unavailable state with a direct original source link. A true historical data cache or server-side fetch can be added only after provenance and licensing are documented.
+
+Source documentation: [NASA OMNI high-resolution guide](https://omniweb.gsfc.nasa.gov/html/HROdocum.html); [HAPI 2.0 service](https://cdaweb.gsfc.nasa.gov/hapi); [Version 2 OMNI dataset descriptor](https://spase-metadata.org/NASA/NumericalData/OMNI/HighResolutionObservations/Version2/PT5M); [GFZ Kp archive](https://kp.gfz.de/en/data).
+
+### Historical GFZ Kp static receipts and refresh procedure
+
+The replay ships **376 definitive 3-hour Kp bins** across six fixed event windows. These were retrieved on November 22, 2026 from the official [GFZ JSON API](https://kp.gfz.de/en/data) using `scripts/snapshot-event-kp.mjs`. Each JSON file records the original bounded source URL, UTC collection time, CC BY 4.0 attribution, expected coverage, and the UTC start timestamp and Kp for each bin.
+
+A GitHub Actions workflow, `.github/workflows/event-kp-snapshot.yml`, checks the source independently and exports all six records as build artifacts. To refresh, run `bun scripts/snapshot-event-kp.mjs` from a network-enabled environment, review the JSON changes and provenance, and commit them through normal CI. **The workflow does not silently rewrite deployed historical measurements.**
+
+The client uses the site's own `/data/event-kp/<event>.json` assets, strictly verifies the expected event identity, window, source URL, license, timestamp cadence and coverage, and refuses invalid snapshots. No third-party CORS proxy or synthetic fallback is involved. The original GFZ source query remains linked for independent review.
+
+The browser smoke suite includes a deterministic near-complete Kp fixture with an intentionally missing bin, verifying that missing data stays missing; production uses the separately committed actual GFZ records. NASA OMNI continues to load from CDAWeb/HAPI at runtime.
+
+
+### May 2024 — USGS observatory measurements under the same UTC cursor
+
+The May 2024 replay now adds real **USGS quasi-definitive horizontal magnetic field H** observations for **Boulder (BOU), Fredericksburg (FRD), and Sitka (SIT)** between **May 10 00:00 and May 13 00:00 UTC**. The USGS service is requested with `elements=H`, `sampling_period=60`, `type=quasi-definitive`, and `format=json`. Source files are frozen in `public/data/may-2024-ground/`, each with a complete original source URL, retrieval time, station code, processing level, and observed five-minute samples selected directly from the original one-minute records. The operation is reproduced by `scripts/snapshot-may-2024-ground.mjs` and independently checked in `.github/workflows/may-2024-ground-snapshot.yml`.
+
+**Source-verified coverage (May 10–13, 2024):**
+- Boulder: **864/864 five-minute timestamps**, **4320/4320** valid one-minute samples.
+- Fredericksburg: **844/864 five-minute timestamps**, **4219/4320** valid one-minute samples; 20 missing five-minute timestamps remain explicit gaps.
+- Sitka: **864/864 five-minute timestamps**, **4317/4320** valid one-minute samples. Some other one-minute observations were absent even though the selected five-minute records are complete.
+
+USGS initially returned **no definitive readings** for Boulder during this interval. We verified that its **quasi-definitive** channel instead returns a complete record. Honolulu returned no usable quasi-definitive readings and was excluded rather than presented as an incomplete or differently processed comparison. Data-processing status must remain visible in the interface; quasi-definitive must never be described as definitive.
+
+The displayed **ΔH** is measured H minus the median of the earliest six hours of the *same station's* source record, not a physical zero field, regional quiet-day reference, planetary Kp, Dst, or a measurement of geomagnetically induced current. A five-minute sample here is a **real observed sample** picked from the one-minute series, **not a five-minute average or interpolation**. NASA OMNI, GFZ Kp, and USGS H stay distinct datasets with different physical meanings and time resolution.
+
+Evidence/context: [USGS May 10, 2024 magnetic disturbance](https://www.usgs.gov/programs/geomagnetism/science/may-10-2024-magnetic-disturbance-peak-dst-351-nt); [USGS official data service](https://www.usgs.gov/tools/web-service-geomagnetism-data); [GIC-related observations during the May 2024 storm (Space Weather, 2026)](https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2025SW004758).
+
+
+## 24/7 Space Weather Broadcast · OBS browser source
+
+The observatory now has a **dedicated television-safe presentation mode** for an always-on YouTube stream, digital signage, or a live event backdrop. It runs at the existing site URL and uses the *same official NOAA data providers* without exposing the full interactive dashboard's controls.
+
+**Capture URL:** `https://svyable.github.io/magnetosphere/?broadcast=1`
+
+**OBS setup:** Add a Browser Source, paste the URL, set **width 1920 / height 1080**, choose **30 fps** (60 fps only after confirming GPU stability), then use a standard 1920×1080 canvas. The broadcast mode contains no audio track or copyrighted music; add independently licensed or original sound in OBS if desired. **The page is not itself a YouTube livestream encoder, scheduler, audio engine, or streaming host.** A continuously running OBS/encoder and stable machine/network connection are still required.
+
+The broadcast is laid out for legibility at video resolution rather than for mouse interaction: a slowly orbiting 3D magnetosphere with live NOAA L1 wind speed, GSM Bz, planetary Kp, measurement timestamps and four-hour trend traces; a UTC clock; rotating explanatory science cards; aurora nowcast status; an explicit empirical-model or reference-geometry label; and a direct invitation to explore the full interactive observatory. It is deliberately not an alarm feed, a weather-warning replacement, or a claim that the schematic field lines were measured.
+
+Useful source variants (all stay on the same publicly hosted root URL):
+
+| Query | Production use |
+| --- | --- |
+| `?broadcast=1` | Primary widescreen, slowly rotating Earth close-up |
+| `?broadcast=1&shot=global` | Wide magnetopause and Earth-in-context view for a second OBS Browser Source |
+| `?broadcast=1&shot=tail` | Magnetotail overview for a second OBS Browser Source |
+| `?broadcast=1&shot=arctic` | High-latitude view (model/reference context) |
+| `?broadcast=1&motion=off` | Still-camera / reduced-motion broadcast |
+| `?broadcast=1&quality=low` | Lower rendering cost for constrained GPUs |
+| `?broadcast=1&safe=1` | Temporary title-safe boundary overlay for crop/OBS calibration; **remove before going live** |
+
+**24/7 safety/operating notes:**
+
+- Wind and magnetic-field readings are reported only if their NOAA source timestamps are within ten minutes of the UTC clock; Kp uses an age window of six hours because it is a three-hour index. Missing or stale data are **not** replaced by the previous number. A source-status pill and each metric's age remain visible.
+- The Shue magnetopause uses valid L1 measurements whose estimated propagation has arrived. Without timely drivers it displays a **labeled reference model** rather than pretending the boundary is observed in real time.
+- NOAA OVATION is a **probability nowcast**, not a photograph of auroras; if unavailable, the globe layer is hidden and the source state says so.
+- Story cards rotate every 32 seconds without audio or alarms. A southward Bz or storm-level Kp may change the relevant card only when the underlying reading is current; a Kp value is **not** represented as an issued SWPC alert.
+- Use an OBS/OS watchdog, uninterrupted power where practical, and an external encoder health check. This view is designed to degrade honestly when NOAA data fail, not to guarantee uninterrupted streaming or automatically recover a crashed browser/GPU process.
+- Use the browser test screenshots in the GitHub Actions `magnetosphere-browser-smoke` artifact to check 1920×1080 framing and stale-source behavior. The broadcast's graphical orbit is illustrative and its particle drift is **not scaled physical travel**.
+
+
+### Broadcast upgrade: official NOAA watch / warning ribbon
+
+The broadcast now monitors [NOAA SWPC's actual issued products](https://www.swpc.noaa.gov/products/alerts-watches-and-warnings) through the existing validated `alerts.json` pipeline. A compact source-attributed ribbon appears under the UTC clock with a clickable NOAA product page.
+
+Priority is **current, non-cancelled, non-superseded warnings** within their validity windows, then **issued future watches**, then **threshold alerts issued in the previous three hours**. These categories mean different things and are labeled accordingly: a watch is a forecast; a recent alert describes a past observed threshold; neither is inferred from the Kp or Bz number displayed elsewhere. The issued UTC time comes from NOAA's product. When no current watch or warning is found, the site says so *only for the fetched feed*—not as an all-clear.
+
+If the products fail to load or the last successful download is over 10 minutes old, the ribbon switches to **"NOAA ISSUED-PRODUCT FEED UNAVAILABLE"** and suppresses any prior alert text. Avoid placing automated weather-warning sounds, emergency sirens, or unrelated alerts on the OBS scene.
+
+The telemetry display also adds a **nominal L1-to-Earth transit time** (based on the live measured upstream wind speed). This value is a basic propagation estimate, **not a verified CME arrival time or a promise about when a geomagnetic storm will begin**. NOAA's official alerts page is the authoritative source for alerts and warnings.
+
+
+### Viewer-first 24/7 production: automated camera director and readable destination
+
+The default `?broadcast=1` source now automatically cycles **Earth close-up → full magnetopause → magnetotail → Arctic** every **six minutes**, with a brief soft-dark scene fade to hide abrupt WebGL camera cuts. All views show the *same current sources*, not historical reconstructions or synthetic changes in space weather. The rotating explanatory cards continue independently.
+
+A fixed `shot=earth|global|tail|arctic` query takes precedence for a camera that never cuts automatically. Operators can override this with `director=1`, or disable the tour explicitly with `director=0`. `motion=off` or an operating-system/browser reduced-motion preference disables the tour (and visual orbit) even if `director=1`; both are deliberate accessibility controls.
+
+The 16:9 overlay also prints **`svyable.github.io/magnetosphere`** inside the title-safe lower third. That matters because a YouTube viewer cannot click the website's link merely by seeing it in a video frame. Put the same URL in the eventual stream description and pinned comment if those are available.
+
+The automatic director is a **webpage feature**, not a YouTube stream switcher or recorder; an actual 24/7 broadcast still needs a long-running capture/encoder system.
