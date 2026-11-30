@@ -1,0 +1,15 @@
+/* Static, responsive chapter presentation; no new dependencies or animations. */
+.event-portal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:center;margin:1rem 0;padding:1rem;border:1px solid;border-radius:.8rem;background:linear-gradient(125deg,#101c32,#090f20);color:#e7eefb}
+.event-portal-copy{min-width:0;display:grid;gap:.55rem;align-content:center}
+.event-portal-copy p,.event-portal-copy h4,.event-portal-copy h5,.event-portal-figure{margin:0}
+.event-portal-eyebrow,.event-portal-index,.event-portal-figure figcaption{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.035em;line-height:1.55}
+.event-portal-copy h4{font-family:var(--font-display);font-size:clamp(1.35rem,3vw,2.15rem);line-height:1.14;color:#f4f7ff}
+.event-portal-copy h5{font-size:1.05rem;line-height:1.35;color:#f4f7ff}
+.event-portal-copy p:not(.event-portal-eyebrow){font-size:.83rem;line-height:1.6;color:#c6d3e8}
+.event-portal-copy a{color:#a6e0ff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;font-size:.8rem}
+.event-portal-art{display:block;width:100%;height:auto;border-radius:.45rem;border:1px solid #334561}
+.event-portal-figure{min-width:0}
+.event-portal-figure figcaption{margin-top:.5rem;color:#c6d3e8}
+.event-portal-figure figcaption strong{color:#ffe0a6}
+.event-replay .replay-entry:focus-visible,.event-portal a:focus-visible{outline:2px solid #82d4fa;outline-offset:3px}
+@media(max-width:700px){.event-portal{grid-template-columns:1fr;padding:.75rem;gap:.85rem}}

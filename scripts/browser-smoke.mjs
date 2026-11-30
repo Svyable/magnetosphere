@@ -235,6 +235,10 @@ try {
     });
     await page.getByRole("tab", { name: /Major events · Sun/i }).click();
     await page.getByRole("heading", { name: /major event replay/i }).waitFor();
+    const portal = page.getByRole("article", {name:"Historical event portal"});
+    await portal.getByRole("heading",{name:"Anatomy of a solar storm"}).waitFor();
+    await portal.getByText(/ILLUSTRATIVE · NOT OBSERVED/).waitFor();
+    await portal.getByRole("heading",{name:"Repeated solar eruptions"}).waitFor();
     await page.getByRole("heading", { name: /observed planetary Kp/i }).waitFor();
     await page.getByText(/coverage 55\/56 bins/).waitFor();
     await page.getByText(/Valid 5-minute bins: Bz 2\/2016; speed 2\/2016/).waitFor();
@@ -244,6 +248,10 @@ try {
     await page.locator(".replay-kp-bar.missing").first().waitFor();
     await page.getByRole("button", { name: /Later/i }).click();
     await page.getByText(/Selected milestone date:.*2024-05-10/).waitFor();
+    await portal.getByRole("heading",{name:"CME material reaches Earth"}).waitFor();
+    await page.getByRole("button",{name:/G5 extreme storm conditions/}).click();
+    await portal.getByRole("heading",{name:"G5 extreme storm conditions"}).waitFor();
+    if (await page.getByRole("slider",{name:/Historical UTC observation time/i}).inputValue() !== String(Date.parse("2024-05-10T12:00:00Z"))) throw new Error("Same-day chapters must keep the same navigation date");
     // Unlike mocked OMNI and Kp, these are actual committed 2024 USGS source receipts.
     await page.getByRole("heading", { name: /USGS magnetic observatories/i }).waitFor();
     await page.getByText(/Archive coverage: 844\/864 actual 5-minute samples/).waitFor();
