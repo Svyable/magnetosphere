@@ -287,3 +287,7 @@ A fixed `shot=earth|global|tail|arctic` query takes precedence for a camera that
 The 16:9 overlay also prints **`svyable.github.io/magnetosphere`** inside the title-safe lower third. That matters because a YouTube viewer cannot click the website's link merely by seeing it in a video frame. Put the same URL in the eventual stream description and pinned comment if those are available.
 
 The automatic director is a **webpage feature**, not a YouTube stream switcher or recorder; an actual 24/7 broadcast still needs a long-running capture/encoder system.
+
+## Event Portals — guided historical chapters
+
+Mission Lab → **Major events · Sun → Earth** now presents a chapter-based Event Portal, beginning with May 2024: *Anatomy of a solar storm*. Each chapter has a static conceptual illustration, a dated source-linked narrative and an explicit evidence boundary. The distinct same-day milestones are individually selectable via the chronology (no overlapping date-positioned buttons). The existing NASA OMNI, GFZ Kp and USGS plots retain their shared UTC observation cursor; the artwork never drives telemetry, reconstructs an event-specific field or changes the live globe. No new dependencies, external imagery, or animation are required. Browser smoke checks chapter navigation and the same-day cursor convention.

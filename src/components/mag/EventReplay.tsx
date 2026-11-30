@@ -1,10 +1,11 @@
 import {useState} from "react";
 import {HISTORICAL_WINDOWS} from "@/lib/space/historical-kp";
-import {REPLAY_EVENTS,replayPosition} from "@/lib/space/replay";
+import {REPLAY_EVENTS} from "@/lib/space/replay";
 import {archivesForEvent} from "@/lib/space/event-sources";
 import HistoricalKpChart from "./HistoricalKpChart";
 import HistoricalOmniChart from "./HistoricalOmniChart";
 import May2024Ground from "./May2024Ground";
+import EventPortal from "./EventPortal";
 const PHASES={solar:"SUN / ERUPTION",transit:"INTERPLANETARY TRANSIT",earth:"EARTH / MAGNETOSPHERE",impact:"OBSERVED IMPACT"} as const;
 export default function EventReplay(){
  const [eventId,setEventId]=useState(REPLAY_EVENTS[2]!.id);
@@ -24,20 +25,12 @@ export default function EventReplay(){
    </select>
   </label>
   <p className="replay-summary">{event.summary}</p>
-  <div className="replay-track" role="group" aria-label="Event stages">
-   {event.stages.map((s,i)=><button type="button" key={event.id+"-"+i} className={"replay-node"+(step===i?" selected":"")} aria-pressed={step===i} onClick={()=>chooseStep(i)} title={s.title} style={{left:(6+88*replayPosition(event,i))+"%"}}><span>{i+1}</span></button>)}
-  </div>
   <div className="replay-nav">
    <button type="button" className="btn" disabled={step===0} onClick={()=>chooseStep(step-1)}>← Earlier</button>
    <span>Stage {step+1} of {event.stages.length} · {stage.at} UTC date</span>
    <button type="button" className="btn" disabled={step===event.stages.length-1} onClick={()=>chooseStep(step+1)}>Later →</button>
   </div>
-  <article className="replay-detail" aria-live="polite">
-   <small>{PHASES[stage.phase]} · {stage.at} UTC</small>
-   <h4>{stage.title}</h4>
-   <p>{stage.detail}</p>
-   <a href={stage.source} target="_blank" rel="noreferrer">Evidence / context: {stage.sourceLabel} ↗</a>
-  </article>
+  <EventPortal event={event} stage={stage} step={step}/>
   <div className="replay-all" aria-label="Complete event chronology">{event.stages.map((s,i)=><button key={i} className={"replay-entry"+(step===i?" active":"")} onClick={()=>chooseStep(i)} aria-current={step===i?"step":undefined}><time>{s.at}</time><span>{s.title}</span><small>{PHASES[s.phase]}</small></button>)}</div>
   <section className="replay-clock" aria-label="Shared UTC historical observation cursor">
    <label htmlFor="replay-utc-cursor"><strong>Historical observation cursor</strong> · {new Date(cursor).toISOString().slice(0,16).replace("T"," ")} UTC</label>
