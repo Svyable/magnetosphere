@@ -65,6 +65,18 @@ try {
     await balanced.click();
     if (await balanced.getAttribute("aria-pressed") !== "true") throw new Error("Balanced view did not restore");
   });
+  await check("Real sky: bundled HYG catalogue and Milky Way map load, with visible attribution", async () => {
+    const sky = await page.evaluate(async () => {
+      const base = new URL("data/sky/", location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, ""));
+      const cat = await (await fetch(new URL("stars-v7.json", base))).json();
+      const png = await fetch(new URL("milkyway-hyg-1024.png", base));
+      return { count: cat.count, n: cat.ra.length, license: cat.license, png: png.status, type: png.headers.get("content-type") };
+    });
+    if (sky.count < 15000 || sky.n !== sky.count) throw new Error("Star catalogue incomplete: " + JSON.stringify(sky));
+    if (!/CC BY-SA 4\.0/.test(sky.license)) throw new Error("Star catalogue licence missing");
+    if (sky.png !== 200 || !/image\/png/.test(sky.type || "")) throw new Error("Milky Way map missing");
+    await page.getByRole("link", { name: /HYG Database v4\.1/ }).first().waitFor({ state: "attached" });
+  });
   await check("Data passport shows NOAA/GOES/GFZ source details", async () => {
     await page.getByRole("button", { name: /Data passport/i }).click();
     await page.getByRole("dialog", { name: /Data passport/i }).waitFor();
@@ -276,6 +288,29 @@ try {
     await page.getByRole("heading", { name: /Public methodology/i }).waitFor();
     // A newly created public archive may legitimately return 404 until collector runs;
     // the UI must not manufacture a historical score while that happens.
+    await closeOverlay(page);
+  });
+  await check("Grid & GEO shows NOAA/USGS geoelectric field and GOES magnetometers, or an explicit unavailable state", async () => {
+    await page.getByRole("button", { name: /Grid & GEO/i }).first().click();
+    const dlg = page.getByRole("dialog", { name: /Grid & GEO/i });
+    await dlg.waitFor();
+    await dlg.getByRole("region", { name: /Geoelectric field under the power grid/i }).waitFor();
+    await dlg.getByRole("region", { name: /GOES magnetometers at geosynchronous orbit/i }).waitFor();
+    // Either real data rendered, or an honest "not an all-clear" message — never a blank panel.
+    await dlg.locator(".efield-map, .ops-section .forecast-empty").first().waitFor({ timeout: 30_000 });
+    await dlg.locator(".goes-trace, .ops-section .forecast-empty").first().waitFor({ timeout: 30_000 });
+    await dlg.getByText(/need validation against measured geoelectric fields/i).waitFor();
+    await closeOverlay(page);
+  });
+  await check("Sun's magnetic field shows NOAA active regions on the SDO disk, or an explicit unavailable state", async () => {
+    await page.getByRole("button", { name: /Sun's field/i }).first().click();
+    const dlg = page.getByRole("dialog", { name: /Sun's magnetic field/i });
+    await dlg.waitFor();
+    await dlg.locator(".sunmag-overlay").waitFor();
+    // Either a region table, an explicit "no numbered regions", or an honest unavailable line.
+    await dlg.locator(".sunmag-table, .ops-clear, .forecast-empty").first().waitFor({ timeout: 30_000 });
+    await dlg.getByText(/courtesy of NASA\/SDO and the HMI science team/i).waitFor();
+    await dlg.getByText(/real magnetic connectivity often differs/i).waitFor();
     await closeOverlay(page);
   });
   await check("4D Time Atlas reconstructs 2012 core field and opens 500 Ma evidence", async () => {

@@ -92,3 +92,21 @@ This repository is the dedicated GitHub source workspace. Its code was migrated 
 - CCMC CME Scoreboard predictions are community submissions. Show the spread between independent methods with their own error bars; keep CCMC aggregate entries separate; never present one member or the median as an official arrival time.
 - Verification statistics may only be computed from archived issue-time snapshots against observed values, never from the current rolling product.
 
+## Grid & GEO (geoelectric field and GOES magnetometers)
+- `src/lib/space/geoelectric.ts` parses NOAA/USGS EMTF geoelectric maps. The map time comes only from the file name; reject maps without it. Always present it as a **model on measured inputs** needing validation, show distance to the nearest magnetometer, and never call a field level an outage, GIC value or NOAA scale. The NERC 8 V/km benchmark is context only (different reference Earth model).
+- Fetch the latest map at most every 5 minutes; fetch the one-hour sample only while the panel is open. Missing minutes stay missing.
+- `src/lib/space/goes-mag.ts`: a *possible magnetopause crossing* requires ≥ 2 consecutive dayside (06–18 LT) minutes of Hp < 0 with no arcjet flag. Nightside data never counts. Stale (> 20 min) or missing feeds are "no data", never "inside". Use NOAA's `satellite-longitudes.json`, not hard-coded positions, for the globe.
+- Compare GOES (measurement) with the Shue standoff (model) only when the L1 pressure and Bz are actually measured.
+
+## Real sky
+- Never draw random or procedural stars. Stars come only from the bundled HYG v4.1 subset (`public/data/sky/stars-v7.json`, CC BY-SA 4.0); keep its attribution visible in the UI and its licence note in `public/data/sky/README.md`. If the catalogue fails to load, show no stars rather than fakes.
+- The Milky Way map is derived from HYG star counts; describe it as such, never as a photograph.
+- Sun/Moon/planet positions come from astronomy-engine in the J2000 frame, the same frame as the catalogue. Place objects by RA offset from the Sun so the sky stays consistent with the scene's +X Sun.
+
+
+## Sun's magnetic field (`S`)
+- `src/lib/space/sun-mag.ts`: NOAA SWPC `solar_regions.json` is the only source of active-region numbers, positions, Mount Wilson classes and per-region probabilities. Never invent a region or a class; an empty list is "no numbered regions", a failed fetch is "unavailable", not quiet.
+- Place regions by NOAA Carrington longitude and the Meeus central-meridian longitude L0 for the time shown. Do not assume NOAA's `observed_date` is a validity time (it was ~1 day off when checked against HMI). Fall back to rotating the listed location only when the Carrington longitude is missing.
+- The SDO/HMI magnetogram is a separate image (no CORS): show it only as `<img>`, credit "NASA/SDO and the HMI science team", and never sample its pixels in the app.
+- Earth's footpoint is the Parker-spiral estimate (Ω·r/v) from the **measured** L1 speed only; with no live speed, show none. Always say real connectivity can differ by tens of degrees.
+- NOAA whole-Sun probabilities are an official forecast; label them as NOAA's.

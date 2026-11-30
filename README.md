@@ -79,6 +79,26 @@ Each run writes a UTC, source-attributed **feed-health.json** and a Markdown rep
 
 **Interpretation:** This is a check from one GitHub-hosted runner, **not** global service monitoring; an unreachable feed does not prove a worldwide outage. It validates URL availability, JSON shape and source timestamp freshness—not browser CORS, image content, WebGL, physical accuracy of the Shue model, or an operational forecast. A recent NASA EPIC image is labeled **released**, never live; NOAA GOES image HTTP Last-Modified is *not* assumed to be acquisition time. The on-screen **Data Passport** provides a corresponding user-visible source/freshness ledger.
 
+## The Sun's magnetic field now (`S`)
+
+Every flare, CME and solar energetic particle event starts in the Sun's magnetic field. The **☉ Sun's field** panel shows it as it is today:
+
+- **NASA SDO/HMI's latest magnetogram** (white = field out of the Sun, black = into it), greyscale or colour, refreshed by NASA about every 15 minutes.
+- **NOAA's numbered active regions** drawn on that disk, coloured by their **Mount Wilson magnetic class** (α simple → βγδ most flare-productive). Positions come from NOAA's Carrington longitudes and the central-meridian longitude for the moment shown, so they turn with the Sun; on 2026-11-29 all four listed regions landed within ~3° of the strong-field patches in the 13:30 UTC magnetogram.
+- **Earth's magnetic footpoint** on the Sun — the Parker-spiral estimate from the measured L1 solar-wind speed (~60° W at 400 km/s). Regions near it are best placed to send energetic particles to Earth; real connectivity often differs by tens of degrees.
+- A per-region table (position now, class, spots and area with change over the file, NOAA C/M/X probabilities, flares, days to the west limb) and NOAA's whole-Sun 3-day flare and proton probabilities.
+
+Code: `src/lib/space/sun-mag.ts` (tested on real NOAA fixtures, Meeus examples and the HMI cross-check), `SunMagnetic.tsx`.
+
+## Grid & GEO: hidden instruments (`W`)
+
+Two NOAA products that public space-weather sites rarely surface, shown on the 3D globe and in the **⚡ Grid & GEO** panel:
+
+- **Power-grid geoelectric field** — NOAA SWPC + USGS [geoelectric field maps](https://www.swpc.noaa.gov/products/geoelectric-field-models-1-minute) (EMTF 3D model, `InterMagEarthScope`): the electric field (mV/km) that geomagnetic activity induces in the ground on a 0.5° grid over the contiguous US, computed every minute from USGS/INTERMAGNET magnetometers and magnetotelluric transfer functions measured by the NSF EarthScope survey. It drives geomagnetically induced currents in long conductors such as power lines. The panel shows the strongest cell and its distance to the nearest magnetometer, grid percentiles, threshold counts, a CONUS map, a one-hour pulse (seven sampled maps, fetched only while the panel is open) and the NERC TPL-007 8 V/km benchmark **for scale only**. It is a model on measured inputs; NOAA notes it still needs validation against measured fields and GIC, and a high field is not by itself an outage.
+- **GOES magnetometers at geosynchronous orbit** — GOES-19 (primary) and GOES-18 (secondary) [magnetometer](https://www.swpc.noaa.gov/products/goes-magnetometer) data at NOAA's listed longitudes, coloured on the globe by what they measure. NOAA notes that dayside Hp dropping to near zero or below may mean the magnetopause is inside geosynchronous orbit; we flag a *possible crossing* only for ≥ 2 consecutive dayside (06–18 LT) minutes of Hp < 0, excluding arcjet-flagged samples, and never use nightside data. The panel sets this **measurement** beside the Shue **model** standoff (only when the L1 drivers are measured).
+
+Code: `src/lib/space/geoelectric.ts`, `src/lib/space/goes-mag.ts` (tested on real NOAA fixtures against independent calculations), `GridGeo.tsx`, and two Scene layers (`efield`, `goes`; off by default).
+
 ## Forecast archive (issued products and CME ensemble)
 
 Complements the [Kp forecast ledger](#forecast-accountability-immutable-public-noaa-prediction-receipts) (which owns the 72-hour Kp forecast, observed Kp and their scoring). The [forecast archive workflow](.github/workflows/forecast-archive.yml) runs hourly and writes to the separate **`forecast-archive` branch** (never `main`):
@@ -89,6 +109,17 @@ Complements the [Kp forecast ledger](#forecast-accountability-immutable-public-n
 - a validated copy of NASA CCMC's CME Scoreboard for the last 45 days. CCMC's API is not reachable from browsers, so the site reads this copy from `raw.githubusercontent.com`.
 
 Each product is fetched independently; one failure never blocks the others, and nothing is filled in for a failed product (`latest/manifest.json` records per-product success). The script is `scripts/archive-forecasts.ts`.
+
+## Real sky
+
+The background is the real sky, not random dots:
+
+- **Stars** — all ~15,600 catalogued stars brighter than V = 7.0 from the [HYG Database v4.1](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0), at J2000 positions, sized and coloured from catalogue magnitude and B–V (Ballesteros temperature → blackbody colour), drawn as round soft points. Low-power mode limits to V ≤ 5.5.
+- **Milky Way** — a glow map built from the summed light of HYG stars with 7 < V ≤ 9.5 (a star-count map, not a photograph), looked up by real RA/Dec in a shader.
+- **Sun, Moon and planets** — geocentric J2000 positions from [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT). The Moon is a 3D sphere at its true distance (~60 R<sub>E</sub>), lit by the scene's sunlight so its phase is right; Mercury–Saturn are drawn at their true positions; with HUD labels on, the brightest stars, planets and the Moon are named.
+- **Alignment** — every object is placed by its RA offset from the Sun and its declination in the scene's tilted frame, so the Sun on +X sits in front of its true constellation. The scene's own Sun direction is approximate (±1–4°, no equation of time), and the whole sky inherits that small offset; relative positions are catalogue-exact.
+
+Data and licences: `public/data/sky/README.md`. Science: `src/lib/space/sky.ts` (tested against the 2024-04-08 eclipse geometry, equinox precession and catalogue positions); renderer: `src/components/mag/RealSky.tsx`.
 
 ## Public hosting via GitHub Pages
 

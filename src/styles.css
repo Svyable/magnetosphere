@@ -1103,3 +1103,55 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .cme-observed-label { fill: var(--ok); }
 .cme-table td, .cme-table th { white-space: nowrap; }
 .cme-row { stroke: var(--border); opacity: .5; }
+
+/* Grid & GEO: NOAA/USGS geoelectric field + GOES geosynchronous magnetometers */
+.gridgeo-topbar { color: var(--sun); border-color: color-mix(in oklab, var(--sun) 45%, var(--border)); }
+.gridgeo-teaser { width: 100%; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; justify-content: space-between; text-align: left; border: 1px solid color-mix(in oklab, var(--sun) 45%, var(--border)); border-radius: .4rem; padding: .65rem; background: color-mix(in oklab, var(--sun) 5%, var(--card)); margin: 0 0 .9rem; cursor: pointer; color: inherit; }
+.gridgeo-teaser:hover, .gridgeo-teaser:focus-visible { border-color: var(--sun); outline-offset: 3px; }
+.gridgeo-teaser > span:first-child { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .06em; color: var(--sun); }
+.gridgeo-teaser strong { font-family: var(--font-display); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.gridgeo-teaser small { flex: 1 1 100%; font-size: .64rem; color: var(--muted-foreground); line-height: 1.45; }
+.gridgeo-teaser .incoming-teaser-cta { color: var(--sun); }
+.gridgeo-lede { font-size: .82rem; }
+.efield-map { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: .5rem; background: var(--background); margin-top: .8rem; }
+.efield-max-ring { fill: none; stroke: #fff; stroke-width: 2; }
+.efield-max-label { fill: #fff; font: 11px var(--font-mono); paint-order: stroke; stroke: var(--background); stroke-width: 3px; }
+.efield-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: middle; margin-right: .3rem; }
+.efield-band-quiet { color: var(--ok); } .efield-band-elevated { color: var(--sun); } .efield-band-strong, .efield-band-severe { color: var(--bad); }
+.efield-pulse { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; align-items: end; margin: .3rem 0 .6rem; }
+.efield-pulse > div { display: flex; flex-direction: column; align-items: center; gap: .2rem; min-width: 0; }
+.efield-pulse i { display: block; width: 70%; border-radius: 3px 3px 0 0; }
+.efield-pulse b { font-family: var(--font-mono); font-size: .6rem; font-weight: 500; white-space: nowrap; }
+.efield-pulse small { font-family: var(--font-mono); font-size: .56rem; color: var(--muted-foreground); }
+.goes-trace { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: .5rem; background: var(--background); margin-top: .8rem; }
+.goes-zero { stroke: var(--bad); stroke-dasharray: 4 3; opacity: .8; }
+.goes-card.goes-inside strong { color: var(--cyan); }
+.goes-card.goes-near-boundary strong { color: var(--sun); }
+.goes-card.goes-possible-crossing strong { color: var(--bad); }
+.goes-card.goes-nightside strong, .goes-card.goes-no-data strong { color: var(--muted-foreground); }
+
+/* Sun's magnetic field now (SDO/HMI + NOAA regions) */
+.sunmag-topbar { color: var(--field); border-color: color-mix(in oklab, var(--field) 45%, var(--border)); }
+.sunmag-teaser { border-color: color-mix(in oklab, var(--field) 45%, var(--border)); background: color-mix(in oklab, var(--field) 5%, var(--card)); }
+.sunmag-teaser:hover, .sunmag-teaser:focus-visible { border-color: var(--field); }
+.sunmag-teaser > span:first-child, .sunmag-teaser .incoming-teaser-cta { color: var(--field); }
+.sunmag-teaser strong { font-size: 1.1rem; }
+.sunmag-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+@media (max-width: 900px) { .sunmag-grid { grid-template-columns: 1fr; } }
+.sunmag-figure { margin: 0; }
+.sunmag-disk { position: relative; max-width: 100%; aspect-ratio: 1; border-radius: .4rem; overflow: hidden; background: #000; }
+.sunmag-disk img, .sunmag-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sunmag-noimg { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; font-size: .78rem; color: var(--muted-foreground); }
+.sunmag-grid-line { fill: none; stroke: color-mix(in oklab, var(--cyan) 35%, transparent); stroke-width: .7; }
+.sunmag-eq { fill: none; stroke: color-mix(in oklab, var(--cyan) 65%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
+.sunmag-foot { fill: none; stroke: var(--aurora); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.sunmag-foot-dot { fill: var(--aurora); stroke: #000; stroke-width: 1.5; }
+.sunmag-foot-label, .sunmag-region-label, .sunmag-limb-label { font-family: var(--font-mono); font-size: 11px; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+.sunmag-foot-label { fill: var(--aurora); }
+.sunmag-region-label { font-weight: 700; }
+.sunmag-limb-label { fill: var(--muted-foreground); }
+.sunmag-figure figcaption { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: baseline; margin-top: .45rem; font-size: .66rem; color: var(--muted-foreground); max-width: 560px; }
+.forecast-overview.sunmag-cards { grid-template-columns: 1fr; }
+.sunmag-swatch { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; vertical-align: middle; }
+.sunmag-near { color: var(--aurora); }
+.sunmag-table td small, .sunmag-table th small { color: var(--muted-foreground); }
