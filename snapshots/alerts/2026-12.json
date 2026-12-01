@@ -1,0 +1,7 @@
+{
+ "ALTEF3#3781": {
+  "issuedAt": "2026-12-01T05:01:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3781\nIssue Time: 2026 Dec 01 0501 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3780\nBegin Time: 2026 Nov 29 1320 UTC\n\nYesterday Maximum 2MeV Flux: 2194 pfu\nMax time: 2026 Nov 30 1520 UTC"
+ }
+}
