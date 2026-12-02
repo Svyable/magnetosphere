@@ -3,5 +3,10 @@
   "issuedAt": "2026-12-01T05:01:00.000Z",
   "productId": "EF3A",
   "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3781\nIssue Time: 2026 Dec 01 0501 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3780\nBegin Time: 2026 Nov 29 1320 UTC\n\nYesterday Maximum 2MeV Flux: 2194 pfu\nMax time: 2026 Nov 30 1520 UTC"
+ },
+ "WATA20#1141": {
+  "issuedAt": "2026-12-01T15:20:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1141\nIssue Time: 2026 Dec 01 1520 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 02:  None (Below G1)   Dec 03:  None (Below G1)   Dec 04:  G1 (Minor)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
  }
 }
