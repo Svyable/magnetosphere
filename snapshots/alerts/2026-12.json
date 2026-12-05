@@ -28,5 +28,10 @@
   "issuedAt": "2026-12-03T12:09:00.000Z",
   "productId": "EF3A",
   "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3783\nIssue Time: 2026 Dec 03 1209 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3782\nBegin Time: 2026 Nov 29 1320 UTC\n\nYesterday Maximum 2MeV Flux: 2425 pfu\nMax time: 2026 Dec 02 1305 UTC"
+ },
+ "WARK04#5461": {
+  "issuedAt": "2026-12-04T23:13:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5461\nIssue Time: 2026 Dec 04 2313 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5460\nValid From: 2026 Dec 04 0429 UTC\nNow Valid Until: 2026 Dec 05 1200 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
  }
 }
