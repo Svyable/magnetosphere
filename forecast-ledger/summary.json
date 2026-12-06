@@ -1,71 +1,181 @@
 {
   "schemaVersion": 1,
-  "updatedAt": 1796502877827,
+  "updatedAt": 1796542826562,
   "earliestCaptureAt": 1795067714129,
-  "latestCaptureAt": 1796502877827,
-  "captures": 31,
-  "archivedPredictions": 526,
-  "sourceObservedRecords": 190,
-  "verifiedTargetPeriods": 126,
+  "latestCaptureAt": 1796542826562,
+  "captures": 32,
+  "archivedPredictions": 543,
+  "sourceObservedRecords": 194,
+  "verifiedTargetPeriods": 130,
   "rows": [
     {
       "band": "0–6h",
-      "pairedPeriods": 17,
-      "maeKp": 1.43,
-      "biasKp": 1.2,
-      "persistenceMaeKp": 1.06,
-      "persistencePairedPeriods": 17,
+      "pairedPeriods": 18,
+      "maeKp": 1.35,
+      "biasKp": 1.13,
+      "persistenceMaeKp": 1.11,
+      "persistencePairedPeriods": 18,
       "observedStormPeriods": 0,
       "predictedStormPeriods": 1,
       "hits": 0,
       "falseAlarms": 1,
       "missedStorms": 0,
-      "trueNegatives": 16
+      "trueNegatives": 17
     },
     {
       "band": "6–24h",
-      "pairedPeriods": 96,
-      "maeKp": 1.32,
+      "pairedPeriods": 99,
+      "maeKp": 1.31,
       "biasKp": 0.98,
       "persistenceMaeKp": 0.96,
-      "persistencePairedPeriods": 96,
+      "persistencePairedPeriods": 99,
       "observedStormPeriods": 0,
       "predictedStormPeriods": 3,
       "hits": 0,
       "falseAlarms": 3,
       "missedStorms": 0,
-      "trueNegatives": 93
+      "trueNegatives": 96
     },
     {
       "band": "24–48h",
-      "pairedPeriods": 122,
+      "pairedPeriods": 126,
       "maeKp": 1.11,
       "biasKp": 0.8,
       "persistenceMaeKp": 1.24,
-      "persistencePairedPeriods": 122,
+      "persistencePairedPeriods": 126,
       "observedStormPeriods": 0,
       "predictedStormPeriods": 2,
       "hits": 0,
       "falseAlarms": 2,
       "missedStorms": 0,
-      "trueNegatives": 120
+      "trueNegatives": 124
     },
     {
       "band": "48–72h",
-      "pairedPeriods": 93,
-      "maeKp": 1,
-      "biasKp": 0.71,
+      "pairedPeriods": 96,
+      "maeKp": 0.99,
+      "biasKp": 0.72,
       "persistenceMaeKp": 1.24,
-      "persistencePairedPeriods": 93,
+      "persistencePairedPeriods": 96,
       "observedStormPeriods": 0,
       "predictedStormPeriods": 1,
       "hits": 0,
       "falseAlarms": 1,
       "missedStorms": 0,
-      "trueNegatives": 92
+      "trueNegatives": 95
     }
   ],
   "recentPairs": [
+    {
+      "targetAt": 1796526000000,
+      "fetchedAt": 1796502877827,
+      "leadHours": 6.42,
+      "band": "6–24h",
+      "forecastKp": 3.67,
+      "observedKp": 2.67,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1
+    },
+    {
+      "targetAt": 1796526000000,
+      "fetchedAt": 1796417715966,
+      "leadHours": 30.08,
+      "band": "24–48h",
+      "forecastKp": 3.67,
+      "observedKp": 2.67,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1.67
+    },
+    {
+      "targetAt": 1796515200000,
+      "fetchedAt": 1796502877827,
+      "leadHours": 3.42,
+      "band": "0–6h",
+      "forecastKp": 3,
+      "observedKp": 3,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1
+    },
+    {
+      "targetAt": 1796515200000,
+      "fetchedAt": 1796457267570,
+      "leadHours": 16.09,
+      "band": "6–24h",
+      "forecastKp": 3.67,
+      "observedKp": 3,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 2.33
+    },
+    {
+      "targetAt": 1796515200000,
+      "fetchedAt": 1796417715966,
+      "leadHours": 27.08,
+      "band": "24–48h",
+      "forecastKp": 3.67,
+      "observedKp": 3,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1.67
+    },
+    {
+      "targetAt": 1796515200000,
+      "fetchedAt": 1796283185417,
+      "leadHours": 64.45,
+      "band": "48–72h",
+      "forecastKp": 3.33,
+      "observedKp": 3,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1.33
+    },
+    {
+      "targetAt": 1796504400000,
+      "fetchedAt": 1796417715966,
+      "leadHours": 24.08,
+      "band": "24–48h",
+      "forecastKp": 3.67,
+      "observedKp": 3.33,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1.67
+    },
+    {
+      "targetAt": 1796504400000,
+      "fetchedAt": 1796283185417,
+      "leadHours": 61.45,
+      "band": "48–72h",
+      "forecastKp": 3.67,
+      "observedKp": 3.33,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1.33
+    },
+    {
+      "targetAt": 1796493600000,
+      "fetchedAt": 1796417715966,
+      "leadHours": 21.08,
+      "band": "6–24h",
+      "forecastKp": 3.67,
+      "observedKp": 2,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1.67
+    },
+    {
+      "targetAt": 1796493600000,
+      "fetchedAt": 1796371124631,
+      "leadHours": 34.02,
+      "band": "24–48h",
+      "forecastKp": 3.67,
+      "observedKp": 2,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 3.33
+    },
+    {
+      "targetAt": 1796493600000,
+      "fetchedAt": 1796283185417,
+      "leadHours": 58.45,
+      "band": "48–72h",
+      "forecastKp": 3.67,
+      "observedKp": 2,
+      "observationSeenAt": 1796542826562,
+      "persistenceKp": 1.33
+    },
     {
       "targetAt": 1796482800000,
       "fetchedAt": 1796417715966,
@@ -74,116 +184,6 @@
       "forecastKp": 2.67,
       "observedKp": 1,
       "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.67
-    },
-    {
-      "targetAt": 1796482800000,
-      "fetchedAt": 1796371124631,
-      "leadHours": 31.02,
-      "band": "24–48h",
-      "forecastKp": 2.67,
-      "observedKp": 1,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 3.33
-    },
-    {
-      "targetAt": 1796482800000,
-      "fetchedAt": 1796283185417,
-      "leadHours": 55.45,
-      "band": "48–72h",
-      "forecastKp": 3.33,
-      "observedKp": 1,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.33
-    },
-    {
-      "targetAt": 1796472000000,
-      "fetchedAt": 1796417715966,
-      "leadHours": 15.08,
-      "band": "6–24h",
-      "forecastKp": 3.33,
-      "observedKp": 1.67,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.67
-    },
-    {
-      "targetAt": 1796472000000,
-      "fetchedAt": 1796371124631,
-      "leadHours": 28.02,
-      "band": "24–48h",
-      "forecastKp": 3.33,
-      "observedKp": 1.67,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 3.33
-    },
-    {
-      "targetAt": 1796472000000,
-      "fetchedAt": 1796283185417,
-      "leadHours": 52.45,
-      "band": "48–72h",
-      "forecastKp": 3.33,
-      "observedKp": 1.67,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.33
-    },
-    {
-      "targetAt": 1796461200000,
-      "fetchedAt": 1796417715966,
-      "leadHours": 12.08,
-      "band": "6–24h",
-      "forecastKp": 3.33,
-      "observedKp": 1.33,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.67
-    },
-    {
-      "targetAt": 1796461200000,
-      "fetchedAt": 1796371124631,
-      "leadHours": 25.02,
-      "band": "24–48h",
-      "forecastKp": 3.33,
-      "observedKp": 1.33,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 3.33
-    },
-    {
-      "targetAt": 1796461200000,
-      "fetchedAt": 1796283185417,
-      "leadHours": 49.45,
-      "band": "48–72h",
-      "forecastKp": 3.33,
-      "observedKp": 1.33,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.33
-    },
-    {
-      "targetAt": 1796450400000,
-      "fetchedAt": 1796417715966,
-      "leadHours": 9.08,
-      "band": "6–24h",
-      "forecastKp": 3.67,
-      "observedKp": 2,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.67
-    },
-    {
-      "targetAt": 1796450400000,
-      "fetchedAt": 1796283185417,
-      "leadHours": 46.45,
-      "band": "24–48h",
-      "forecastKp": 3.33,
-      "observedKp": 2,
-      "observationSeenAt": 1796502877827,
-      "persistenceKp": 1.33
-    },
-    {
-      "targetAt": 1796439600000,
-      "fetchedAt": 1796417715966,
-      "leadHours": 6.08,
-      "band": "6–24h",
-      "forecastKp": 4.67,
-      "observedKp": 2.33,
-      "observationSeenAt": 1796457267570,
       "persistenceKp": 1.67
     }
   ],
