@@ -1,46 +1,46 @@
 {
- "updatedAt": "2026-12-07T03:32:37.737Z",
+ "updatedAt": "2026-12-07T15:27:12.645Z",
  "results": [
   {
    "id": "3-day-forecast",
    "ok": true,
    "wrote": [
-    "snapshots/3-day-forecast/2026-12-07T0030Z.txt"
+    "snapshots/3-day-forecast/2026-12-07T1230Z.txt"
    ],
-   "note": "issued 2026-12-07T0030Z"
+   "note": "issued 2026-12-07T1230Z"
   },
   {
    "id": "3-day-geomag",
    "ok": true,
-   "wrote": [
-    "snapshots/3-day-geomag/2026-12-06T2205Z.txt"
-   ],
+   "wrote": [],
    "note": "issued 2026-12-06T2205Z"
   },
   {
    "id": "27-day-outlook",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-11-30T0508Z"
+   "wrote": [
+    "snapshots/27-day-outlook/2026-12-07T0344Z.txt"
+   ],
+   "note": "issued 2026-12-07T0344Z"
   },
   {
    "id": "enlil",
    "ok": true,
    "wrote": [],
-   "note": "4386 samples, file updated 2026-12-07T0329Z"
+   "note": "4386 samples, file updated 2026-12-07T1525Z"
   },
   {
    "id": "alerts",
    "ok": true,
-   "wrote": [],
-   "note": "49 messages"
+   "wrote": [
+    "snapshots/alerts/2026-12.json"
+   ],
+   "note": "48 messages"
   },
   {
    "id": "ccmc-cme",
    "ok": true,
-   "wrote": [
-    "snapshots/ccmc-cme/2026/12/07/2026-12-07T0332Z.json"
-   ],
+   "wrote": [],
    "note": "7 CMEs in the last 45 days from ccmc.gsfc.nasa.gov; newest in source 2026-12-06T1838Z"
   }
  ]

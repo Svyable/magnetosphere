@@ -48,5 +48,10 @@
   "issuedAt": "2026-12-06T18:46:00.000Z",
   "productId": "TIIA",
   "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1535\nIssue Time: 2026 Dec 06 1846 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 06 1726 UTC\nEstimate Velocity: 521 km/s\nComment:"
+ },
+ "ALTEF3#3785": {
+  "issuedAt": "2026-12-07T05:12:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3785\nIssue Time: 2026 Dec 07 0512 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3784\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 2622 pfu\nMax time: 2026 Dec 06 1745 UTC"
  }
 }
