@@ -322,3 +322,21 @@ The automatic director is a **webpage feature**, not a YouTube stream switcher o
 ## Event Portals — guided historical chapters
 
 Mission Lab → **Major events · Sun → Earth** now presents a chapter-based Event Portal, beginning with May 2024: *Anatomy of a solar storm*. Each chapter has a static conceptual illustration, a dated source-linked narrative and an explicit evidence boundary. The distinct same-day milestones are individually selectable via the chronology (no overlapping date-positioned buttons). The existing NASA OMNI, GFZ Kp and USGS plots retain their shared UTC observation cursor; the artwork never drives telemetry, reconstructs an event-specific field or changes the live globe. No new dependencies, external imagery, or animation are required. Browser smoke checks chapter navigation and the same-day cursor convention.
+
+
+## Scientific mission workspaces
+
+The left rail's **Live mission** selector configures camera and layers together. Selecting a mission explicitly returns to the current clock, exits historical replay and hypothetical scenarios, and does not change any measurements, physical model, accessibility preference or warning threshold. Manual layer changes remain possible; the preset is then identified as custom. Existing share links retain their camera and layer meanings. Short links such as `?mission=grid` select a mission when explicit camera/layer parameters are absent.
+
+| Mission | Science | Dedicated OBS browser source |
+| --- | --- | --- |
+| Earth overview | Original Earth close-up and broad context | Existing `?broadcast=1` automatic tour |
+| Magnetosphere | L1 inputs, Shue empirical boundary, schematic geometry | `?broadcast=1&mission=magnetosphere` |
+| Aurora | OVATION forecast and IGRF-14 magnetic poles | `?broadcast=1&mission=aurora` |
+| Core field | IGRF-14 surface main field and SAA | `?broadcast=1&mission=geomagnetic` |
+| Geoelectric field | NOAA/USGS EMTF modeled ground electric field over CONUS | `?broadcast=1&mission=grid` |
+| Orbital instruments | GOES magnetometers and empirical boundary | `?broadcast=1&mission=geo` |
+
+Use each query on the same deployed base URL. Dedicated OBS missions keep a fixed camera and override the automatic director; ordinary broadcast URLs are unchanged. Only the grid and orbital sources request their corresponding extra public feeds. The grid source suppresses maps more than 20 minutes old (or future-dated beyond clock tolerance); the orbital source marks missing, stale or arcjet-flagged readings as no-data rather than inventing a magnetic condition. The live L1 telemetry remains separate from local/model quantities. Source failure, unavailable maps, and reference boundary geometry are explicitly captioned. These are not operational hazard forecasts.
+
+Design-pattern inspiration: [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view), particularly contextual display and fixed camera scenes. Independently implemented in the existing React/Three.js architecture; no upstream source code or third-party datasets copied.
