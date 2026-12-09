@@ -517,11 +517,11 @@ export default function MissionApp() {
           </div>
           <p className="detail-hint">{findMission(selectedMission)?.detail ?? "Select a mission to return to current time with its camera and layers. Manual changes remain shareable."}</p>
           <div className="row">
-            <button className="btn" onClick={() => setSunOpen(true)}>Sun's field</button>
+            <button className="btn" onClick={() => setSunOpen(true)}>Solar magnetogram</button>
             {selectedMission === "grid" || selectedMission === "geo" ? <button className="btn" onClick={() => setGridOpen(true)}>Grid &amp; GEO data</button>
               : selectedMission === "geomagnetic" ? <button className="btn" onClick={() => setFieldOpen(true)}>Inspect field</button>
               : selectedMission === "aurora" ? <button className="btn" onClick={() => setMissionLabOpen(true)}>Local inspector</button>
-              : <button className="btn" onClick={() => setForecastOpen(true)}>Incoming &amp; future</button>}
+              : <button className="btn" onClick={() => setForecastOpen(true)}>Upstream forecast</button>}
             {findMission(selectedMission)?.broadcast && <a className="btn" href={import.meta.env.BASE_URL+"?broadcast=1&mission="+selectedMission}>OBS mission</a>}
           </div>
           <h2>Layers</h2>
