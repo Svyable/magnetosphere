@@ -128,7 +128,7 @@ export default function MissionApp() {
   const [missionLabOpen,setMissionLabOpen] = useState(false);
   const [gridOpen,setGridOpen] = useState(false);
   const [sunOpen,setSunOpen] = useState(false);
-  const [ionoOpen,setIonoOpen] = useState(() => initQ.get("mission") === "ionosphere");
+  const [ionoOpen,setIonoOpen] = useState(() => initQ.get("rfPanel") === "1" || initQ.get("mission") === "ionosphere");
   const [whatIf,setWhatIf] = useState<ScenarioInput|null>(null);
   const [forecastHorizon,setForecastHorizon] = useState<ForecastHorizon>(() => parseForecastHorizon(initQ.get("forecast")) ?? "incoming");
   const [stormFocus,setStormFocus] = useState<number|null>(() => parseStormTarget(initQ.get("storm")));
@@ -366,8 +366,9 @@ export default function MissionApp() {
       if (forecastHorizon==="72h" && stormFocus!==null) q.set("storm",String(stormFocus));
     }
     if (forecastClock==="local") q.set("clock","local");
+    if (ionoOpen) q.set("rfPanel","1");
     window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}`);
-  }, [layers, preset, cinematic, focus, earthOnly, fieldDetail, coreYear, fieldTarget, fieldOpen, live, sample, forecastOpen, forecastHorizon, stormFocus, forecastClock]);
+  }, [layers, preset, cinematic, focus, earthOnly, fieldDetail, coreYear, fieldTarget, fieldOpen, live, sample, forecastOpen, forecastHorizon, stormFocus, forecastClock, ionoOpen]);
 
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const exportPng = useCallback(() => {
