@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useMemo,useState} from "react";
 import {useKp,useMag,useOvation,useWind,useSwpcAlerts} from "@/lib/space/data";
 import {OPS_URLS} from "@/lib/space/ops";
+import {feedDisplay} from "@/lib/space/observatory-ui";
 import {issuedBroadcastBulletin} from "@/lib/space/broadcast-bulletin";
 import {broadcastSourceState,broadcastStory,canShowMeasurement,observationAge} from "@/lib/space/broadcast";
 import {dynamicPressure,freshness,joinL1,kpLabel,laggedSample,propagationSeconds,shue,type Freshness,type L1Sample} from "@/lib/space/model";
@@ -35,9 +36,9 @@ function Trace({samples,keyName,label,now,color}:{samples:L1Sample[];keyName:"v"
   <path d={d.trim()} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"/>
  </svg>;
 }
-function Reading({label,value,unit,age,source,status,children}:{label:string;value:string;unit:string;age:string;source:string;status:Freshness;children?:React.ReactNode}){
+function Reading({label,value,unit,age,source,status,refreshFailed,children}:{label:string;value:string;unit:string;age:string;source:string;status:Freshness;refreshFailed:boolean;children?:React.ReactNode}){
  return <section className="broadcast-reading">
-  <div className="broadcast-reading-top"><span>{label}</span><span className={"broadcast-source-state state-"+status}>{status==="live"?"CURRENT":status.toUpperCase()}</span></div>
+  <div className="broadcast-reading-top"><span>{label}</span><span className={"broadcast-source-state state-"+status}>{feedDisplay(status,refreshFailed).toUpperCase()}</span></div>
   <div className="broadcast-reading-number">{value==="—"?<strong className="broadcast-no-reading">NO CURRENT DATA</strong>:<><strong>{value}</strong><small>{unit}</small></>}</div>
   {children}
   <div className="broadcast-reading-foot"><span>{source}</span><span>{age}</span></div>
@@ -99,7 +100,7 @@ export default function BroadcastApp(){
  const dataBz=canShowMeasurement(mState,magAt?.bz??null)?magAt!.bz:null;
  const dataKp=canShowMeasurement(kState,kpAt?.kp??null)?kpAt!.kp:null;
  const story=broadcastStory(storyStep,dataBz,dataKp);
- const streamLabel=sourceState==="current"?"NOAA INPUTS CURRENT":sourceState==="partial"?"PARTIAL NOAA INPUTS":"NOAA INPUTS UNAVAILABLE";
+ const streamLabel=(sourceState==="current"?"NOAA INPUTS CURRENT":sourceState==="partial"?"PARTIAL NOAA INPUTS":"NOAA INPUTS UNAVAILABLE")+(wind.isError||mag.isError?" · REFRESH FAILED":"");
  const kpSummary=dataKp!==null?kpLabel(dataKp):"Kp unavailable";
  const bulletin=issuedBroadcastBulletin(alerts.isError?null:alerts.data??null,now,alerts.dataUpdatedAt||null);
  const nominalTransit=canShowMeasurement(wState,windAt?.v??null)?Math.round(propagationSeconds(windAt!.v)/60):null;
@@ -129,15 +130,15 @@ export default function BroadcastApp(){
   <aside className="broadcast-left" aria-label="Live NOAA space weather measurements">
    <div className="broadcast-section-title"><span>01 / LIVE TELEMETRY</span><span>NOAA SWPC</span></div>
    <Reading label="SOLAR WIND SPEED" value={safeValue(windAt?.v??null,wState)} unit="km/s"
-    status={wState} source="L1 plasma · observed" age={observationAge(now,windAt?.t??null)}>
+    status={wState} refreshFailed={wind.isError} source="L1 plasma · observed" age={observationAge(now,windAt?.t??null)}>
     <Trace samples={joined} keyName="v" label="Solar wind speed" now={now} color="#f1b778"/>
    </Reading>
    <Reading label="INTERPLANETARY Bz" value={safeValue(magAt?.bz??null,mState,1)} unit="nT"
-    status={mState} source="L1 GSM Bz · observed" age={observationAge(now,magAt?.t??null)}>
+    status={mState} refreshFailed={mag.isError} source="L1 GSM Bz · observed" age={observationAge(now,magAt?.t??null)}>
     <Trace samples={joined} keyName="bz" label="Interplanetary magnetic Bz" now={now} color="#6ae4d7"/>
    </Reading>
    <Reading label="PLANETARY Kp" value={safeValue(kpAt?.kp??null,kState,1)} unit="/ 9"
-    status={kState} source="NOAA · 3-hour index" age={observationAge(now,kpAt?.t??null)}>
+    status={kState} refreshFailed={kp.isError} source="NOAA · 3-hour index" age={observationAge(now,kpAt?.t??null)}>
     <p className="broadcast-kp-context">{kpSummary}</p>
    </Reading>
    <div className="broadcast-model-chip"><span>MODELLED DAYSIDE BOUNDARY</span><strong>{modelInput?model.r0.toFixed(1)+" Rᴇ":"REFERENCE"}</strong><small>Shue 1998 · not measured</small>{nominalTransit!==null&&<small className="broadcast-transit">L1 → Earth nominal transit: ≈{nominalTransit} min at measured wind speed; uncertain</small>}</div>
@@ -153,7 +154,7 @@ export default function BroadcastApp(){
    </article>
    <div className="broadcast-aurora">
     <span>NOAA OVATION AURORA MODEL</span>
-    <strong>{hasOvation?"NOWCAST AVAILABLE":"NOWCAST UNAVAILABLE"}</strong>
+    <strong>{hasOvation?(ov.isError?"NOWCAST AVAILABLE · REFRESH FAILED":"NOWCAST AVAILABLE"):"NOWCAST UNAVAILABLE"}</strong>
     <small>{hasOvation&&ov.data?.forecast?"Model target "+fmt(ov.data.forecast):"No validated current aurora overlay"}</small>
    </div>
   </aside>
