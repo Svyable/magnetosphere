@@ -44,7 +44,9 @@ describe("GOES magnetometers at geosynchronous orbit (real data)", () => {
     expect(c[0]).toMatchObject({ start: at(17, 1), end: at(17, 3), minHp: -20, minutes: 3 });
     expect(possibleCrossings(run, 72.5 + 180)).toEqual([]); // same data on the nightside: never a crossing
     const st = satStatus(run, 99, 72.5, at(17, 9));
-    expect(st.state).toBe("possible-crossing");
+    expect(st.state).toBe("no-data");
+    expect(st.quality).toBe("arcjet");
+    expect(satStatus(run.slice(0,7),99,72.5,at(17,6)).state).toBe("possible-crossing");
   });
   it("reports stale and missing data instead of an all-clear", () => {
     expect(satStatus(samples, 19, 72.5, at(23)).state).toBe("no-data");
@@ -52,4 +54,23 @@ describe("GOES magnetometers at geosynchronous orbit (real data)", () => {
     expect(() => parseGoesMag({})).toThrow();
     expect(() => parseGoesMag([{ time_tag: "x", satellite: 19, Hp: 5 }])).toThrow();
   });
+});
+
+describe("GOES quality and time continuity",()=>{
+ const mk=(m:number,hp:number,arcjet=false):GoesMagSample=>({t:at(17,m),sat:19,hp,he:1,hn:2,total:3,arcjet});
+ it("does not count duplicate packets as consecutive minutes",()=>{
+  const a=mk(1,-5);
+  expect(possibleCrossings([a,{...a}],72.5)).toEqual([]);
+  expect(possibleCrossings([a,{...a},mk(2,-6)],72.5)).toHaveLength(1);
+  expect(possibleCrossings([a,mk(1,4),mk(2,-6)],72.5)).toEqual([]);
+  expect(satStatus([a,mk(1,4)],19,72.5,at(17,1)).quality).toBe("conflicting");
+ });
+ it("does not classify future or arcjet readings as current",()=>{
+  expect(satStatus([mk(4,-5)],19,72.5,at(17,1))).toMatchObject({quality:"future",state:"no-data",crossings:[]});
+  expect(satStatus([mk(1,-5,true)],19,72.5,at(17,1))).toMatchObject({quality:"arcjet",state:"no-data"});
+  expect(satStatus([mk(1,0)],19,72.5,at(17,1))).toMatchObject({quality:"current",state:"near-boundary"});
+ });
+ it("never substitutes invalid components",()=>{
+  expect(parseGoesMag([{time_tag:"2026-11-24T17:00:00Z",satellite:19,Hp:0,He:-9999,Hn:0,total:-1}])[0]).toMatchObject({hp:0,he:null,hn:0,total:null});
+ });
 });
