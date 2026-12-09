@@ -63,6 +63,23 @@ try {
     await missions.getByRole("button",{name:"Earth overview",exact:true}).click();
     await page.waitForFunction(()=>new URL(location.href).searchParams.get("view")==="earth");
   });
+  await check("Ionosphere viewer loads NOAA map, switches products and recovers from failed image",async()=>{
+    const match=u=>u.hostname==="services.swpc.noaa.gov"&&(u.pathname.includes("/images/d-rap/")||u.pathname.includes("/images/animations/glotec/"));
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect width="800" height="450" fill="white"/><text x="20" y="40">TEST FIXTURE — NOT NOAA DATA</text></svg>';
+    await page.route(match,route=>route.request().url().includes("d-rap/global.png")?route.fulfill({status:503,body:"fixture unavailable"}):route.fulfill({status:200,contentType:"image/svg+xml",body:svg}));
+    try{
+      await page.getByRole("button",{name:"Ionosphere maps",exact:true}).click();
+      const dlg=page.getByRole("dialog",{name:/Ionosphere & RF/});
+      await dlg.getByRole("img",{name:/Global TEC/}).waitFor();
+      await dlg.getByText(/product age not independently verified/).waitFor();
+      await dlg.getByRole("button",{name:"Global HF absorption",exact:true}).click();
+      await dlg.getByText(/NOAA map unavailable/).waitFor();
+      await dlg.getByRole("button",{name:"Observation coverage",exact:true}).click();
+      await dlg.getByRole("img",{name:/Observation coverage/}).waitFor();
+      await dlg.getByText(/background model/).first().waitFor();
+      await closeOverlay(page);
+    }finally{await page.unroute(match);}
+  });
   await check("Curated field-line detail controls preserve scientific layers and share links", async () => {
     const quiet = page.getByRole("button", { name: "Quiet", exact: true });
     const research = page.getByRole("button", { name: "Detailed", exact: true });
@@ -429,6 +446,13 @@ try {
       await cast.getByText("GEOELECTRIC MODEL UNAVAILABLE OR STALE").waitFor();
       await cast.locator('#scene-wrap[data-globe-ready="true"]').waitFor({timeout:30_000});
       await cast.screenshot({path:out+"/broadcast-grid-unavailable.png",fullPage:true});
+      await cast.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname.includes("/images/d-rap/"),route=>route.fulfill({status:503,body:"RF fixture unavailable"}));
+      await cast.goto(new URL("?broadcast=1&mission=ionosphere&rf=north",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await cast.getByText("VIEW / IONOSPHERE & RF").waitFor();
+      await cast.getByRole("heading",{name:"North polar absorption"}).waitFor();
+      await cast.getByText(/NOAA map unavailable/).waitFor();
+      if(await cast.locator("#scene-wrap canvas").count())throw new Error("Ionosphere map mission should not allocate WebGL");
+      await cast.screenshot({path:out+"/broadcast-rf-unavailable.png",fullPage:true});
     } finally {await cast.close();}
   });
   await check("OBS stream treats stale NOAA values as unavailable and labels reference geometry",async()=>{
