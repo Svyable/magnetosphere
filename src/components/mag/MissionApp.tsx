@@ -7,6 +7,7 @@ import DataPassport, { type ProvenanceFeed } from "./DataPassport";
 import { Overlay } from "./ui";
 import { loadPrefs, savePrefs, clearPrefs } from "@/lib/space/prefs";
 import { feedDisplay, layerDisplay, overlayCurrent } from "@/lib/space/observatory-ui";
+import { SCIENCE_MISSIONS, findMission, matchMission, missionLayers, type ScienceMission } from "@/lib/space/science-missions";
 import { FIELD_DETAIL_CHOICES, parseFieldDetail, type FieldDetail } from "@/lib/space/visuals";
 import { validateTarget, type Target } from "@/lib/space/explorer";
 import { measuredWindCsv } from "@/lib/space/export";
@@ -51,7 +52,7 @@ const LAYERS: { key: LayerKey; name: string; kind: string; hint: string }[] = [
   { key: "axes", name: "Axes (GSE-like)", kind: "reference", hint: "+X toward the Sun, +Z north, dusk toward +Y (drawn on screen as depth)." },
   { key: "labels", name: "HUD labels", kind: "display", hint: "Floating labels in the scene." },
 ];
-const DEFAULT_ON: LayerKey[] = ["saa", "poles", "mp", "bs", "fl", "tail", "wind", "aurora", "labels"];
+const DEFAULT_ON = SCIENCE_MISSIONS[0]!.layers;
 const LAYER_GROUPS: { name: string; keys: LayerKey[] }[] = [
   { name: "Solar wind & magnetosphere", keys: ["wind", "mp", "bs", "fl", "tail"] },
   { name: "Earth magnetic field & aurora", keys: ["saa", "poles", "aurora"] },
@@ -107,12 +108,12 @@ export default function MissionApp() {
   const [savedPrefs] = useState(() => loadPrefs());
   const [layers, setLayers] = useState<Record<LayerKey, boolean>>(() => {
     const l = initQ.get("layers");
-    const on = l !== null ? l.split(",") : DEFAULT_ON;
+    const on = l !== null ? l.split(",") : findMission(initQ.get("mission"))?.layers ?? DEFAULT_ON;
     return Object.fromEntries(LAYERS.map((x) => [x.key, on.includes(x.key)])) as Record<LayerKey, boolean>;
   });
   const [preset, setPreset] = useState<Preset>(() => {
     const v = initQ.get("view");
-    return v === "global" || v === "earth" || v === "tail" || v === "saa" || v === "arctic" || v === "conus" ? v : "earth";
+    return v === "global" || v === "earth" || v === "tail" || v === "saa" || v === "arctic" || v === "conus" ? v : findMission(initQ.get("mission"))?.camera ?? "earth";
   });
   const [nonce, setNonce] = useState(0);
   const [cinematic, setCinematic] = useState(() => initQ.get("cine") === "1");
@@ -411,6 +412,14 @@ export default function MissionApp() {
   };
 
   const chooseView = (p: Preset) => { setPreset(p); setNonce((n) => n + 1); };
+  const selectedMission = !earthOnly && live && coreYear === null && !activePreview && !activeWhatIf
+    ? matchMission(layers, preset) : null;
+  const applyMission = (mission: ScienceMission) => {
+    // Explicit live workspace action. Never silently mix different product clocks.
+    setPlaying(false); setPendingT(null); setSelIdx(null); setCoreYear(null);
+    setIncomingPreview(null); setWhatIf(null); setEarthOnly(false);
+    setLayers(missionLayers(mission)); chooseView(mission.camera);
+  };
   const pickGlobe = (lat: number, lon: number) => { setFieldTarget({ lat, lon }); setFieldOpen(true); };
   const resetPrefs = () => {
     clearPrefs(); setFocus(false); setEarthOnly(false); setReducedMotion(false); setFieldDetail("quiet");
@@ -501,6 +510,20 @@ export default function MissionApp() {
         </div>
 
         <aside className="panel panel-left" aria-label="Layers and view">
+          <h2>Live mission <span className="prov">{selectedMission ? "preset" : "custom / replay"}</span></h2>
+          <div className="seg" role="group" aria-label="Scientific live mission presets" style={{flexWrap:"wrap"}}>
+            {SCIENCE_MISSIONS.map(m => <button type="button" key={m.id} aria-pressed={selectedMission === m.id}
+              title={m.detail + " Returns to the current clock."} onClick={() => applyMission(m)}>{m.title}</button>)}
+          </div>
+          <p className="detail-hint">{findMission(selectedMission)?.detail ?? "Select a mission to return to current time with its camera and layers. Manual changes remain shareable."}</p>
+          <div className="row">
+            <button className="btn" onClick={() => setSunOpen(true)}>Solar magnetogram</button>
+            {selectedMission === "grid" || selectedMission === "geo" ? <button className="btn" onClick={() => setGridOpen(true)}>Grid &amp; GEO data</button>
+              : selectedMission === "geomagnetic" ? <button className="btn" onClick={() => setFieldOpen(true)}>Inspect field</button>
+              : selectedMission === "aurora" ? <button className="btn" onClick={() => setMissionLabOpen(true)}>Local inspector</button>
+              : <button className="btn" onClick={() => setForecastOpen(true)}>Upstream forecast</button>}
+            {findMission(selectedMission)?.broadcast && <a className="btn" href={import.meta.env.BASE_URL+"?broadcast=1&mission="+selectedMission}>OBS mission</a>}
+          </div>
           <h2>Layers</h2>
           {LAYER_GROUPS.map(group => <section key={group.name} aria-label={group.name}><h3 className="detail-hint">{group.name}</h3><div className="layers">{group.keys.map(k => <Toggle key={k} k={k} />)}</div></section>)}
           <h2>Field-line clarity <span className="prov">illustrative</span></h2>

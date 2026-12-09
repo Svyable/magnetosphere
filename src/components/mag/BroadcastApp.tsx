@@ -1,7 +1,11 @@
 import {lazy,Suspense,useEffect,useMemo,useState} from "react";
-import {useKp,useMag,useOvation,useWind,useSwpcAlerts} from "@/lib/space/data";
+import {useKp,useMag,useOvation,useWind,useSwpcAlerts,useGeoelectricLatest,useGoesMag} from "@/lib/space/data";
 import {OPS_URLS} from "@/lib/space/ops";
-import {feedDisplay} from "@/lib/space/observatory-ui";
+import {feedDisplay,overlayCurrent} from "@/lib/space/observatory-ui";
+import {broadcastMission,missionLayers} from "@/lib/space/science-missions";
+import {efieldColorT} from "@/lib/space/geoelectric";
+import {satStatus} from "@/lib/space/goes-mag";
+import {coeffsAt,decimalYear,geomagneticPole,intensityGrid,poleMotion} from "@/lib/space/igrf";
 import {issuedBroadcastBulletin} from "@/lib/space/broadcast-bulletin";
 import {broadcastSourceState,broadcastStory,canShowMeasurement,observationAge} from "@/lib/space/broadcast";
 import {dynamicPressure,freshness,joinL1,kpLabel,laggedSample,propagationSeconds,shue,type Freshness,type L1Sample} from "@/lib/space/model";
@@ -50,13 +54,16 @@ export default function BroadcastApp(){
  const [storyStep,setStoryStep]=useState(0);
  const [reducedMotion,setReducedMotion]=useState(false);
  const [params]=useState(()=>new URLSearchParams(typeof window==="undefined"?"":window.location.search));
+ const mission=broadcastMission(params.get("mission"));
+ const gridQ=useGeoelectricLatest(mission?.id==="grid");
+ const goesQ=useGoesMag(mission?.id==="geo");
  const requestedShot=params.get("shot");
  const [shot,setShot]=useState<DirectorShot>(()=>isDirectorShot(requestedShot)?requestedShot:"earth");
  const [cutting,setCutting]=useState(false);
  const motionDisabled=params.get("motion")==="off";
  const lowPower=params.get("quality")==="low";
  const safetyGuide=params.get("safe")==="1";
- const autoDirector=shouldAutoDirect(params,reducedMotion);
+ const autoDirector=!mission&&shouldAutoDirect(params,reducedMotion);
  useEffect(()=>{
   const clock=window.setInterval(()=>setNow(Date.now()),15_000);
   const stories=window.setInterval(()=>setStoryStep(s=>(s+1)%6),32_000);
@@ -97,6 +104,29 @@ export default function BroadcastApp(){
  const modelInput=lagged&&lagged.bz!==null&&now-expectedArrival<30*60_000&&now-expectedArrival>=-60_000?lagged:null;
  const model=useMemo(()=>modelInput?shue(dynamicPressure(modelInput.n,modelInput.v),modelInput.bz!):shue(2,0),[modelInput]);
  const hasOvation=oState==="live"&&!!ov.data?.points.length;
+ const layers=mission?missionLayers(mission):LAYERS;
+ const sceneCamera=mission?.camera??shot;
+ const coreYear=decimalYear(Math.floor(now/86_400_000)*86_400_000);
+ const core=useMemo(()=>{
+  if(mission?.id!=="geomagnetic"&&mission?.id!=="aurora")return null;
+  const c=coeffsAt(coreYear);
+  return {year:coreYear,grid:intensityGrid(c,2),north:poleMotion(coreYear,true),south:poleMotion(coreYear,false),geomag:geomagneticPole(c)};
+ },[mission?.id,coreYear]);
+ const gridAt=gridQ.data?.map.t??null;
+ const gridValid=mission?.id==="grid"&&overlayCurrent(gridAt,now,20*60_000)&&!!gridQ.data?.map.points.length;
+ const gridPoints=useMemo(()=>gridValid?gridQ.data!.map.points.map(p=>[p.lon,p.lat,efieldColorT(p.mag)] as [number,number,number]):null,[gridValid,gridQ.data]);
+ const goesScene=mission?.id==="geo"&&goesQ.data?[19,18].filter(s=>goesQ.data!.longitudes.has(s)).map(s=>{
+  const status=satStatus(goesQ.data!.samples,s,goesQ.data!.longitudes.get(s)!,now);
+  const valid=overlayCurrent(status.latest?.t??null,now,20*60_000)&&!status.latest?.arcjet;
+  return {sat:s,lonWest:status.lonWest,state:valid?status.state:"no-data",hp:valid?status.latest?.hp??null:null};
+ }):null;
+ const goesCurrent=goesScene?.filter(s=>s.state!=="no-data").length??0;
+ const boundaryCaption=modelInput?"Shue magnetopause · propagated L1 drivers":"REFERENCE MAGNETOSPHERE · CURRENT DRIVERS UNAVAILABLE";
+ const missionCaption=mission?.id==="grid"?(gridValid?"NOAA/USGS EMTF MODEL · "+fmt(gridAt!)+(gridQ.isError?" · REFRESH FAILED":""):"GEOELECTRIC MODEL UNAVAILABLE OR STALE")
+  :mission?.id==="geo"?"GOES · "+goesCurrent+" OF 2 CURRENT INSTRUMENTS"+(goesQ.isError||goesQ.data?.partial?" · DEGRADED":"")+" · "+boundaryCaption
+  :mission?.id==="geomagnetic"?"IGRF-14 MAIN FIELD MODEL · NOT STORM-TIME FIELD"
+  :mission?.id==="aurora"?(hasOvation?"NOAA OVATION MODEL FORECAST"+(ov.isError?" · REFRESH FAILED":""):"AURORA MODEL UNAVAILABLE")
+  :boundaryCaption;
  const dataBz=canShowMeasurement(mState,magAt?.bz??null)?magAt!.bz:null;
  const dataKp=canShowMeasurement(kState,kpAt?.kp??null)?kpAt!.kp:null;
  const story=broadcastStory(storyStep,dataBz,dataKp);
@@ -107,11 +137,11 @@ export default function BroadcastApp(){
  return <main className={"broadcast-screen"+(safetyGuide?" broadcast-safe-guide":"")} aria-label="Magnetosphere continuous live broadcast view">
   <div className="broadcast-scene" aria-hidden="true">
    <Suspense fallback={<div className="broadcast-scene-loading">INITIALIZING EARTH OBSERVATORY</div>}>
-    <Scene layers={{...LAYERS,aurora:hasOvation}} r0={model.r0} alpha={model.alpha}
+    <Scene layers={{...layers,aurora:layers.aurora&&hasOvation}} efield={gridPoints} goes={goesScene} r0={model.r0} alpha={model.alpha}
       speed={canShowMeasurement(wState,windAt?.v??null)?windAt!.v:null}
-      time={now} aurora={hasOvation?ov.data!.points:null} preset={shot} presetNonce={0}
-      cinematic={!motionDisabled} reducedMotion={motionDisabled||reducedMotion}
-      lowPower={lowPower} fieldDetail="balanced" baseline={!modelInput} core={null}/>
+      time={now} aurora={hasOvation?ov.data!.points:null} preset={sceneCamera} presetNonce={0}
+      cinematic={!mission&&!motionDisabled} reducedMotion={motionDisabled||reducedMotion}
+      lowPower={lowPower} fieldDetail="balanced" baseline={!modelInput} core={core}/>
    </Suspense>
    <div className={"broadcast-director-scrim"+(cutting?" active":"")} aria-hidden="true"/>
   </div>
@@ -125,8 +155,8 @@ export default function BroadcastApp(){
    <span className="broadcast-bulletin-message">{bulletin.message}</span>
    <span className="broadcast-bulletin-stamp">{bulletin.issuance} · NOAA SWPC ↗</span>
   </a>
-  <div className="broadcast-scene-caption"><span className="broadcast-scene-index">VIEW / {shot.toUpperCase()}</span>
-   <span className="broadcast-director-status">{autoDirector?"AUTOMATED CAMERA TOUR · NEW VIEW ABOUT EVERY SIX MINUTES":"FIXED OBS CAMERA"}</span><span className="broadcast-scene-caption-line">{modelInput?"Shue magnetopause · propagated L1 drivers":"REFERENCE MAGNETOSPHERE · CURRENT DRIVERS UNAVAILABLE"}</span></div>
+  <div className="broadcast-scene-caption"><span className="broadcast-scene-index">VIEW / {mission?mission.title.toUpperCase():shot.toUpperCase()}</span>
+   <span className="broadcast-director-status">{mission?"DEDICATED SCIENCE MISSION · FIXED VIEW":autoDirector?"AUTOMATED CAMERA TOUR · NEW VIEW ABOUT EVERY SIX MINUTES":"FIXED OBS CAMERA"}</span><span className="broadcast-scene-caption-line">{missionCaption}</span></div>
   <aside className="broadcast-left" aria-label="Live NOAA space weather measurements">
    <div className="broadcast-section-title"><span>01 / LIVE TELEMETRY</span><span>NOAA SWPC</span></div>
    <Reading label="SOLAR WIND SPEED" value={safeValue(windAt?.v??null,wState)} unit="km/s"
@@ -160,7 +190,7 @@ export default function BroadcastApp(){
   </aside>
   <footer className="broadcast-bottom">
    <div className="broadcast-bottom-status"><span className="broadcast-footer-dot"/>NOAA IN-SITU MEASUREMENTS <span>+</span> EMPIRICAL / ILLUSTRATIVE 3D MODEL</div>
-   <div className="broadcast-bottom-source">Measurements: NOAA SWPC L1 & Kp · Aurora: NOAA OVATION model · Geometry: Shue 1998 · Not a hazard alert</div>
+   <div className="broadcast-bottom-source">{mission?.id==="grid"?"Ground E-field: NOAA/USGS EMTF model · L1 & Kp: NOAA SWPC · Not a hazard alert":mission?.id==="geo"?"GOES magnetometers: NOAA SWPC · Boundary: Shue 1998 · Not a hazard alert":mission?.id==="geomagnetic"?"Main field: IGRF-14 model · L1 & Kp: NOAA SWPC · Not a hazard alert":"Measurements: NOAA SWPC L1 & Kp · Aurora: NOAA OVATION model · Geometry: Shue 1998 · Not a hazard alert"}</div>
    <a className="broadcast-open" href={BASE} aria-label="Open interactive Magnetosphere observatory"><strong>EXPLORE LIVE <span aria-hidden>↗</span></strong><span className="broadcast-viewer-url">svyable.github.io/magnetosphere</span></a>
   </footer>
   {safetyGuide&&<div className="broadcast-calibration" aria-hidden="true">5% TITLE-SAFE BOUNDARY · DISABLE ?safe=1 BEFORE STREAMING</div>}

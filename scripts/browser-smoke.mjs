@@ -50,6 +50,19 @@ try {
   });
   await page.screenshot({ path: out + "/desktop.png", fullPage: true });
 
+  await check("Science missions select current camera and layers, and preserve shareable custom state", async () => {
+    const missions=page.getByRole("group",{name:"Scientific live mission presets"});
+    const grid=missions.getByRole("button",{name:"Geoelectric field",exact:true});
+    await grid.click();
+    if(await grid.getAttribute("aria-pressed")!=="true")throw new Error("Grid mission not selected");
+    await page.waitForFunction(()=>{const q=new URL(location.href).searchParams;return q.get("view")==="conus"&&q.get("layers")==="efield,labels"||q.get("view")==="conus"&&q.get("layers")==="labels,efield";});
+    const link=page.getByRole("link",{name:"OBS mission"});
+    if(!(await link.getAttribute("href"))?.includes("mission=grid"))throw new Error("Missing dedicated OBS source");
+    await page.getByRole("switch",{name:/Aurora \(OVATION\)/i}).click();
+    if(await grid.getAttribute("aria-pressed")!=="false")throw new Error("Custom layer changes falsely labelled as preset");
+    await missions.getByRole("button",{name:"Earth overview",exact:true}).click();
+    await page.waitForFunction(()=>new URL(location.href).searchParams.get("view")==="earth");
+  });
   await check("Curated field-line detail controls preserve scientific layers and share links", async () => {
     const quiet = page.getByRole("button", { name: "Quiet", exact: true });
     const research = page.getByRole("button", { name: "Detailed", exact: true });
@@ -409,6 +422,13 @@ try {
       await cast.emulateMedia({reducedMotion:"no-preference"});
       await cast.goto(new URL("?broadcast=1&director=1",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
       await cast.getByText(/AUTOMATED CAMERA TOUR/).waitFor({timeout:20_000});
+      await cast.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname.includes("/json/lists/rgeojson/"),route=>route.fulfill({status:503,body:"Grid fixture unavailable"}));
+      await cast.goto(new URL("?broadcast=1&mission=grid&director=1",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await cast.getByText("VIEW / GEOELECTRIC FIELD").waitFor({timeout:20_000});
+      await cast.getByText("DEDICATED SCIENCE MISSION · FIXED VIEW").waitFor();
+      await cast.getByText("GEOELECTRIC MODEL UNAVAILABLE OR STALE").waitFor();
+      await cast.locator('#scene-wrap[data-globe-ready="true"]').waitFor({timeout:30_000});
+      await cast.screenshot({path:out+"/broadcast-grid-unavailable.png",fullPage:true});
     } finally {await cast.close();}
   });
   await check("OBS stream treats stale NOAA values as unavailable and labels reference geometry",async()=>{
