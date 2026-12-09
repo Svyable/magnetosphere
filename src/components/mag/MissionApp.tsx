@@ -17,6 +17,7 @@ import { cmeState, ensemble } from "@/lib/space/ccmc";
 import { outlook as enlilOutlook } from "@/lib/space/enlil";
 import { efieldColorT, efieldStats } from "@/lib/space/geoelectric";
 import { satStatus } from "@/lib/space/goes-mag";
+import OrbitalInspector from "./OrbitalInspector";
 import { highestIssuedG, opsStatus } from "@/lib/space/ops";
 import { forecastPeak, gFromKp } from "@/lib/space/forecast";
 import {parseForecastClock,parseForecastHorizon,parseStormTarget,type ForecastHorizon,type ForecastClock} from "@/lib/space/forecast-ux";
@@ -127,6 +128,8 @@ export default function MissionApp() {
   const [forecastOpen, setForecastOpen] = useState(() => parseForecastHorizon(initQ.get("forecast")) !== null);
   const [missionLabOpen,setMissionLabOpen] = useState(false);
   const [gridOpen,setGridOpen] = useState(false);
+  const [orbitalOpen,setOrbitalOpen] = useState(false);
+  const [selectedSat,setSelectedSat] = useState(19);
   const [sunOpen,setSunOpen] = useState(false);
   const [ionoOpen,setIonoOpen] = useState(() => initQ.get("rfPanel") === "1" || initQ.get("mission") === "ionosphere");
   const [whatIf,setWhatIf] = useState<ScenarioInput|null>(null);
@@ -205,7 +208,7 @@ export default function MissionApp() {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") {
-        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false); setSunOpen(false); setIonoOpen(false);
+        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false); setSunOpen(false); setIonoOpen(false); setOrbitalOpen(false);
         return;
       }
       const t = e.target;
@@ -289,7 +292,7 @@ export default function MissionApp() {
   const efieldStatsNow = efieldQ.data ? efieldStats(efieldQ.data.map) : null;
   const efieldPoints = useMemo(() => efieldQ.data ? efieldQ.data.map.points.map(p => [p.lon, p.lat, efieldColorT(p.mag)] as [number, number, number]) : null, [efieldQ.data]);
   const goesStatuses = goesQ.data ? [19, 18].filter(s => goesQ.data!.longitudes.has(s)).map(s => satStatus(goesQ.data!.samples, s, goesQ.data!.longitudes.get(s)!, now)) : [];
-  const goesScene = goesStatuses.map(s => ({ sat: s.sat, lonWest: s.lonWest, state: s.state, hp: s.latest?.hp ?? null }));
+  const goesScene = goesStatuses.map(s => ({ sat: s.sat, lonWest: s.lonWest, state: s.state, hp: s.quality === "current" ? s.latest?.hp ?? null : null }));
   const efieldCurrent = overlayCurrent(efieldQ.data?.map.t ?? null, now, 20 * 60_000) && !!efieldPoints?.length;
   // The preview must be a genuine measured L1 sample with matched Bz that has
   // not yet nominally reached Earth. It does NOT replace measured nowcast metrics.
@@ -424,6 +427,7 @@ export default function MissionApp() {
     setIncomingPreview(null); setWhatIf(null); setEarthOnly(false);
     setLayers(missionLayers(mission)); chooseView(mission.camera); setIonoOpen(mission.id === "ionosphere");
   };
+  const pickGoes = (sat: number) => { setSelectedSat(sat); setOrbitalOpen(true); };
   const pickGlobe = (lat: number, lon: number) => { setFieldTarget({ lat, lon }); setFieldOpen(true); };
   const resetPrefs = () => {
     clearPrefs(); setFocus(false); setEarthOnly(false); setReducedMotion(false); setFieldDetail("quiet");
@@ -494,7 +498,7 @@ export default function MissionApp() {
           <Suspense fallback={<div className="loading">Initializing scene…</div>}>
             <Scene efield={live && !historicCore && efieldCurrent ? efieldPoints : null} goes={live && !historicCore ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
               time={sceneTime} aurora={ovValid ? ov.data!.points : null} preset={preset} presetNonce={nonce} core={core}
-              cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} selected={fieldTarget} />
+              cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={fieldTarget} />
           </Suspense>
           {leadIssued && (
             <button type="button" className="issued-pill" onClick={() => setForecastOpen(true)} aria-label={"NOAA " + leadIssued.kind + " in effect: " + leadIssued.title + ". Open forecast"}>
@@ -523,7 +527,7 @@ export default function MissionApp() {
           <div className="row">
             <button className="btn" onClick={() => setSunOpen(true)}>Solar magnetogram</button>
             <button className="btn" onClick={() => setIonoOpen(true)}>Ionosphere maps</button>
-            {selectedMission === "grid" || selectedMission === "geo" ? <button className="btn" onClick={() => setGridOpen(true)}>Grid &amp; GEO data</button>
+            {selectedMission === "geo" ? <button className="btn" onClick={() => setOrbitalOpen(true)}>Inspect GOES instruments</button> : selectedMission === "grid" ? <button className="btn" onClick={() => setGridOpen(true)}>Grid &amp; GEO data</button>
               : selectedMission === "geomagnetic" ? <button className="btn" onClick={() => setFieldOpen(true)}>Inspect field</button>
               : selectedMission === "aurora" ? <button className="btn" onClick={() => setMissionLabOpen(true)}>Local inspector</button>
               : <button className="btn" onClick={() => setForecastOpen(true)}>Upstream forecast</button>}
@@ -688,6 +692,9 @@ export default function MissionApp() {
       {toast && <div className="toast" role="status">{toast}</div>}
       {galleryOpen && <Gallery onClose={() => setGalleryOpen(false)} now={now} />}
       {timeOpen && <Suspense fallback={<div className="loading" role="status">Loading temporal evidence…</div>}><TimeAtlas onClose={() => setTimeOpen(false)} coreYear={coreYear} onYear={setCoreYear}/></Suspense>}
+      {orbitalOpen && <Overlay title="Orbital instrument inspector" onClose={() => setOrbitalOpen(false)} wide>
+        <OrbitalInspector statuses={goesStatuses} selected={selectedSat} onSelect={setSelectedSat} failed={goesQ.isError} partial={!!goesQ.data?.partial} />
+      </Overlay>}
       {gridOpen && <Overlay title="Grid & GEO · hidden instruments" onClose={() => setGridOpen(false)} wide>
         <Suspense fallback={<p role="status">Loading NOAA geoelectric and GOES data…</p>}>
           <GridGeo now={now} r0={live && !historicCore && P !== null && bz !== null ? model.r0 : null}
