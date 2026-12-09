@@ -6,6 +6,7 @@ import Guide from "./Guide";
 import DataPassport, { type ProvenanceFeed } from "./DataPassport";
 import { Overlay } from "./ui";
 import { loadPrefs, savePrefs, clearPrefs } from "@/lib/space/prefs";
+import { feedDisplay, layerDisplay, overlayCurrent } from "@/lib/space/observatory-ui";
 import { FIELD_DETAIL_CHOICES, parseFieldDetail, type FieldDetail } from "@/lib/space/visuals";
 import { validateTarget, type Target } from "@/lib/space/explorer";
 import { measuredWindCsv } from "@/lib/space/export";
@@ -51,6 +52,12 @@ const LAYERS: { key: LayerKey; name: string; kind: string; hint: string }[] = [
   { key: "labels", name: "HUD labels", kind: "display", hint: "Floating labels in the scene." },
 ];
 const DEFAULT_ON: LayerKey[] = ["saa", "poles", "mp", "bs", "fl", "tail", "wind", "aurora", "labels"];
+const LAYER_GROUPS: { name: string; keys: LayerKey[] }[] = [
+  { name: "Solar wind & magnetosphere", keys: ["wind", "mp", "bs", "fl", "tail"] },
+  { name: "Earth magnetic field & aurora", keys: ["saa", "poles", "aurora"] },
+  { name: "Electromagnetic impacts & orbit", keys: ["efield", "goes", "geo"] },
+  { name: "Scene references", keys: ["axes", "labels"] },
+];
 
 const fmtUtc = (t: number | null | undefined) => (t ? new Date(t).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "—");
 const fmtTime = (t: number) => new Date(t).toISOString().slice(11, 16);
@@ -178,7 +185,7 @@ export default function MissionApp() {
     if (earthOnly) return Object.fromEntries(Object.keys(layers).map((k) => [k, false])) as Record<LayerKey, boolean>;
     if (historicCore) {
       // A NOAA solar-wind nowcast is not a reconstruction of 1900 space weather.
-      const hidden: LayerKey[] = ["mp", "bs", "fl", "tail", "wind", "aurora"];
+      const hidden: LayerKey[] = ["mp", "bs", "fl", "tail", "wind", "aurora", "efield", "goes"];
       return { ...layers, ...Object.fromEntries(hidden.map(k => [k, false])) } as Record<LayerKey, boolean>;
     }
     return layers;
@@ -279,6 +286,7 @@ export default function MissionApp() {
   const efieldPoints = useMemo(() => efieldQ.data ? efieldQ.data.map.points.map(p => [p.lon, p.lat, efieldColorT(p.mag)] as [number, number, number]) : null, [efieldQ.data]);
   const goesStatuses = goesQ.data ? [19, 18].filter(s => goesQ.data!.longitudes.has(s)).map(s => satStatus(goesQ.data!.samples, s, goesQ.data!.longitudes.get(s)!, now)) : [];
   const goesScene = goesStatuses.map(s => ({ sat: s.sat, lonWest: s.lonWest, state: s.state, hp: s.latest?.hp ?? null }));
+  const efieldCurrent = overlayCurrent(efieldQ.data?.map.t ?? null, now, 20 * 60_000) && !!efieldPoints?.length;
   // The preview must be a genuine measured L1 sample with matched Bz that has
   // not yet nominally reached Earth. It does NOT replace measured nowcast metrics.
   const activePreview = live && !historicCore && incomingPreview?.bz !== null && incomingPreview !== null &&
@@ -421,13 +429,25 @@ export default function MissionApp() {
   if (core) changes.push(`Deep inside Earth, the north magnetic pole is drifting ~${core.north.speedKmYr.toFixed(0)} km/yr toward Siberia (vs ~${core.northSpeed1990.toFixed(0)} km/yr in 1990), and the South Atlantic Anomaly keeps the weakest surface field (~${Math.round(core.grid.min.F / 1000)}k nT) — satellites crossing it take more radiation hits. These change over years, not minutes.`);
   if (kpLatest) changes.push(`Latest Kp ${kpLatest.kp.toFixed(2)} (${kpLabel(kpLatest.kp)}) summarizes global geomagnetic disturbance over a 3-hour window — it reacts to, and lags, the solar-wind driving above.`);
 
+  const layerReason = (k: LayerKey): string | null => {
+    if (earthOnly) return "Earth-only view";
+    if (historicCore && !displayedLayers[k]) return "historical core clock";
+    if (k === "aurora" && (activePreview || activeWhatIf)) return "scenario clock";
+    if (k === "aurora" && !ovValid) return live ? "no valid live nowcast" : "historical wind clock";
+    if (k === "wind" && activeWhatIf) return "hypothetical scenario";
+    if ((k === "efield" || k === "goes") && (!live || historicCore)) return "historical clock";
+    if (k === "efield" && !efieldCurrent) return "no current geoelectric model";
+    if (k === "goes" && !goesScene.length) return "no satellite records";
+    return null;
+  };
+
   const Toggle = ({ k }: { k: LayerKey }) => {
     const l = LAYERS.find((x) => x.key === k)!;
     return (
       <button type="button" role="switch" aria-checked={layers[k]} className="layer" title={l.hint}
         onClick={() => setLayers((c) => ({ ...c, [k]: !c[k] }))}>
         <span className="layer-sw" aria-hidden />
-        <span className="layer-text"><span>{l.name}</span><em>{k === "aurora" && !ovValid && layers.aurora ? "hidden · no valid live nowcast" : l.kind}</em></span>
+        <span className="layer-text"><span>{l.name}</span><em>{layerDisplay(layers[k], k === "mp" && !!(activePreview || activeWhatIf), layerReason(k), l.kind)}</em></span>
       </button>
     );
   };
@@ -438,7 +458,7 @@ export default function MissionApp() {
         <div className="brand"><span className="brand-mark" aria-hidden />MAGNETOSPHERE <span>/ EARTH NOW</span></div>
         <div className="topbar-meta">
           <span className={live ? "mode mode-live" : "mode mode-hist"}>{live ? "LIVE" : "HISTORICAL"}</span>
-          <span>L1 feed <StatusDot s={overall} /></span>
+          <span title={"Plasma: " + feedDisplay(st.wind, wind.isError) + "; IMF: " + feedDisplay(st.mag, mag.isError)}>L1 feed <StatusDot s={overall} />{(wind.isError || mag.isError) && <small> · refresh failed</small>}</span>
           <span className="hide-sm topbar-refreshed">Refreshed {lastRefresh ? fmtUtc(lastRefresh) : "—"}</span>
           <a className="btn-ghost" href={import.meta.env.BASE_URL+"?broadcast=1"} title="OBS-ready 16:9 always-on space-weather broadcast">◉ Broadcast</a>
           <button className="btn-ghost forecast-topbar" onClick={() => setForecastOpen(true)}>↗ Incoming & future</button>
@@ -459,7 +479,7 @@ export default function MissionApp() {
       <main className="stage">
         <div className="canvas-area">
           <Suspense fallback={<div className="loading">Initializing scene…</div>}>
-            <Scene efield={live && !historicCore ? efieldPoints : null} goes={live && !historicCore ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
+            <Scene efield={live && !historicCore && efieldCurrent ? efieldPoints : null} goes={live && !historicCore ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
               time={sceneTime} aurora={ovValid ? ov.data!.points : null} preset={preset} presetNonce={nonce} core={core}
               cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} selected={fieldTarget} />
           </Suspense>
@@ -482,7 +502,7 @@ export default function MissionApp() {
 
         <aside className="panel panel-left" aria-label="Layers and view">
           <h2>Layers</h2>
-          <div className="layers">{LAYERS.map((l) => <Toggle key={l.key} k={l.key} />)}</div>
+          {LAYER_GROUPS.map(group => <section key={group.name} aria-label={group.name}><h3 className="detail-hint">{group.name}</h3><div className="layers">{group.keys.map(k => <Toggle key={k} k={k} />)}</div></section>)}
           <h2>Field-line clarity <span className="prov">illustrative</span></h2>
           <div className="seg field-detail-picker" role="group" aria-label="Schematic field line complexity">
             {FIELD_DETAIL_CHOICES.map((d) => (
@@ -715,7 +735,7 @@ export default function MissionApp() {
               <li>Matzka, J. et al. (2021) Kp & Hpo indices, GFZ — <a href="https://doi.org/10.5880/Hpo.0002" target="_blank" rel="noreferrer">doi:10.5880/Hpo.0002</a></li>
             </ul>
             <h3>Imagery & credits</h3>
-            <p>Earth day/night textures: NASA Blue Marble / Earth at Night (public domain), via the three.js examples. Data courtesy of NOAA SWPC and GFZ Potsdam. Conceptual inspiration: <a href="https://github.com/Kracht/AEGIS" target="_blank" rel="noreferrer">AEGIS</a> (MIT) and <a href="https://terra.terryelemans.nl/" target="_blank" rel="noreferrer">TERRA</a>; implemented independently, no code copied.</p>
+            <p>Earth day/night textures: NASA Blue Marble / Earth at Night (public domain), via the three.js examples. Data courtesy of NOAA SWPC and GFZ Potsdam. Layer organization and source-state feedback inspired by <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noreferrer">God’s Eye View</a> (independently implemented). Conceptual inspiration: <a href="https://github.com/Kracht/AEGIS" target="_blank" rel="noreferrer">AEGIS</a> (MIT) and <a href="https://terra.terryelemans.nl/" target="_blank" rel="noreferrer">TERRA</a>; implemented independently, no code copied.</p>
             <p>IGRF-14 model status: definitive DGRF 1945–2020, earlier historical IGRF non-definitive; 2025 IGRF non-definitive and 2025–2030 secular variation predictive (<a href="https://doi.org/10.1186/s40623-025-02360-0" target="_blank" rel="noreferrer">IAGA IGRF-14 technical description</a>). The field inspector gives internal main field at geocentric radius, not a street-level compass calibration.</p>
             <p className="caveat">Scientific status: NOAA L1/X-ray are measured upstream/sun sensors; Shue, OVATION and IGRF are models or forecasts; the bow shock/field lines are schematic. The Earth texture is historical imagery; EPIC/GOES are dated satellite observations. Not an operational forecast. For official alerts use <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noreferrer">NOAA SWPC</a>.</p>
           </aside>
