@@ -340,3 +340,17 @@ The left rail's **Live mission** selector configures camera and layers together.
 Use each query on the same deployed base URL. Dedicated OBS missions keep a fixed camera and override the automatic director; ordinary broadcast URLs are unchanged. Only the grid and orbital sources request their corresponding extra public feeds. The grid source suppresses maps more than 20 minutes old (or future-dated beyond clock tolerance); the orbital source marks missing, stale or arcjet-flagged readings as no-data rather than inventing a magnetic condition. The live L1 telemetry remains separate from local/model quantities. Source failure, unavailable maps, and reference boundary geometry are explicitly captioned. These are not operational hazard forecasts.
 
 Design-pattern inspiration: [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view), particularly contextual display and fixed camera scenes. Independently implemented in the existing React/Three.js architecture; no upstream source code or third-party datasets copied.
+
+
+## Ionosphere & RF observatory
+
+Select **Ionosphere & RF** in Live mission, use **Ionosphere maps**, or press **R** (Esc closes). The independent panel displays unaltered NOAA SWPC source images, with the printed source UTC, legend and model attribution intact. Its open state is shareable via `rfPanel=1`.
+
+- [GloTEC](https://www.swpc.noaa.gov/products/glotec): global Atlantic/Pacific TEC and modeled GPS L1 range error, TEC anomaly against the 30-day median, and F-region observation coverage. The model assimilates ground GNSS and space-based radio occultation; regions without observations depend on its background model. TEC is not an actual receiver position error or an outage report.
+- [D-RAP](https://www.swpc.noaa.gov/products/d-region-absorption-predictions-d-rap): global highest frequency affected by 1 dB absorption; north/south polar maps use a different 10 dB threshold. These are model results, not measurements of individual radio links.
+
+No image is reprojected or presented as a calibrated 3D electron-density field. Only the selected image is requested, on panel open or selection, manual retry, and every five minutes while visible. A request that fails or exceeds 20 seconds is explicitly unavailable; no prior map is silently retained. Image receipt time is separate from the printed product UTC, which is not automatically parsed or freshness-validated. Consult the original time and coverage before interpreting the map.
+
+Dedicated OBS source: `?broadcast=1&mission=ionosphere&rf=tec`. Supported fixed map IDs: `tec`, `tec-pacific`, `anomaly`, `coverage`, `drap`, `north`, `south`. The source uses a 2D product panel instead of allocating a WebGL globe, while retaining the independent L1 telemetry and NOAA issued-product ribbon. Existing broadcast configurations are unchanged.
+
+Next scientific gate: validate raw GloTEC GeoJSON schema, timestamp, coverage and geographic registration against NOAA reference products before implementing native globe layers or location-based numerical inspection. Do not infer freshness from a successful latest-image request.

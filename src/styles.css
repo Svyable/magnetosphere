@@ -1155,3 +1155,23 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .sunmag-swatch { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; vertical-align: middle; }
 .sunmag-near { color: var(--aurora); }
 .sunmag-table td small, .sunmag-table th small { color: var(--muted-foreground); }
+
+
+/* NOAA original product imagery: never crop away legends or source timestamps. */
+.iono-panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.iono-panel h3{margin:0;color:var(--cyan,#70e2dc)}
+.iono-product{margin:0;min-width:0}
+.iono-product img{object-fit:contain;background:#fff;border-radius:4px}
+.iono-product figcaption,.iono-explanation{font-size:13px;line-height:1.45;color:var(--muted,#b4c7d0);margin:8px 0 0}
+.iono-source{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.iono-product [role="status"]{display:grid;place-items:center;min-height:180px;text-align:center;border:1px solid rgba(122,186,205,.25);padding:16px}
+.broadcast-ionosphere{position:absolute;z-index:2;left:50%;top:22%;transform:translateX(-50%);width: min(40vw,760px);max-height:55%;color:#c4d5df}
+.broadcast-ionosphere .iono-panel{gap:5px}
+.broadcast-ionosphere .iono-panel h3{font-size:clamp(15px,1.25vw,24px)}
+.broadcast-ionosphere .iono-product img{max-height:40vh;object-fit:contain}
+.broadcast-ionosphere .iono-product figcaption,.broadcast-ionosphere .iono-explanation,.broadcast-ionosphere .iono-source{font-size:clamp(11px,.85vw,16px)}
+@media(max-width:900px){
+ .broadcast-ionosphere{position:relative;left:auto;top:auto;transform:none;width:auto;max-height:none;margin:140px 24px 24px}
+ .broadcast-ionosphere .iono-product img{max-height:none}
+ .broadcast-ionosphere~.broadcast-scene-caption{margin:20px 24px}
+}

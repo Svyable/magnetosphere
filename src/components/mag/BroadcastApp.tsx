@@ -3,6 +3,8 @@ import {useKp,useMag,useOvation,useWind,useSwpcAlerts,useGeoelectricLatest,useGo
 import {OPS_URLS} from "@/lib/space/ops";
 import {feedDisplay,overlayCurrent} from "@/lib/space/observatory-ui";
 import {broadcastMission,missionLayers} from "@/lib/space/science-missions";
+import {ionoMap} from "@/lib/space/ionosphere";
+import Ionosphere from "./Ionosphere";
 import {efieldColorT} from "@/lib/space/geoelectric";
 import {satStatus} from "@/lib/space/goes-mag";
 import {coeffsAt,decimalYear,geomagneticPole,intensityGrid,poleMotion} from "@/lib/space/igrf";
@@ -55,6 +57,8 @@ export default function BroadcastApp(){
  const [reducedMotion,setReducedMotion]=useState(false);
  const [params]=useState(()=>new URLSearchParams(typeof window==="undefined"?"":window.location.search));
  const mission=broadcastMission(params.get("mission"));
+ const rfMission=mission?.id==="ionosphere";
+ const rfMap=ionoMap(params.get("rf"));
  const gridQ=useGeoelectricLatest(mission?.id==="grid");
  const goesQ=useGoesMag(mission?.id==="geo");
  const requestedShot=params.get("shot");
@@ -122,7 +126,7 @@ export default function BroadcastApp(){
  }):null;
  const goesCurrent=goesScene?.filter(s=>s.state!=="no-data").length??0;
  const boundaryCaption=modelInput?"Shue magnetopause · propagated L1 drivers":"REFERENCE MAGNETOSPHERE · CURRENT DRIVERS UNAVAILABLE";
- const missionCaption=mission?.id==="grid"?(gridValid?"NOAA/USGS EMTF MODEL · "+fmt(gridAt!)+(gridQ.isError?" · REFRESH FAILED":""):"GEOELECTRIC MODEL UNAVAILABLE OR STALE")
+ const missionCaption=rfMission?"NOAA IONOSPHERE MODEL · READ SOURCE UTC ON MAP":mission?.id==="grid"?(gridValid?"NOAA/USGS EMTF MODEL · "+fmt(gridAt!)+(gridQ.isError?" · REFRESH FAILED":""):"GEOELECTRIC MODEL UNAVAILABLE OR STALE")
   :mission?.id==="geo"?"GOES · "+goesCurrent+" OF 2 CURRENT INSTRUMENTS"+(goesQ.isError||goesQ.data?.partial?" · DEGRADED":"")+" · "+boundaryCaption
   :mission?.id==="geomagnetic"?"IGRF-14 MAIN FIELD MODEL · NOT STORM-TIME FIELD"
   :mission?.id==="aurora"?(hasOvation?"NOAA OVATION MODEL FORECAST"+(ov.isError?" · REFRESH FAILED":""):"AURORA MODEL UNAVAILABLE")
@@ -135,7 +139,7 @@ export default function BroadcastApp(){
  const bulletin=issuedBroadcastBulletin(alerts.isError?null:alerts.data??null,now,alerts.dataUpdatedAt||null);
  const nominalTransit=canShowMeasurement(wState,windAt?.v??null)?Math.round(propagationSeconds(windAt!.v)/60):null;
  return <main className={"broadcast-screen"+(safetyGuide?" broadcast-safe-guide":"")} aria-label="Magnetosphere continuous live broadcast view">
-  <div className="broadcast-scene" aria-hidden="true">
+  {!rfMission&&<div className="broadcast-scene" aria-hidden="true">
    <Suspense fallback={<div className="broadcast-scene-loading">INITIALIZING EARTH OBSERVATORY</div>}>
     <Scene layers={{...layers,aurora:layers.aurora&&hasOvation}} efield={gridPoints} goes={goesScene} r0={model.r0} alpha={model.alpha}
       speed={canShowMeasurement(wState,windAt?.v??null)?windAt!.v:null}
@@ -144,8 +148,9 @@ export default function BroadcastApp(){
       lowPower={lowPower} fieldDetail="balanced" baseline={!modelInput} core={core}/>
    </Suspense>
    <div className={"broadcast-director-scrim"+(cutting?" active":"")} aria-hidden="true"/>
-  </div>
+  </div>}
   <div className="broadcast-vignette" aria-hidden="true"/>
+  {rfMission&&<div className="broadcast-ionosphere"><Ionosphere fixedMap={rfMap.id}/></div>}
   <header className="broadcast-header">
    <div className="broadcast-identity"><div className="broadcast-symbol" aria-hidden="true">✳</div><div><div className="broadcast-wordmark">MAGNETOSPHERE</div><div className="broadcast-tagline">EARTH NOW <span> / SPACE WEATHER OBSERVATORY</span></div></div></div>
    <div className="broadcast-timebox"><span className={"broadcast-live-pill "+sourceState}><span className="broadcast-pulse" aria-hidden="true"/> {streamLabel}</span><Clock/></div>
@@ -175,13 +180,13 @@ export default function BroadcastApp(){
   </aside>
   <aside className="broadcast-right" aria-label="Space weather science explainer">
    <div className="broadcast-section-title"><span>02 / THE BIG PICTURE</span><span>FIELD NOTES</span></div>
-   <article key={storyStep} className="broadcast-story" aria-live="off">
+   {rfMission?<article className="broadcast-story"><p className="broadcast-story-eyebrow">IONOSPHERE / RADIO PROPAGATION</p><h1>Earth’s charged atmosphere.</h1><p className="broadcast-story-body">Electron content affects satellite signal delay. D-region absorption affects HF radio. These models describe different phenomena, not a confirmed outage.</p><p className="broadcast-story-credit">NOAA SWPC · independent product clocks</p></article>:<article key={storyStep} className="broadcast-story" aria-live="off">
     <p className="broadcast-story-eyebrow">{story.eyebrow}</p>
     <h1>{story.title}</h1>
     <p className="broadcast-story-body">{story.body}</p>
     <p className="broadcast-story-credit">{story.credit}</p>
     <div className="broadcast-story-index" aria-label={"Story "+(storyStep+1)+" of 6"}>{Array.from({length:6},(_,i)=><span key={i} className={i===storyStep?"current":""}/>)}</div>
-   </article>
+   </article>}
    <div className="broadcast-aurora">
     <span>NOAA OVATION AURORA MODEL</span>
     <strong>{hasOvation?(ov.isError?"NOWCAST AVAILABLE · REFRESH FAILED":"NOWCAST AVAILABLE"):"NOWCAST UNAVAILABLE"}</strong>
@@ -189,8 +194,8 @@ export default function BroadcastApp(){
    </div>
   </aside>
   <footer className="broadcast-bottom">
-   <div className="broadcast-bottom-status"><span className="broadcast-footer-dot"/>NOAA IN-SITU MEASUREMENTS <span>+</span> EMPIRICAL / ILLUSTRATIVE 3D MODEL</div>
-   <div className="broadcast-bottom-source">{mission?.id==="grid"?"Ground E-field: NOAA/USGS EMTF model · L1 & Kp: NOAA SWPC · Not a hazard alert":mission?.id==="geo"?"GOES magnetometers: NOAA SWPC · Boundary: Shue 1998 · Not a hazard alert":mission?.id==="geomagnetic"?"Main field: IGRF-14 model · L1 & Kp: NOAA SWPC · Not a hazard alert":"Measurements: NOAA SWPC L1 & Kp · Aurora: NOAA OVATION model · Geometry: Shue 1998 · Not a hazard alert"}</div>
+   <div className="broadcast-bottom-status"><span className="broadcast-footer-dot"/>NOAA IN-SITU MEASUREMENTS <span>+</span> {rfMission?"IONOSPHERE MODEL PRODUCTS":"EMPIRICAL / ILLUSTRATIVE 3D MODEL"}</div>
+   <div className="broadcast-bottom-source">{rfMission?"NOAA SWPC GloTEC / D-RAP · source UTC on original map · age not independently verified · Not a hazard alert":mission?.id==="grid"?"Ground E-field: NOAA/USGS EMTF model · L1 & Kp: NOAA SWPC · Not a hazard alert":mission?.id==="geo"?"GOES magnetometers: NOAA SWPC · Boundary: Shue 1998 · Not a hazard alert":mission?.id==="geomagnetic"?"Main field: IGRF-14 model · L1 & Kp: NOAA SWPC · Not a hazard alert":"Measurements: NOAA SWPC L1 & Kp · Aurora: NOAA OVATION model · Geometry: Shue 1998 · Not a hazard alert"}</div>
    <a className="broadcast-open" href={BASE} aria-label="Open interactive Magnetosphere observatory"><strong>EXPLORE LIVE <span aria-hidden>↗</span></strong><span className="broadcast-viewer-url">svyable.github.io/magnetosphere</span></a>
   </footer>
   {safetyGuide&&<div className="broadcast-calibration" aria-hidden="true">5% TITLE-SAFE BOUNDARY · DISABLE ?safe=1 BEFORE STREAMING</div>}
