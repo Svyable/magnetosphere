@@ -36,6 +36,7 @@ const ForecastCenter = lazy(() => import("./ForecastCenter"));
 const MissionLab = lazy(() => import("./MissionLab"));
 const GridGeo = lazy(() => import("./GridGeo"));
 const SunMagnetic = lazy(() => import("./SunMagnetic"));
+const Ionosphere = lazy(() => import("./Ionosphere"));
 
 const LAYERS: { key: LayerKey; name: string; kind: string; hint: string }[] = [
   { key: "saa", name: "Field strength · SAA", kind: "IGRF-14 model", hint: "Surface total field intensity. Warm = below 32,000 nT; the South Atlantic Anomaly is the weak-field dent where the inner radiation belt dips closest to Earth." },
@@ -127,6 +128,7 @@ export default function MissionApp() {
   const [missionLabOpen,setMissionLabOpen] = useState(false);
   const [gridOpen,setGridOpen] = useState(false);
   const [sunOpen,setSunOpen] = useState(false);
+  const [ionoOpen,setIonoOpen] = useState(() => initQ.get("mission") === "ionosphere");
   const [whatIf,setWhatIf] = useState<ScenarioInput|null>(null);
   const [forecastHorizon,setForecastHorizon] = useState<ForecastHorizon>(() => parseForecastHorizon(initQ.get("forecast")) ?? "incoming");
   const [stormFocus,setStormFocus] = useState<number|null>(() => parseStormTarget(initQ.get("storm")));
@@ -203,7 +205,7 @@ export default function MissionApp() {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") {
-        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false); setSunOpen(false);
+        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false); setSunOpen(false); setIonoOpen(false);
         return;
       }
       const t = e.target;
@@ -223,6 +225,7 @@ export default function MissionApp() {
       else if (k === "m") setMissionLabOpen(true);
       else if (k === "w") setGridOpen(true);
       else if (k === "s") setSunOpen(true);
+      else if (k === "r") setIonoOpen(true);
       else if (k === "v") setFieldDetail((d) => FIELD_DETAIL_CHOICES[(FIELD_DETAIL_CHOICES.indexOf(d) + 1) % FIELD_DETAIL_CHOICES.length]!);
     };
     window.addEventListener("keydown", onKey);
@@ -418,7 +421,7 @@ export default function MissionApp() {
     // Explicit live workspace action. Never silently mix different product clocks.
     setPlaying(false); setPendingT(null); setSelIdx(null); setCoreYear(null);
     setIncomingPreview(null); setWhatIf(null); setEarthOnly(false);
-    setLayers(missionLayers(mission)); chooseView(mission.camera);
+    setLayers(missionLayers(mission)); chooseView(mission.camera); setIonoOpen(mission.id === "ionosphere");
   };
   const pickGlobe = (lat: number, lon: number) => { setFieldTarget({ lat, lon }); setFieldOpen(true); };
   const resetPrefs = () => {
@@ -518,6 +521,7 @@ export default function MissionApp() {
           <p className="detail-hint">{findMission(selectedMission)?.detail ?? "Select a mission to return to current time with its camera and layers. Manual changes remain shareable."}</p>
           <div className="row">
             <button className="btn" onClick={() => setSunOpen(true)}>Solar magnetogram</button>
+            <button className="btn" onClick={() => setIonoOpen(true)}>Ionosphere maps</button>
             {selectedMission === "grid" || selectedMission === "geo" ? <button className="btn" onClick={() => setGridOpen(true)}>Grid &amp; GEO data</button>
               : selectedMission === "geomagnetic" ? <button className="btn" onClick={() => setFieldOpen(true)}>Inspect field</button>
               : selectedMission === "aurora" ? <button className="btn" onClick={() => setMissionLabOpen(true)}>Local inspector</button>
@@ -690,6 +694,9 @@ export default function MissionApp() {
             onShowGoes={() => { setLayers(l => ({ ...l, goes: true, geo: true, labels: true })); setEarthOnly(false); setPreset("global"); setNonce(n => n + 1); setGridOpen(false); }} />
         </Suspense>
       </Overlay>}
+      {ionoOpen && <Overlay title="Ionosphere & RF · NOAA model products" onClose={() => setIonoOpen(false)} wide>
+        <Suspense fallback={<p role="status">Loading ionosphere viewer…</p>}><Ionosphere /></Suspense>
+      </Overlay>}
       {sunOpen && <Overlay title="The Sun's magnetic field · now" onClose={() => setSunOpen(false)} wide>
         <Suspense fallback={<p role="status">Loading SDO magnetogram and NOAA active regions…</p>}>
           <SunMagnetic now={now} speed={live && st.wind === "live" && sample ? sample.v : null} />
@@ -718,7 +725,7 @@ export default function MissionApp() {
           <div className="guide-shortcuts">
             <p><kbd>1</kbd> Global · <kbd>2</kbd> Earth · <kbd>3</kbd> Tail · <kbd>4</kbd> SAA · <kbd>5</kbd> Arctic</p>
             <p><kbd>L</kbd> Live · <kbd>E</kbd> Earth only · <kbd>F</kbd> Focus · <kbd>G</kbd> Satellite photos · <kbd>I</kbd> Field explorer · <kbd>D</kbd> Data passport</p>
-            <p><kbd>P</kbd> Future NOAA predictions · <kbd>M</kbd> Mission Lab · <kbd>W</kbd> Grid &amp; GEO · <kbd>S</kbd> Sun's magnetic field · <kbd>T</kbd> 4D Time Atlas · <kbd>V</kbd> Cycle field-line detail · <kbd>?</kbd> or <kbd>H</kbd> Help · <kbd>Esc</kbd> Close overlays</p>
+            <p><kbd>P</kbd> Future NOAA predictions · <kbd>M</kbd> Mission Lab · <kbd>W</kbd> Grid &amp; GEO · <kbd>R</kbd> Ionosphere & RF · <kbd>S</kbd> Sun's magnetic field · <kbd>T</kbd> 4D Time Atlas · <kbd>V</kbd> Cycle field-line detail · <kbd>?</kbd> or <kbd>H</kbd> Help · <kbd>Esc</kbd> Close overlays</p>
           </div>
           <div className="guide-actions">
             <button className="btn" role="switch" aria-checked={lowPower} onClick={() => setLowPower((v) => !v)}>{lowPower ? "✓ Low-power mode" : "Low-power mode"}</button>
