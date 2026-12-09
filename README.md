@@ -354,3 +354,10 @@ No image is reprojected or presented as a calibrated 3D electron-density field. 
 Dedicated OBS source: `?broadcast=1&mission=ionosphere&rf=tec`. Supported fixed map IDs: `tec`, `tec-pacific`, `anomaly`, `coverage`, `drap`, `north`, `south`. The source uses a 2D product panel instead of allocating a WebGL globe, while retaining the independent L1 telemetry and NOAA issued-product ribbon. Existing broadcast configurations are unchanged.
 
 Next scientific gate: validate raw GloTEC GeoJSON schema, timestamp, coverage and geographic registration against NOAA reference products before implementing native globe layers or location-based numerical inspection. Do not infer freshness from a successful latest-image request.
+
+
+## Orbital instrument inspector
+
+In the Orbital instruments mission, select **Inspect GOES instruments** or click a GOES marker on the globe. Switch between GOES-18 and GOES-19, inspect accepted Hp, He, Hn and total field (nT), the source sample UTC, and the NOAA-published longitude. Positions are reference geostationary slots, not precise tracked ephemerides. The same quality policy applies to the interactive globe, Grid & GEO panel, and OBS orbital mission: stale, future-dated, arcjet-flagged or conflicting duplicate readings are not classified as current. Identical retransmissions do not count as additional minutes for a possible dayside crossing. Positive dayside Hp is not proof of the global boundary position.
+
+The public-feed audit additionally captures a bounded GloTEC source schema sample in `glotec-schema-probe.json` and logs it. This is discovery evidence only, not a certified numerical parser or a scientific timestamp check. No GloTEC geographic overlay is drawn until the source schema, units, time and coverage have been verified.
