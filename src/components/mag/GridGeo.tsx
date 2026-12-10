@@ -3,7 +3,7 @@ import { useGeoelectricHour, useGeoelectricLatest, useGoesMag } from "@/lib/spac
 import {
   EFIELD_IMPACTS_URL, EFIELD_INFO_URL, E_LEVELS, efieldBand, efieldColorT, efieldStats, NERC_BENCHMARK_MV_KM,
 } from "@/lib/space/geoelectric";
-import { GOES_MAG_URLS, isDayside, localTimeHours, satStatus, type GoesMagSample, type SatStatus } from "@/lib/space/goes-mag";
+import { GOES_MAG_URLS, distinctGoesMinutes, isDayside, localTimeHours, satStatus, type GoesMagSample, type SatStatus } from "@/lib/space/goes-mag";
 import { fmtAgo, fmtUtc, useNarrow } from "./ui";
 
 const GEO_RE = 6.6;
@@ -42,7 +42,8 @@ function EMap({ points, max }: { points: { lon: number; lat: number; mag: number
 function Trace({ samples, statuses, now }: { samples: GoesMagSample[]; statuses: SatStatus[]; now: number }) {
   const narrow = useNarrow();
   const W = narrow ? 360 : 720, H = 150, t0 = now - 24 * 3_600_000;
-  const lo = Math.min(-20, ...samples.map(s => s.hp)), hi = Math.max(160, ...samples.map(s => s.hp));
+  const valid = distinctGoesMinutes(samples).filter(s => !s.arcjet && s.t >= t0 && s.t <= now);
+  const lo = Math.min(-20, ...valid.map(s => s.hp)), hi = Math.max(160, ...valid.map(s => s.hp));
   const x = (t: number) => ((t - t0) / (now - t0)) * W, y = (v: number) => 8 + (1 - (v - lo) / (hi - lo)) * (H - 26);
   const colors = ["var(--cyan)", "var(--sun)"];
   return (
@@ -60,8 +61,8 @@ function Trace({ samples, statuses, now }: { samples: GoesMagSample[]; statuses:
       <text x={4} y={y(0) - 3} className="enlil-tick">Hp = 0 nT</text>
       <text x={4} y={14} className="enlil-tick">{Math.round(hi)} nT</text>
       {statuses.map((st, k) => {
-        const pts = samples.filter(s => s.sat === st.sat && s.t >= t0);
-        const d = pts.reduce((acc, s, i) => acc + (i && s.t - pts[i - 1]!.t <= 5 * 60_000 ? "L" : "M") + x(s.t).toFixed(1) + "," + y(s.hp).toFixed(1), "");
+        const pts = valid.filter(s => s.sat === st.sat);
+        const d = pts.reduce((acc, s, i) => acc + (i && s.t - pts[i - 1]!.t <= 90_000 ? "L" : "M") + x(s.t).toFixed(1) + "," + y(s.hp).toFixed(1), "");
         return <path key={st.sat} d={d} fill="none" stroke={colors[k]} strokeWidth={1.4} vectorEffect="non-scaling-stroke" />;
       })}
     </svg>
@@ -83,7 +84,7 @@ export default function GridGeo({ now, r0, onShowGrid, onShowGoes }: { now: numb
 
   return (
     <div className="gridgeo">
-      <p className="forecast-explain gridgeo-lede">Two NOAA products that almost no public site shows: the <strong>electric field that space weather is driving through the ground under the power grid right now</strong>, and the <strong>magnetometers on the GOES weather satellites</strong>, which measure directly whether the magnetopause has been pushed inside their orbit.</p>
+      <p className="forecast-explain gridgeo-lede">Two NOAA products that almost no public site shows: the <strong>electric field that space weather is driving through the ground under the power grid right now</strong>, and the <strong>magnetometers on the GOES weather satellites</strong>, which measure local magnetic fields and can provide evidence of a possible magnetopause crossing.</p>
       <div className="ev-tabs gridgeo-actions">
         <button type="button" className="btn" onClick={onShowGrid}>⚡ Grid field on the 3D globe →</button>
         <button type="button" className="btn" onClick={onShowGoes}>🛰 GOES in orbit on the 3D globe →</button>
@@ -129,7 +130,7 @@ export default function GridGeo({ now, r0, onShowGrid, onShowGoes }: { now: numb
       <section className="ops-section" aria-label="GOES magnetometers at geosynchronous orbit">
         <h3>🛰 Is the magnetopause inside geosynchronous orbit? · GOES magnetometers</h3>
         <p className="forecast-source-line">
-          {goes.data ? <>Latest {fmtUtc(Math.max(...statuses.map(s => s.latest?.t ?? 0)))} · fetched {fmtUtc(goes.dataUpdatedAt)}{goes.data.partial ? <b className="warn"> · one satellite feed unavailable</b> : null} · </> : null}
+          {goes.data ? <>Latest {fmtUtc(Math.max(0, ...statuses.map(s => s.latest?.t ?? 0)))} · fetched {fmtUtc(goes.dataUpdatedAt)}{goes.data.partial ? <b className="warn"> · one satellite feed unavailable</b> : null} · </> : null}
           <a href={GOES_MAG_URLS.info} target="_blank" rel="noreferrer">NOAA GOES magnetometer ↗</a>
         </p>
         {goes.isError ? <p className="forecast-empty">GOES magnetometer data could not be loaded. This is not an all-clear.</p>
@@ -138,16 +139,17 @@ export default function GridGeo({ now, r0, onShowGrid, onShowGoes }: { now: numb
             <div className="forecast-overview">
               {statuses.map(s => <div key={s.sat} className={"goes-card goes-" + s.state}>
                 <span>GOES-{s.sat} · {s.lonWest.toFixed(1)}°W{OSPO_SLOT_W[s.sat] && OSPO_SLOT_W[s.sat] !== s.lonWest ? ` (operational slot ${OSPO_SLOT_W[s.sat]}°W)` : ""}</span>
-                <strong>{s.latest ? `Hp ${s.latest.hp.toFixed(0)} nT` : "—"}</strong>
-                <small>{STATE_TEXT[s.state]} · local time {s.lt !== null ? hhmm(s.lt) : "—"} · lowest dayside Hp in 24 h {s.minDaysideHp !== null ? s.minDaysideHp.toFixed(0) + " nT" : "—"}{s.crossings.length ? ` · ${s.crossings.length} possible crossing${s.crossings.length > 1 ? "s" : ""}` : ""}</small>
+                <strong>{s.quality === "current" && s.latest ? `Hp ${s.latest.hp.toFixed(0)} nT` : "—"}</strong>
+                <small>{STATE_TEXT[s.state]}{s.quality !== "current" ? " · " + s.quality : ""} · local time {s.lt !== null ? hhmm(s.lt) : "—"} · lowest dayside Hp in 24 h {s.minDaysideHp !== null ? s.minDaysideHp.toFixed(0) + " nT" : "—"}{s.crossings.length ? ` · ${s.crossings.length} possible crossing${s.crossings.length > 1 ? "s" : ""}` : ""}</small>
               </div>)}
               <div><span>Model vs measurement</span>
                 <strong>{r0 !== null ? `Shue r₀ ${r0.toFixed(1)} R_E` : "Model unavailable"}</strong>
                 <small>{r0 === null ? "No current measured L1 driver"
                   : crossingNow && r0 >= GEO_RE ? "GOES measures a possible crossing while the model keeps GEO inside: the model is missing something"
                   : !crossingNow && r0 < GEO_RE && dayInside.length ? "Model puts the nose inside GEO, but dayside GOES still measures magnetospheric field (the nose sits near local noon; GOES may be away from it)"
-                  : crossingNow ? "Both agree: the boundary reaches geosynchronous orbit"
-                  : "Both agree: the magnetopause is outside geosynchronous orbit"}</small></div>
+                  : crossingNow ? "Possible crossing is consistent with compression in the model; not confirmation"
+                  : dayInside.length ? "Dayside readings do not show a current crossing; not a global boundary measurement"
+                  : "No usable dayside comparison; not an all-clear"}</small></div>
             </div>
             <Trace samples={goes.data.samples} statuses={statuses} now={now} />
             <div className="forecast-legend">

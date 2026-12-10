@@ -63,6 +63,19 @@ try {
     await missions.getByRole("button",{name:"Earth overview",exact:true}).click();
     await page.waitForFunction(()=>new URL(location.href).searchParams.get("view")==="earth");
   });
+  await check("Orbital mission exposes keyboard-accessible instrument inspector",async()=>{
+    const missions=page.getByRole("group",{name:"Scientific live mission presets"});
+    await missions.getByRole("button",{name:"Orbital instruments",exact:true}).click();
+    await page.getByRole("button",{name:"Inspect GOES instruments",exact:true}).click();
+    const dlg=page.getByRole("dialog",{name:"Orbital instrument inspector"});
+    await dlg.getByRole("heading",{name:"GOES-19 magnetometer"}).waitFor();
+    await dlg.getByRole("button",{name:"GOES-18",exact:true}).click();
+    await dlg.getByRole("heading",{name:"GOES-18 magnetometer"}).waitFor();
+    await dlg.getByText("He",{exact:true}).waitFor();
+    await dlg.getByRole("link",{name:/NOAA magnetometer product/}).waitFor();
+    await closeOverlay(page);
+    await missions.getByRole("button",{name:"Earth overview",exact:true}).click();
+  });
   await check("Ionosphere viewer loads NOAA map, switches products and recovers from failed image",async()=>{
     const match=u=>u.hostname==="services.swpc.noaa.gov"&&(u.pathname.includes("/images/d-rap/")||u.pathname.includes("/images/animations/glotec/"));
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><rect width="800" height="450" fill="white"/><text x="20" y="40">TEST FIXTURE — NOT NOAA DATA</text></svg>';

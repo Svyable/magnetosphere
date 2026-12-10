@@ -31,6 +31,7 @@ export interface SceneProps {
   core: CoreField | null;
   /** Earth-only picking: geographic latitude/longitude in degrees. */
   onGlobePick?: (lat: number, lon: number) => void;
+  onGoesPick?: (sat: number) => void;
   selected?: { lat: number; lon: number } | null;
   /** NOAA/USGS geoelectric map points: lon, lat, colour position 0–1 (log |E|). */
   efield?: [number, number, number][] | null;
@@ -369,11 +370,11 @@ function EfieldDots({ points }: { points: [number, number, number][] }) {
 }
 
 const GOES_TONE: Record<string, string> = { inside: "#5ff2e0", "near-boundary": "#ffb347", "possible-crossing": "#ff2d55", nightside: "#7f8aa3", "no-data": "#555b66" };
-function GoesSats({ sats, labels }: { sats: NonNullable<SceneProps["goes"]>; labels: boolean }) {
+function GoesSats({ sats, labels, onPick }: { sats: NonNullable<SceneProps["goes"]>; labels: boolean; onPick?: ((sat: number) => void) | undefined }) {
   return <>{sats.map(s => {
     const p = geoDir(0, -s.lonWest, 6.62);
     return <group key={s.sat}>
-      <mesh position={p}><octahedronGeometry args={[0.09, 0]} /><meshBasicMaterial color={GOES_TONE[s.state] ?? "#888"} /></mesh>
+      <mesh position={p} onClick={(e: ThreeEvent<MouseEvent>) => { if (!onPick || e.delta > 6) return; e.stopPropagation(); onPick(s.sat); }}><octahedronGeometry args={[0.09, 0]} /><meshBasicMaterial color={GOES_TONE[s.state] ?? "#888"} /></mesh>
       {labels && <Label position={geoDir(0.9, -s.lonWest, 6.62)} tone={s.state === "possible-crossing" ? "orange" : "cyan"}>GOES-{s.sat} · {s.hp === null ? "no data" : `Hp ${Math.round(s.hp)} nT`} · {s.state.replace("-", " ")}</Label>}
     </group>;
   })}</>;
@@ -514,7 +515,7 @@ function World(p: SceneProps) {
           )}
           {L.aurora && p.aurora && <AuroraDots points={p.aurora} />}
           {L.efield && p.efield && <EfieldDots points={p.efield} />}
-          {L.goes && p.goes && <GoesSats sats={p.goes} labels={L.labels} />}
+          {L.goes && p.goes && <GoesSats sats={p.goes} labels={L.labels} onPick={p.onGoesPick} />}
           {L.saa && p.core && <FieldMap grid={p.core.grid} />}
           {L.saa && p.core && L.labels && <SaaLabel grid={p.core.grid} />}
           {L.poles && p.core && (

@@ -121,7 +121,7 @@ export default function BroadcastApp(){
  const gridPoints=useMemo(()=>gridValid?gridQ.data!.map.points.map(p=>[p.lon,p.lat,efieldColorT(p.mag)] as [number,number,number]):null,[gridValid,gridQ.data]);
  const goesScene=mission?.id==="geo"&&goesQ.data?[19,18].filter(s=>goesQ.data!.longitudes.has(s)).map(s=>{
   const status=satStatus(goesQ.data!.samples,s,goesQ.data!.longitudes.get(s)!,now);
-  const valid=overlayCurrent(status.latest?.t??null,now,20*60_000)&&!status.latest?.arcjet;
+  const valid=status.quality==="current";
   return {sat:s,lonWest:status.lonWest,state:valid?status.state:"no-data",hp:valid?status.latest?.hp??null:null};
  }):null;
  const goesCurrent=goesScene?.filter(s=>s.state!=="no-data").length??0;

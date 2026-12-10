@@ -59,12 +59,29 @@ async function checkGoes(g: typeof GOES[number]): Promise<AuditResult> {
   }
 }
 
-const results = await Promise.all([...AUDIT_SPECS.map(checkFeed), ...GOES.map(checkGoes)]);
+// Discovery only: capture a bounded structural receipt before implementing a
+// numerical GloTEC parser. Do not interpret HTTP timestamps as model validity.
+async function probeGlotec() {
+  const url = "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt.json";
+  try {
+    const response = await requestWithRetry(url);
+    const raw: unknown = await response.json();
+    const obj = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : null;
+    const rows = Array.isArray(obj?.features) ? obj.features : Array.isArray(raw) ? raw : [];
+    const metadata = obj ? Object.fromEntries(Object.entries(obj).filter(([key]) => key !== "features").map(([key, value]) => [key, JSON.stringify(value)?.slice(0, 500)])) : null;
+    return { url, checkedAt: CHECKED_AT, status: "schema-sample-only", httpStatus: response.status, rootType: Array.isArray(raw) ? "array" : typeof raw, rootKeys: obj ? Object.keys(obj) : [], metadata, rowCount: rows.length, examples: rows.slice(0, 3).map(row => JSON.stringify(row).slice(0, 2000)), note: "Structure only; no TEC values or product time certified." };
+  } catch (e) {
+    return { url, checkedAt: CHECKED_AT, status: "unavailable", error: e instanceof Error ? e.message : String(e) };
+  }
+}
+const [results, glotecProbe] = await Promise.all([Promise.all([...AUDIT_SPECS.map(checkFeed), ...GOES.map(checkGoes)]), probeGlotec()]);
 const requiredFailures = results.filter(r => r.required && r.status !== "current");
 const status = requiredFailures.length ? "NOAA L1 upstream validation failed from this runner" : "NOAA L1 upstream data validated from this runner";
 const outputDir = process.env.OUTPUT_DIR || "artifacts/feed-health";
 await mkdir(outputDir, { recursive: true });
 const report = { checked_at_utc:new Date(CHECKED_AT).toISOString(), vantage:"GitHub Actions runner, not a global monitoring network", status, required_failures: requiredFailures.map(r=>r.label), results };
+await writeFile(outputDir + "/glotec-schema-probe.json", JSON.stringify(glotecProbe, null, 2) + "\n");
+console.log("GloTEC schema discovery:", JSON.stringify(glotecProbe));
 await writeFile(outputDir + "/feed-health.json", JSON.stringify(report, null, 2) + "\n");
 
 const time = (ms: number | null) => ms === null ? "—" : new Date(ms).toISOString().replace("T", " ").slice(0, 19) + " UTC";
