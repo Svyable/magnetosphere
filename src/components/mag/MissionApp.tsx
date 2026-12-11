@@ -50,7 +50,7 @@ const LAYERS: { key: LayerKey; name: string; kind: string; hint: string }[] = [
   { key: "aurora", name: "Aurora (OVATION)", kind: "model forecast", hint: "NOAA OVATION nowcast probabilities. Shown only in LIVE mode." },
   { key: "geo", name: "Geosynchronous orbit", kind: "reference", hint: "6.6 Earth radii; satellites here can be exposed when r0 < 6.6." },
   { key: "goes", name: "GOES at GEO (measured)", kind: "GOES magnetometers", hint: "GOES-18 and GOES-19 at NOAA's listed longitudes, coloured by what their magnetometers measure: inside the magnetosphere, near the boundary, or a possible magnetopause crossing." },
-  { key: "efield", name: "Power-grid E-field (US)", kind: "model on measured data", hint: "NOAA/USGS geoelectric field under the contiguous US (EMTF 3D model, mV/km, log colour). Drives induced currents in power lines; not itself an outage." },
+  { key: "efield", name: "Power-grid E-field (US)", kind: "model on measured data", hint: "NOAA/USGS geoelectric field under the contiguous US (EMTF 3D model, mV/km, log colour and sparse north/east vector arrows). Drives induced currents in power lines; not itself an outage." },
   { key: "axes", name: "Axes (GSE-like)", kind: "reference", hint: "+X toward the Sun, +Z north, dusk toward +Y (drawn on screen as depth)." },
   { key: "labels", name: "HUD labels", kind: "display", hint: "Floating labels in the scene." },
 ];
@@ -289,7 +289,7 @@ export default function MissionApp() {
   const sunQ = useSunMagnetic(true);
   const sunCur = useMemo(() => (sunQ.data ? currentRegions(sunQ.data.rows) : null), [sunQ.data]);
   const sunTop = sunCur?.regions[0] ?? null;
-  const efieldStatsNow = efieldQ.data ? efieldStats(efieldQ.data.map) : null;
+  const efieldStatsNow = efieldQ.data && overlayCurrent(efieldQ.data.map.t, now, 20 * 60_000) ? efieldStats(efieldQ.data.map) : null;
   const efieldPoints = useMemo(() => efieldQ.data ? efieldQ.data.map.points.map(p => [p.lon, p.lat, efieldColorT(p.mag)] as [number, number, number]) : null, [efieldQ.data]);
   const goesStatuses = goesQ.data ? [19, 18].filter(s => goesQ.data!.longitudes.has(s)).map(s => satStatus(goesQ.data!.samples, s, goesQ.data!.longitudes.get(s)!, now)) : [];
   const goesScene = goesStatuses.map(s => ({ sat: s.sat, lonWest: s.lonWest, state: s.state, hp: s.quality === "current" ? s.latest?.hp ?? null : null }));
@@ -453,6 +453,7 @@ export default function MissionApp() {
     if (k === "aurora" && !ovValid) return live ? "no valid live nowcast" : "historical wind clock";
     if (k === "wind" && activeWhatIf) return "hypothetical scenario";
     if ((k === "efield" || k === "goes") && (!live || historicCore)) return "historical clock";
+    if ((k === "efield" || k === "goes") && (activePreview || activeWhatIf)) return "scenario clock";
     if (k === "efield" && !efieldCurrent) return "no current geoelectric model";
     if (k === "goes" && !goesScene.length) return "no satellite records";
     return null;
@@ -496,7 +497,7 @@ export default function MissionApp() {
       <main className="stage">
         <div className="canvas-area">
           <Suspense fallback={<div className="loading">Initializing scene…</div>}>
-            <Scene efield={live && !historicCore && efieldCurrent ? efieldPoints : null} goes={live && !historicCore ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
+            <Scene efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
               time={sceneTime} aurora={ovValid ? ov.data!.points : null} preset={preset} presetNonce={nonce} core={core}
               cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={fieldTarget} />
           </Suspense>
@@ -611,7 +612,7 @@ export default function MissionApp() {
           </section>
           <button type="button" className="gridgeo-teaser" onClick={() => setGridOpen(true)} aria-label="Open power-grid geoelectric field and GOES geosynchronous magnetometers">
             <span>⚡ GRID & GEO · NOAA/USGS</span>
-            <strong>{efieldStatsNow ? (efieldStatsNow.max.mag >= 1000 ? (efieldStatsNow.max.mag / 1000).toFixed(2) + " V/km" : Math.round(efieldStatsNow.max.mag) + " mV/km") : efieldQ.isError ? "Unavailable" : "Loading"}</strong>
+            <strong>{efieldStatsNow ? (efieldStatsNow.max.mag >= 1000 ? (efieldStatsNow.max.mag / 1000).toFixed(2) + " V/km" : Math.round(efieldStatsNow.max.mag) + " mV/km") : efieldQ.isError || efieldQ.data ? "Unavailable / stale" : "Loading"}</strong>
             <small>{efieldStatsNow ? `Strongest US grid E-field · ${Math.abs(efieldStatsNow.max.lat).toFixed(1)}°N ${Math.abs(efieldStatsNow.max.lon).toFixed(1)}°W` : "Geoelectric field under the power grid"}{goesStatuses.length ? " · " + goesStatuses.map(s => `GOES-${s.sat} ${s.state === "inside" ? "inside" : s.state.replace("-", " ")}`).join(", ") : ""}</small>
             <span className="incoming-teaser-cta">See the hidden instruments ↗</span>
           </button>
