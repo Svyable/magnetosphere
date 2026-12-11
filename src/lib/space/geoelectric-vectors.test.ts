@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {fieldBearing,alongBearing,greatCircleKm,nearestField,tangentVector,vectorCells,glyphLength} from "./geoelectric-vectors";
-import type {EPoint} from "./geoelectric";
+import {parseEfield,type EPoint} from "./geoelectric";
+import fixture from "./fixtures/efield-InterMagEarthScope-20261124T184830.json";
 const p=(lat:number,lon:number,ex:number,ey:number):EPoint=>({lat,lon,ex,ey,mag:Math.hypot(ex,ey),quality:5,distKm:100});
 describe("geoelectric vector geometry",()=>{
  it("has correct true-north clockwise bearings and signed components",()=>{
@@ -31,4 +32,13 @@ describe("geoelectric vector geometry",()=>{
   expect(glyphLength(100)).toBeGreaterThan(glyphLength(10));
   expect(glyphLength(1e9)).toBeLessThanOrEqual(.045);
  });
+});
+
+it("reproduces signed projection from the captured NOAA sample at 37.5 N, 77.5 W",()=>{
+ const map=parseEfield(fixture,"https://services.swpc.noaa.gov/json/lists/rgeojson/InterMagEarthScope/20261124T184830-16-Efield-empirical-EMTF-2024.07-0.5x0.5.json");
+ const p=nearestField(map.points,37.5,-77.5)!.point;
+ expect(p).toMatchObject({ex:-25.21,ey:46.17,quality:5});
+ expect(alongBearing(p,90)).toBeCloseTo(46.17,6);
+ expect(alongBearing(p,0)).toBeCloseTo(-25.21,6);
+ expect(fieldBearing(p)).toBeCloseTo(118.635668,2);
 });
