@@ -126,7 +126,7 @@ export default function BroadcastApp(){
  }):null;
  const goesCurrent=goesScene?.filter(s=>s.state!=="no-data").length??0;
  const boundaryCaption=modelInput?"Shue magnetopause · propagated L1 drivers":"REFERENCE MAGNETOSPHERE · CURRENT DRIVERS UNAVAILABLE";
- const missionCaption=rfMission?"NOAA IONOSPHERE MODEL · READ SOURCE UTC ON MAP":mission?.id==="grid"?(gridValid?"NOAA/USGS EMTF MODEL · "+fmt(gridAt!)+(gridQ.isError?" · REFRESH FAILED":""):"GEOELECTRIC MODEL UNAVAILABLE OR STALE")
+ const missionCaption=rfMission?"NOAA IONOSPHERE MODEL · READ SOURCE UTC ON MAP":mission?.id==="grid"?(gridValid?"NOAA/USGS EMTF VECTOR MODEL · LOG ARROW LENGTH · "+fmt(gridAt!)+(gridQ.isError?" · REFRESH FAILED":""):"GEOELECTRIC MODEL UNAVAILABLE OR STALE")
   :mission?.id==="geo"?"GOES · "+goesCurrent+" OF 2 CURRENT INSTRUMENTS"+(goesQ.isError||goesQ.data?.partial?" · DEGRADED":"")+" · "+boundaryCaption
   :mission?.id==="geomagnetic"?"IGRF-14 MAIN FIELD MODEL · NOT STORM-TIME FIELD"
   :mission?.id==="aurora"?(hasOvation?"NOAA OVATION MODEL FORECAST"+(ov.isError?" · REFRESH FAILED":""):"AURORA MODEL UNAVAILABLE")
@@ -141,7 +141,7 @@ export default function BroadcastApp(){
  return <main className={"broadcast-screen"+(safetyGuide?" broadcast-safe-guide":"")} aria-label="Magnetosphere continuous live broadcast view">
   {!rfMission&&<div className="broadcast-scene" aria-hidden="true">
    <Suspense fallback={<div className="broadcast-scene-loading">INITIALIZING EARTH OBSERVATORY</div>}>
-    <Scene layers={{...layers,aurora:layers.aurora&&hasOvation}} efield={gridPoints} goes={goesScene} r0={model.r0} alpha={model.alpha}
+    <Scene layers={{...layers,aurora:layers.aurora&&hasOvation}} efield={gridPoints} efieldVectors={gridValid?gridQ.data?.map.points??null:null} goes={goesScene} r0={model.r0} alpha={model.alpha}
       speed={canShowMeasurement(wState,windAt?.v??null)?windAt!.v:null}
       time={now} aurora={hasOvation?ov.data!.points:null} preset={sceneCamera} presetNonce={0}
       cinematic={!mission&&!motionDisabled} reducedMotion={motionDisabled||reducedMotion}
