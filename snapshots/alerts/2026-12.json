@@ -68,5 +68,10 @@
   "issuedAt": "2026-12-10T08:34:00.000Z",
   "productId": "EF3A",
   "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3788\nIssue Time: 2026 Dec 10 0834 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3787\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 4681 pfu\nMax time: 2026 Dec 09 1510 UTC"
+ },
+ "ALTEF3#3789": {
+  "issuedAt": "2026-12-11T09:48:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3789\nIssue Time: 2026 Dec 11 0948 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3788\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 3431 pfu\nMax time: 2026 Dec 10 1455 UTC"
  }
 }
