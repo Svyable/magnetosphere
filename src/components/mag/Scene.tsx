@@ -5,6 +5,8 @@ import { createContext, Suspense, useContext, useEffect, useId, useLayoutEffect,
 import * as THREE from "three";
 import type { OrbitControls as OrbitImpl } from "three-stdlib";
 import { shueRadius, sunGeometry } from "@/lib/space/model";
+import { efieldColorT, type EPoint } from "@/lib/space/geoelectric";
+import { glyphLength, tangentVector, vectorCells } from "@/lib/space/geoelectric-vectors";
 import type { FieldGrid, LatLon, PoleMotion } from "@/lib/space/igrf";
 import { FIELD_DETAIL, type FieldDetail } from "@/lib/space/visuals";
 
@@ -35,6 +37,8 @@ export interface SceneProps {
   selected?: { lat: number; lon: number } | null;
   /** NOAA/USGS geoelectric map points: lon, lat, colour position 0–1 (log |E|). */
   efield?: [number, number, number][] | null;
+  /** Model components in geographic north/east, mV/km. */
+  efieldVectors?: EPoint[] | null;
   /** GOES magnetometer satellites at their NOAA-listed slots (degrees west). */
   goes?: { sat: number; lonWest: number; state: string; hp: number | null }[] | null;
 }
@@ -369,6 +373,36 @@ function EfieldDots({ points }: { points: [number, number, number][] }) {
   return <points geometry={geom}><pointsMaterial vertexColors size={0.016} sizeAttenuation transparent opacity={0.95} depthWrite={false} /></points>;
 }
 
+/** One batched geometry for the entire vector field. No per-cell mesh or animation.
+ * Arrow shafts/heads live in the geographic tangent plane, not in a field-line model. */
+function EfieldVectors({points}:{points:EPoint[]}){
+  const geom=useMemo(()=>{
+    const vertices:number[]=[],colors:number[]=[];
+    const a=new THREE.Color("#65a7ff"),b=new THREE.Color("#ffb347"),c=new THREE.Color("#ff2d55"),color=new THREE.Color();
+    for(const p of vectorCells(points)){
+      const origin=geoDir(p.lat,p.lon,1.018);
+      const dir=new THREE.Vector3(...tangentVector(p.lat,p.lon,p.ex,p.ey)).normalize();
+      const side=new THREE.Vector3().crossVectors(origin.clone().normalize(),dir).normalize();
+      const len=glyphLength(p.mag);
+      const tip=origin.clone().addScaledVector(dir,len);
+      const root=tip.clone().addScaledVector(dir,-len*.30);
+      const left=root.clone().addScaledVector(side,len*.18);
+      const right=root.clone().addScaledVector(side,-len*.18);
+      const t=efieldColorT(p.mag);
+      if(t<.6)color.copy(a).lerp(b,t/.6);else color.copy(b).lerp(c,(t-.6)/.4);
+      for(const v of [origin,tip,tip,left,tip,right]){
+        vertices.push(v.x,v.y,v.z);colors.push(color.r,color.g,color.b);
+      }
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+    g.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+    return g;
+  },[points]);
+  useEffect(()=>()=>geom.dispose(),[geom]);
+  return <lineSegments geometry={geom}><lineBasicMaterial vertexColors transparent opacity={.95}/></lineSegments>;
+}
+
 const GOES_TONE: Record<string, string> = { inside: "#5ff2e0", "near-boundary": "#ffb347", "possible-crossing": "#ff2d55", nightside: "#7f8aa3", "no-data": "#555b66" };
 function GoesSats({ sats, labels, onPick }: { sats: NonNullable<SceneProps["goes"]>; labels: boolean; onPick?: ((sat: number) => void) | undefined }) {
   return <>{sats.map(s => {
@@ -515,6 +549,7 @@ function World(p: SceneProps) {
           )}
           {L.aurora && p.aurora && <AuroraDots points={p.aurora} />}
           {L.efield && p.efield && <EfieldDots points={p.efield} />}
+          {L.efield && p.efieldVectors && <EfieldVectors points={p.efieldVectors}/>}
           {L.goes && p.goes && <GoesSats sats={p.goes} labels={L.labels} onPick={p.onGoesPick} />}
           {L.saa && p.core && <FieldMap grid={p.core.grid} />}
           {L.saa && p.core && L.labels && <SaaLabel grid={p.core.grid} />}
