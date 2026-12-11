@@ -1,7 +1,7 @@
 // Browser-level test of the real bundled app; live feeds may be inaccessible from a runner.
 // Run with: BROWSER_BASE_URL=http://127.0.0.1:4173 bun scripts/browser-smoke.mjs
 import { chromium } from "playwright";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 
 const url = process.env.BROWSER_BASE_URL || "http://127.0.0.1:4173/";
 const out = "artifacts/browser-smoke";
@@ -342,8 +342,37 @@ try {
     // Either real data rendered, or an honest "not an all-clear" message — never a blank panel.
     await dlg.locator(".efield-map, .ops-section .forecast-empty").first().waitFor({ timeout: 30_000 });
     await dlg.locator(".goes-trace, .ops-section .forecast-empty").first().waitFor({ timeout: 30_000 });
-    await dlg.getByText(/need validation against measured geoelectric fields/i).waitFor();
+    if(await dlg.locator(".efield-map").count()) await dlg.getByText(/need validation against measured geoelectric fields/i).waitFor();
     await closeOverlay(page);
+  });
+  await check("Numerical geoelectric inspector projects archived fixture components without extrapolation",async()=>{
+    const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+    p.on("pageerror",err=>pageErrors.push("vector inspector: "+err.message));
+    const fixture=JSON.parse(await readFile("src/lib/space/fixtures/efield-InterMagEarthScope-20261124T184830.json","utf8"));
+    const t=new Date(Date.now()-60_000).toISOString();
+    const stamp=t.replace(/[-:]/g,"").slice(0,15);
+    const mapPath="/json/lists/rgeojson/InterMagEarthScope/"+stamp+"-16-Efield-empirical-EMTF-2024.07-0.5x0.5.json";
+    fixture.time_tag=t.slice(0,10);
+    try{
+      // Historical fixture values and a simulated current clock only in intercepted test responses.
+      await p.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname.includes("/json/lists/rgeojson/"),async route=>{
+        const pathname=new URL(route.request().url()).pathname;
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(pathname.endsWith("/rgeojson.json")?[{url:mapPath}]:fixture)});
+      });
+      await p.goto(new URL("?mission=grid",url).toString(),{waitUntil:"domcontentloaded",timeout:35_000});
+      await p.getByRole("button",{name:"Grid & GEO data",exact:true}).click();
+      const inspector=p.getByRole("region",{name:"Local geoelectric vector inspector"});
+      await inspector.waitFor({timeout:30_000});
+      await inspector.getByLabel("Latitude (°)",{exact:true}).fill("37.5");
+      await inspector.getByLabel("Longitude (° E)",{exact:true}).fill("-77.5");
+      await inspector.getByLabel("Conductor bearing (° from N)",{exact:true}).fill("0");
+      await inspector.getByText("-25.21 mV/km",{exact:true}).first().waitFor();
+      await inspector.getByText(/118.6° true bearing/).waitFor();
+      await p.screenshot({path:out+"/local-vector-inspector.png",fullPage:true});
+      await inspector.getByLabel("Latitude (°)",{exact:true}).fill("0");
+      await inspector.getByLabel("Longitude (° E)",{exact:true}).fill("0");
+      await inspector.getByText(/No published grid point within 40 km/).waitFor();
+    }finally{await p.close();}
   });
   await check("Sun's magnetic field shows NOAA active regions on the SDO disk, or an explicit unavailable state", async () => {
     await page.getByRole("button", { name: /Sun's field/i }).first().click();

@@ -1175,3 +1175,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
  .broadcast-ionosphere .iono-product img{max-height:none}
  .broadcast-ionosphere~.broadcast-scene-caption{margin:20px 24px}
 }
+
+
+/* Numerical directional inspector: native controls and a compact compass. */
+.vector-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.vector-inputs label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.vector-inputs input{width:100%;min-width:0;background:var(--panel,#101b28);border:1px solid var(--border,#34495b);color:inherit;border-radius:4px;padding:8px;font:inherit}
+.vector-readout{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.vector-readout svg{width:136px;max-width:100%;flex:none;color:var(--muted,#b4c7d0)}
+.vector-readout .forecast-overview{flex:1;min-width:min(260px,100%);margin:0}

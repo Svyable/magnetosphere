@@ -66,12 +66,29 @@ async function probeGlotec() {
   try {
     const response = await requestWithRetry(url);
     const raw: unknown = await response.json();
-    const obj = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Record<string, unknown> : null;
-    const rows = Array.isArray(obj?.features) ? obj.features : Array.isArray(raw) ? raw : [];
-    const metadata = obj ? Object.fromEntries(Object.entries(obj).filter(([key]) => key !== "features").map(([key, value]) => [key, JSON.stringify(value)?.slice(0, 500)])) : null;
-    return { url, checkedAt: CHECKED_AT, status: "schema-sample-only", httpStatus: response.status, rootType: Array.isArray(raw) ? "array" : typeof raw, rootKeys: obj ? Object.keys(obj) : [], metadata, rowCount: rows.length, examples: rows.slice(0, 3).map(row => JSON.stringify(row).slice(0, 2000)), note: "Structure only; no TEC values or product time certified." };
-  } catch (e) {
-    return { url, checkedAt: CHECKED_AT, status: "unavailable", error: e instanceof Error ? e.message : String(e) };
+    if (!Array.isArray(raw)) throw new Error("Expected NOAA rolling index array");
+    const candidates = raw.flatMap(row => {
+      const entry = row && typeof row === "object" ? row as Record<string, unknown> : null;
+      if (typeof entry?.url !== "string" || typeof entry.time_tag !== "string") return [];
+      const match = /^\/products\/glotec\/geojson_2d_urt\/glotec_icao_(\d{8}T\d{6}Z)\.geojson$/.exec(entry.url);
+      const t = Date.parse(entry.time_tag);
+      if (!match || !Number.isFinite(t) || t > CHECKED_AT + 60_000) return [];
+      if (new Date(t).toISOString().replace(/[-:]/g, "").replace(".000", "") !== match[1]) return [];
+      return [{url: "https://services.swpc.noaa.gov" + entry.url,t}];
+    }).sort((a,b)=>b.t-a.t);
+    const latest=candidates[0];
+    if(!latest) throw new Error("No valid timestamp-matched NOAA index entries");
+    const dataResponse=await requestWithRetry(latest.url);
+    const data:unknown=await dataResponse.json();
+    const obj=data&&typeof data==="object"&&!Array.isArray(data)?data as Record<string,unknown>:null;
+    const rows=Array.isArray(obj?.features)?obj.features:[];
+    return {url,checkedAt:CHECKED_AT,status:"schema-sample-only",indexCount:raw.length,validIndexCount:candidates.length,
+      file:latest.url,indexTime:new Date(latest.t).toISOString(),httpStatus:dataResponse.status,
+      rootKeys:obj?Object.keys(obj):[],metadata:obj?Object.fromEntries(Object.entries(obj).filter(([k])=>k!=="features").map(([k,v])=>[k,JSON.stringify(v)?.slice(0,500)])):null,
+      rowCount:rows.length,examples:rows.slice(0,3).map(row=>JSON.stringify(row).slice(0,2000)),
+      note:"Structure only; scientific time, coordinates, values and units not certified."};
+  }catch(e){
+    return {url,checkedAt:CHECKED_AT,status:"unavailable",error:e instanceof Error?e.message:String(e)};
   }
 }
 const [results, glotecProbe] = await Promise.all([Promise.all([...AUDIT_SPECS.map(checkFeed), ...GOES.map(checkGoes)]), probeGlotec()]);

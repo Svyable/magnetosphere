@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { overlayCurrent } from "@/lib/space/observatory-ui";
+import VectorInspector from "./VectorInspector";
 import { useGeoelectricHour, useGeoelectricLatest, useGoesMag } from "@/lib/space/data";
 import {
   EFIELD_IMPACTS_URL, EFIELD_INFO_URL, E_LEVELS, efieldBand, efieldColorT, efieldStats, NERC_BENCHMARK_MV_KM,
@@ -79,6 +81,7 @@ export default function GridGeo({ now, r0, onShowGrid, onShowGoes }: { now: numb
     return [19, 18].filter(s => goes.data!.longitudes.has(s)).map(s => satStatus(goes.data!.samples, s, goes.data!.longitudes.get(s)!, now));
   }, [goes.data, now]);
   const mapAge = ef.data ? now - ef.data.map.t : 0;
+  const currentMap = ef.data && overlayCurrent(ef.data.map.t, now, 20 * 60_000) ? ef.data.map : null;
   const dayInside = statuses.filter(s => s.state === "inside" || s.state === "near-boundary");
   const crossingNow = statuses.some(s => s.state === "possible-crossing");
 
@@ -93,11 +96,11 @@ export default function GridGeo({ now, r0, onShowGrid, onShowGoes }: { now: numb
       <section className="ops-section" aria-label="Geoelectric field under the power grid">
         <h3>⚡ Power-grid geoelectric field · contiguous US · every minute</h3>
         <p className="forecast-source-line">
-          Map {ef.data ? fmtUtc(ef.data.map.t) : "—"}{ef.data ? ` (${fmtAgo(Math.max(0, mapAge))})` : ""}{mapAge > 20 * 60_000 ? <b className="warn"> · stale map</b> : null} · fetched {ef.dataUpdatedAt ? fmtUtc(ef.dataUpdatedAt) : "—"} · NOAA SWPC + USGS, EMTF 3D model ·{" "}
+          Map {ef.data ? fmtUtc(ef.data.map.t) : "—"}{ef.data ? ` (${fmtAgo(Math.max(0, mapAge))})` : ""}{ef.data && !currentMap ? <b className="warn"> · stale or future-dated map</b> : null} · fetched {ef.dataUpdatedAt ? fmtUtc(ef.dataUpdatedAt) : "—"} · NOAA SWPC + USGS, EMTF 3D model ·{" "}
           <a href={EFIELD_INFO_URL} target="_blank" rel="noreferrer">product ↗</a> · <a href={EFIELD_IMPACTS_URL} target="_blank" rel="noreferrer">why grids care ↗</a>
         </p>
-        {ef.isError ? <p className="forecast-empty">NOAA's geoelectric map could not be loaded or validated. Nothing is drawn in its place, and this is not an all-clear.</p>
-          : !stats || !ef.data ? <p className="forecast-empty">Loading NOAA's latest geoelectric map…</p>
+        {!currentMap && (ef.isError || ef.data) ? <p className="forecast-empty">NOAA’s current geoelectric map is unavailable, stale, or future-dated. Nothing is drawn in its place; this is not an all-clear.</p>
+          : !stats || !ef.data || !currentMap ? <p className="forecast-empty">Loading NOAA's latest geoelectric map…</p>
           : <>
             <div className="forecast-overview">
               <div><span>Strongest field now</span><strong className={"efield-band-" + efieldBand(stats.max.mag)}>{mvkm(stats.max.mag)}</strong>
@@ -107,7 +110,9 @@ export default function GridGeo({ now, r0, onShowGrid, onShowGoes }: { now: numb
               <div><span>Cells above thresholds</span><strong>{stats.above.map(a => a.count).join(" / ")}</strong>
                 <small>at ≥ {E_LEVELS.map(l => l).join(" / ")} mV/km · for scale, the NERC 1-in-100-year planning benchmark is {NERC_BENCHMARK_MV_KM / 1000} V/km</small></div>
             </div>
-            <EMap points={ef.data.map.points} max={stats.max} />
+            {ef.isError&&<p className="caveat">Refresh failed; showing the last accepted map within the source age limit.</p>}
+            <EMap points={currentMap.points} max={stats.max} />
+            <VectorInspector map={currentMap} />
             <div className="forecast-legend efield-legend">
               <span><i style={{ background: rampColor(0) }} /> ≤ 1 mV/km</span>
               <span><i style={{ background: rampColor(efieldColorT(45)) }} /> ~45</span>
