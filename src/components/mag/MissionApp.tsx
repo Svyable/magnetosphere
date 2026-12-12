@@ -1,3 +1,6 @@
+import {useGlotec} from "@/lib/space/data";
+import {GLOTEC_MAX_AGE} from "@/lib/space/glotec";
+import TecInspector from "./TecInspector";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Gallery from "./Gallery";
 import FieldExplorer from "./FieldExplorer";
@@ -40,6 +43,7 @@ const SunMagnetic = lazy(() => import("./SunMagnetic"));
 const Ionosphere = lazy(() => import("./Ionosphere"));
 
 const LAYERS: { key: LayerKey; name: string; kind: string; hint: string }[] = [
+  {key:"tec",name:"Ionosphere TEC",kind:"NOAA GloTEC model · TECU",hint:"Vertical column electron content on source geographic cells; fixed 0–100+ TECU color scale, not a 3D electron-density shell."},
   { key: "saa", name: "Field strength · SAA", kind: "IGRF-14 model", hint: "Surface total field intensity. Warm = below 32,000 nT; the South Atlantic Anomaly is the weak-field dent where the inner radiation belt dips closest to Earth." },
   { key: "poles", name: "Magnetic pole drift", kind: "IGRF-14 model", hint: "Dip-pole positions every 5 years since 1900 (dots) and today (white). Blue ring = geomagnetic (dipole) pole." },
   { key: "mp", name: "Magnetopause", kind: "empirical model", hint: "Shue et al. 1998 boundary driven by L1 pressure and Bz. Not directly observed." },
@@ -58,7 +62,7 @@ const DEFAULT_ON = SCIENCE_MISSIONS[0]!.layers;
 const LAYER_GROUPS: { name: string; keys: LayerKey[] }[] = [
   { name: "Solar wind & magnetosphere", keys: ["wind", "mp", "bs", "fl", "tail"] },
   { name: "Earth magnetic field & aurora", keys: ["saa", "poles", "aurora"] },
-  { name: "Electromagnetic impacts & orbit", keys: ["efield", "goes", "geo"] },
+  { name: "Electromagnetic impacts & orbit", keys: ["efield", "goes", "geo", "tec"] },
   { name: "Scene references", keys: ["axes", "labels"] },
 ];
 
@@ -131,6 +135,8 @@ export default function MissionApp() {
   const [orbitalOpen,setOrbitalOpen] = useState(false);
   const [selectedSat,setSelectedSat] = useState(19);
   const [sunOpen,setSunOpen] = useState(false);
+  const [tecOpen,setTecOpen]=useState(false);
+  const [tecTarget,setTecTarget]=useState({lat:0,lon:0});
   const [ionoOpen,setIonoOpen] = useState(() => initQ.get("rfPanel") === "1" || initQ.get("mission") === "ionosphere");
   const [whatIf,setWhatIf] = useState<ScenarioInput|null>(null);
   const [forecastHorizon,setForecastHorizon] = useState<ForecastHorizon>(() => parseForecastHorizon(initQ.get("forecast")) ?? "incoming");
@@ -191,7 +197,7 @@ export default function MissionApp() {
     if (earthOnly) return Object.fromEntries(Object.keys(layers).map((k) => [k, false])) as Record<LayerKey, boolean>;
     if (historicCore) {
       // A NOAA solar-wind nowcast is not a reconstruction of 1900 space weather.
-      const hidden: LayerKey[] = ["mp", "bs", "fl", "tail", "wind", "aurora", "efield", "goes"];
+      const hidden: LayerKey[] = ["mp", "bs", "fl", "tail", "wind", "aurora", "efield", "goes", "tec"];
       return { ...layers, ...Object.fromEntries(hidden.map(k => [k, false])) } as Record<LayerKey, boolean>;
     }
     return layers;
@@ -208,7 +214,7 @@ export default function MissionApp() {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") {
-        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false); setSunOpen(false); setIonoOpen(false); setOrbitalOpen(false);
+        setGalleryOpen(false); setFieldOpen(false); setHelpOpen(false); setTourOpen(false); setDrawer(false); setPassportOpen(false); setTimeOpen(false); setForecastOpen(false); setMissionLabOpen(false); setGridOpen(false); setSunOpen(false); setIonoOpen(false); setOrbitalOpen(false); setTecOpen(false);
         return;
       }
       const t = e.target;
@@ -300,6 +306,9 @@ export default function MissionApp() {
     incomingPreview.t <= now + 60_000 && estimatedArrival(incomingPreview) > now &&
     estimatedArrival(incomingPreview) <= now + 130 * 60_000 ? incomingPreview : null;
   const activeWhatIf = live && !historicCore ? whatIf : null;
+  const tecQ=useGlotec(layers.tec||tecOpen);
+  const tecValid=!!tecQ.data&&overlayCurrent(tecQ.data.t,now,GLOTEC_MAX_AGE);
+  const tecVisible=live&&!historicCore&&!activePreview&&!activeWhatIf&&!earthOnly&&tecValid;
   const scenarioModel = activeWhatIf
     ? shue(activeWhatIf.pressure,activeWhatIf.bz)
     : activePreview
@@ -425,10 +434,10 @@ export default function MissionApp() {
     // Explicit live workspace action. Never silently mix different product clocks.
     setPlaying(false); setPendingT(null); setSelIdx(null); setCoreYear(null);
     setIncomingPreview(null); setWhatIf(null); setEarthOnly(false);
-    setLayers(missionLayers(mission)); chooseView(mission.camera); setIonoOpen(mission.id === "ionosphere");
+    setLayers(missionLayers(mission)); chooseView(mission.camera); setIonoOpen(false); setTecOpen(false);
   };
   const pickGoes = (sat: number) => { setSelectedSat(sat); setOrbitalOpen(true); };
-  const pickGlobe = (lat: number, lon: number) => { setFieldTarget({ lat, lon }); setFieldOpen(true); };
+  const pickGlobe = (lat: number, lon: number) => { if(layers.tec&&tecVisible){setTecTarget({lat,lon});setTecOpen(true);return;} setFieldTarget({ lat, lon }); setFieldOpen(true); };
   const resetPrefs = () => {
     clearPrefs(); setFocus(false); setEarthOnly(false); setReducedMotion(false); setFieldDetail("quiet");
     setLowPower(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
@@ -454,6 +463,7 @@ export default function MissionApp() {
     if (k === "wind" && activeWhatIf) return "hypothetical scenario";
     if ((k === "efield" || k === "goes") && (!live || historicCore)) return "historical clock";
     if ((k === "efield" || k === "goes") && (activePreview || activeWhatIf)) return "scenario clock";
+    if(k==="tec"&&!tecVisible)return "no current numerical model / different clock";
     if (k === "efield" && !efieldCurrent) return "no current geoelectric model";
     if (k === "goes" && !goesScene.length) return "no satellite records";
     return null;
@@ -497,7 +507,7 @@ export default function MissionApp() {
       <main className="stage">
         <div className="canvas-area">
           <Suspense fallback={<div className="loading">Initializing scene…</div>}>
-            <Scene efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
+            <Scene tec={tecVisible?tecQ.data??null:null} efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
               time={sceneTime} aurora={ovValid ? ov.data!.points : null} preset={preset} presetNonce={nonce} core={core}
               cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={fieldTarget} />
           </Suspense>
@@ -528,6 +538,8 @@ export default function MissionApp() {
           <div className="row">
             <button className="btn" onClick={() => setSunOpen(true)}>Solar magnetogram</button>
             <button className="btn" onClick={() => setIonoOpen(true)}>Ionosphere maps</button>
+            <button className="btn" onClick={() => setTecOpen(true)}>Inspect numerical TEC</button>
+            {layers.tec&&<p className="detail-hint">GloTEC · {tecVisible&&tecQ.data?fmtUtc(tecQ.data.t)+(tecQ.isError?" · refresh failed":""):"current overlay unavailable"} · fixed 0–100+ TECU</p>}
             {selectedMission === "geo" ? <button className="btn" onClick={() => setOrbitalOpen(true)}>Inspect GOES instruments</button> : selectedMission === "grid" ? <button className="btn" onClick={() => setGridOpen(true)}>Grid &amp; GEO data</button>
               : selectedMission === "geomagnetic" ? <button className="btn" onClick={() => setFieldOpen(true)}>Inspect field</button>
               : selectedMission === "aurora" ? <button className="btn" onClick={() => setMissionLabOpen(true)}>Local inspector</button>
@@ -703,6 +715,7 @@ export default function MissionApp() {
             onShowGoes={() => { setLayers(l => ({ ...l, goes: true, geo: true, labels: true })); setEarthOnly(false); setPreset("global"); setNonce(n => n + 1); setGridOpen(false); }} />
         </Suspense>
       </Overlay>}
+      {tecOpen&&<Overlay title="Numerical ionosphere inspector" onClose={()=>setTecOpen(false)} wide><TecInspector grid={tecValid?tecQ.data??null:null} failed={tecQ.isError} target={tecTarget} onTarget={setTecTarget}/></Overlay>}
       {ionoOpen && <Overlay title="Ionosphere & RF · NOAA model products" onClose={() => setIonoOpen(false)} wide>
         <Suspense fallback={<p role="status">Loading ionosphere viewer…</p>}><Ionosphere /></Suspense>
       </Overlay>}
