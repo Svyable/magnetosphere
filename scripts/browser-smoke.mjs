@@ -105,12 +105,9 @@ try {
     try{
       await p.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname.startsWith("/products/glotec/"),route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(route.request().url().includes("geojson_2d_urt.json")?[{url:file,time_tag:tag}]:data)}));
       await p.goto(new URL("?mission=ionosphere&layers=tec,labels&view=earth",url).toString(),{waitUntil:"domcontentloaded",timeout:35000});
-      // Short mission links may open the original product panel; close it if present.
-      await p.getByRole("dialog",{name:/Ionosphere & RF/}).waitFor({timeout:20000});
-      await closeOverlay(p);
       await p.getByRole("button",{name:"Inspect numerical TEC",exact:true}).click();
       const dlg=p.getByRole("dialog",{name:"Numerical ionosphere inspector"});
-      await dlg.getByText(/5,184 \/ 5,184 valid TEC cells/).waitFor({timeout:30000});
+      await dlg.getByText("5,184 / 5,184 valid TEC cells",{exact:false}).waitFor({timeout:30000});
       await dlg.getByLabel("TEC latitude (°)",{exact:true}).fill("-88.75");
       await dlg.getByLabel("TEC longitude (° E)",{exact:true}).fill("-177.5");
       await dlg.getByText("10.00 TECU",{exact:true}).waitFor();
