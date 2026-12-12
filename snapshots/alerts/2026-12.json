@@ -73,5 +73,25 @@
   "issuedAt": "2026-12-11T09:48:00.000Z",
   "productId": "EF3A",
   "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3789\nIssue Time: 2026 Dec 11 0948 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3788\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 3431 pfu\nMax time: 2026 Dec 10 1455 UTC"
+ },
+ "ALTK04#2700": {
+  "issuedAt": "2026-12-12T05:23:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2700\nIssue Time: 2026 Dec 12 0523 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 12 0523 UTC\nSynoptic Period: 0300-0600\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5463": {
+  "issuedAt": "2026-12-12T05:22:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5463\nIssue Time: 2026 Dec 12 0522 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 12 0521 UTC\nValid To: 2026 Dec 12 1500 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTTP4#721": {
+  "issuedAt": "2026-12-12T02:25:00.000Z",
+  "productId": "TIVA",
+  "message": "Space Weather Message Code: ALTTP4\nSerial Number: 721\nIssue Time: 2026 Dec 12 0225 UTC\n\nALERT: Type IV Radio Emission \nBegin Time: 2026 Dec 12 0100 UTC\nComment:"
+ },
+ "ALTTP2#1536": {
+  "issuedAt": "2026-12-12T00:47:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1536\nIssue Time: 2026 Dec 12 0047 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 12 0035 UTC\nEstimate Velocity: 1161 km/s\nComment: Velocity estimated by Learmonth Solar Observatory"
  }
 }
