@@ -114,7 +114,7 @@ function TecMap({grid}:{grid:TecGrid}){
   return t;
  },[grid]);
  useEffect(()=>()=>tex.dispose(),[tex]);
- return <mesh><sphereGeometry args={[1.009,96,72]}/><meshBasicMaterial map={tex} transparent depthWrite={false}/></mesh>;
+ return <mesh><sphereGeometry args={[1.009,96,72]}/><meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false}/></mesh>;
 }
 function SaaLabel({ grid }: { grid: FieldGrid }) {
   const pos = useMemo(() => geoDir(grid.min.lat, grid.min.lon, 1.08), [grid]);
