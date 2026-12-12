@@ -137,6 +137,7 @@ export default function MissionApp() {
   const [sunOpen,setSunOpen] = useState(false);
   const [tecOpen,setTecOpen]=useState(false);
   const [tecTarget,setTecTarget]=useState({lat:0,lon:0});
+  const [tecPicked,setTecPicked]=useState(false);
   const [ionoOpen,setIonoOpen] = useState(() => initQ.get("rfPanel") === "1");
   const [whatIf,setWhatIf] = useState<ScenarioInput|null>(null);
   const [forecastHorizon,setForecastHorizon] = useState<ForecastHorizon>(() => parseForecastHorizon(initQ.get("forecast")) ?? "incoming");
@@ -437,7 +438,7 @@ export default function MissionApp() {
     setLayers(missionLayers(mission)); chooseView(mission.camera); setIonoOpen(false); setTecOpen(false);
   };
   const pickGoes = (sat: number) => { setSelectedSat(sat); setOrbitalOpen(true); };
-  const pickGlobe = (lat: number, lon: number) => { if(layers.tec&&tecVisible){setTecTarget({lat,lon});setTecOpen(true);return;} setFieldTarget({ lat, lon }); setFieldOpen(true); };
+  const pickGlobe = (lat: number, lon: number) => { if(layers.tec&&live&&!historicCore&&!activePreview&&!activeWhatIf&&!earthOnly){setTecTarget({lat,lon});setTecPicked(true);setTecOpen(true);return;} setFieldTarget({ lat, lon }); setFieldOpen(true); };
   const resetPrefs = () => {
     clearPrefs(); setFocus(false); setEarthOnly(false); setReducedMotion(false); setFieldDetail("quiet");
     setLowPower(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
@@ -509,7 +510,7 @@ export default function MissionApp() {
           <Suspense fallback={<div className="loading">Initializing scene…</div>}>
             <Scene tec={tecVisible?tecQ.data??null:null} efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
               time={sceneTime} aurora={ovValid ? ov.data!.points : null} preset={preset} presetNonce={nonce} core={core}
-              cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={fieldTarget} />
+              cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={layers.tec&&tecPicked?tecTarget:layers.tec?null:fieldTarget} />
           </Suspense>
           {leadIssued && (
             <button type="button" className="issued-pill" onClick={() => setForecastOpen(true)} aria-label={"NOAA " + leadIssued.kind + " in effect: " + leadIssued.title + ". Open forecast"}>
@@ -715,7 +716,7 @@ export default function MissionApp() {
             onShowGoes={() => { setLayers(l => ({ ...l, goes: true, geo: true, labels: true })); setEarthOnly(false); setPreset("global"); setNonce(n => n + 1); setGridOpen(false); }} />
         </Suspense>
       </Overlay>}
-      {tecOpen&&<Overlay title="Numerical ionosphere inspector" onClose={()=>setTecOpen(false)} wide><TecInspector grid={tecValid?tecQ.data??null:null} failed={tecQ.isError} target={tecTarget} onTarget={setTecTarget}/></Overlay>}
+      {tecOpen&&<Overlay title="Numerical ionosphere inspector" onClose={()=>setTecOpen(false)} wide><TecInspector grid={tecValid?tecQ.data??null:null} failed={tecQ.isError} target={tecTarget} onTarget={target=>{setTecTarget(target);setTecPicked(true);}}/></Overlay>}
       {ionoOpen && <Overlay title="Ionosphere & RF · NOAA model products" onClose={() => setIonoOpen(false)} wide>
         <Suspense fallback={<p role="status">Loading ionosphere viewer…</p>}><Ionosphere /></Suspense>
       </Overlay>}
