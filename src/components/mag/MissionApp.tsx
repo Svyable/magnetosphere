@@ -1,6 +1,6 @@
 import {useGlotec} from "@/lib/space/data";
 import {GLOTEC_MAX_AGE} from "@/lib/space/glotec";
-import TecInspector from "./TecInspector";
+import TecInspector, {TecLegend} from "./TecInspector";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Gallery from "./Gallery";
 import FieldExplorer from "./FieldExplorer";
@@ -539,7 +539,7 @@ export default function MissionApp() {
             <button className="btn" onClick={() => setSunOpen(true)}>Solar magnetogram</button>
             <button className="btn" onClick={() => setIonoOpen(true)}>Ionosphere maps</button>
             <button className="btn" onClick={() => setTecOpen(true)}>Inspect numerical TEC</button>
-            {layers.tec&&<p className="detail-hint">GloTEC · {tecVisible&&tecQ.data?fmtUtc(tecQ.data.t)+(tecQ.isError?" · refresh failed":""):"current overlay unavailable"} · fixed 0–100+ TECU</p>}
+            {layers.tec&&<div><p className="detail-hint">GloTEC · {tecVisible&&tecQ.data?fmtUtc(tecQ.data.t)+(tecQ.isError?" · refresh failed":""):"current overlay unavailable"} · fixed 0–100+ TECU</p><TecLegend/></div>}
             {selectedMission === "geo" ? <button className="btn" onClick={() => setOrbitalOpen(true)}>Inspect GOES instruments</button> : selectedMission === "grid" ? <button className="btn" onClick={() => setGridOpen(true)}>Grid &amp; GEO data</button>
               : selectedMission === "geomagnetic" ? <button className="btn" onClick={() => setFieldOpen(true)}>Inspect field</button>
               : selectedMission === "aurora" ? <button className="btn" onClick={() => setMissionLabOpen(true)}>Local inspector</button>
