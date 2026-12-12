@@ -74,3 +74,26 @@ export function tecRgb(tec:number):[number,number,number]{
  const i=Math.min(2,Math.floor(s)),f=s-i,a=colors[i]!,b=colors[i+1]!;
  return [Math.round(a[0]!+(b[0]!-a[0]!)*f),Math.round(a[1]!+(b[1]!-a[1]!)*f),Math.round(a[2]!+(b[2]!-a[2]!)*f)];
 }
+
+
+export interface TecSummary {
+ areaCoverage:number;
+ areaMean:number|null;
+ max:TecCell|null;
+}
+/** Grid cells do not represent equal surface areas: integrate spherical latitude
+ * bands, not raw cell counts. Coverage means valid model cells, not observations. */
+export function tecSummary(grid:TecGrid):TecSummary{
+ let weight=0,total=0,max:TecCell|null=null;
+ for(let row=0;row<TEC_HEIGHT;row++){
+  const upper=(90-row*2.5)*Math.PI/180,lower=(90-(row+1)*2.5)*Math.PI/180;
+  const area=(Math.sin(upper)-Math.sin(lower))/(2*TEC_WIDTH);
+  for(let col=0;col<TEC_WIDTH;col++){
+   const cell=grid.cells[row*TEC_WIDTH+col];
+   if(!cell)continue;
+   weight+=area;total+=area*cell.tec;
+   if(!max||cell.tec>max.tec)max=cell;
+  }
+ }
+ return {areaCoverage:Math.max(0,Math.min(1,weight)),areaMean:weight>0?total/weight:null,max};
+}
