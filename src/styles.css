@@ -1184,3 +1184,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .vector-readout{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .vector-readout svg{width:136px;max-width:100%;flex:none;color:var(--muted,#b4c7d0)}
 .vector-readout .forecast-overview{flex:1;min-width:min(260px,100%);margin:0}
+
+.tec-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted,#b4c7d0)}
+.tec-legend span{display:inline-flex;align-items:center;gap:4px}
+.tec-legend i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.broadcast-scene-caption .tec-legend{justify-content:center;color:#d4e3ee;font-size:clamp(10px,.8vw,15px)}
