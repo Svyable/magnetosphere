@@ -1,3 +1,4 @@
+import {parseTec} from "../src/lib/space/glotec";
 // Runs on GitHub Actions' network. Checks public endpoints without claiming a worldwide service status.
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { AUDIT_SPECS, evaluateJson, failedAudit, type AuditResult } from "../src/lib/space/feed-audit";
@@ -82,11 +83,12 @@ async function probeGlotec() {
     const data:unknown=await dataResponse.json();
     const obj=data&&typeof data==="object"&&!Array.isArray(data)?data as Record<string,unknown>:null;
     const rows=Array.isArray(obj?.features)?obj.features:[];
-    return {url,checkedAt:CHECKED_AT,status:"schema-sample-only",indexCount:raw.length,validIndexCount:candidates.length,
+    const validated=parseTec(data,latest);
+    return {url,checkedAt:CHECKED_AT,status:"validated-structure",validTecCells:validated.count,indexCount:raw.length,validIndexCount:candidates.length,
       file:latest.url,indexTime:new Date(latest.t).toISOString(),httpStatus:dataResponse.status,
       rootKeys:obj?Object.keys(obj):[],metadata:obj?Object.fromEntries(Object.entries(obj).filter(([k])=>k!=="features").map(([k,v])=>[k,JSON.stringify(v)?.slice(0,500)])):null,
       rowCount:rows.length,examples:rows.slice(0,3).map(row=>JSON.stringify(row).slice(0,2000)),
-      note:"Structure only; scientific time, coordinates, values and units not certified."};
+      note:"Index/file UTC, published units and grid registration validated. Model accuracy and observation coverage not established."};
   }catch(e){
     return {url,checkedAt:CHECKED_AT,status:"unavailable",error:e instanceof Error?e.message:String(e)};
   }
