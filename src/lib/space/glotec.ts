@@ -20,7 +20,7 @@ export function tecRefs(raw:unknown,now:number):TecRef[]{
  if(!Array.isArray(raw))throw Error("Invalid NOAA GloTEC index");
  const refs=new Map<number,TecRef>();
  for(const item of raw){
-  const o=object(item),u=o?.url,t=utc(o?.time_tag);
+  const o=object(item),u=o?.["url"],t=utc(o?.["time_tag"]);
   if(typeof u!=="string"||t===null||t>now+60_000)continue;
   const m=/^\/products\/glotec\/geojson_2d_urt\/glotec_icao_(\d{8}T\d{6}Z)\.geojson$/.exec(u);
   if(!m||new Date(t).toISOString().replace(/[-:]/g,"").replace(".000","")!==m[1])continue;
@@ -36,21 +36,21 @@ export function tecCellIndex(lat:number,lon:number):number|null{
  return Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-i)<1e-6&&Math.abs(y-j)<1e-6&&i>=0&&i<TEC_WIDTH&&j>=0&&j<TEC_HEIGHT?j*TEC_WIDTH+i:null;
 }
 export function parseTec(raw:unknown,ref:TecRef):TecGrid{
- const o=object(raw),variables=object(object(o?.metadata)?.variables);
- const t=utc(o?.time_tag);
- if(o?.type!=="FeatureCollection"||o.product!=="GloTEC Total Electron Content"||t!==ref.t||!Array.isArray(o.features)||object(variables?.tec)?.units!=="TECU"||object(variables?.hmF2)?.units!=="km"||object(variables?.NmF2)?.units!=="el/m^3")throw Error("GloTEC metadata/time/units mismatch");
+ const o=object(raw),variables=object(object(o?.["metadata"])?.["variables"]);
+ const t=utc(o?.["time_tag"]);
+ if(o?.["type"]!=="FeatureCollection"||o["product"]!=="GloTEC Total Electron Content"||t!==ref.t||!Array.isArray(o["features"])||object(variables?.["tec"])?.["units"]!=="TECU"||object(variables?.["hmF2"])?.["units"]!=="km"||object(variables?.["NmF2"])?.["units"]!=="el/m^3")throw Error("GloTEC metadata/time/units mismatch");
  const cells:(TecCell|null)[]=Array.from({length:TEC_WIDTH*TEC_HEIGHT},()=>null);
  const seen=new Set<number>();
- for(const f of o.features){
-  const feature=object(f),g=object(feature?.geometry),p=object(feature?.properties);
-  if(feature?.type!=="Feature"||g?.type!=="Point"||!Array.isArray(g.coordinates)||!p)throw Error("Unexpected GloTEC feature schema");
-  const lon=number(g.coordinates[0],-180,180),lat=number(g.coordinates[1],-90,90);
+ for(const f of o["features"]){
+  const feature=object(f),g=object(feature?.["geometry"]),p=object(feature?.["properties"]);
+  if(feature?.["type"]!=="Feature"||g?.["type"]!=="Point"||!Array.isArray(g["coordinates"])||!p)throw Error("Unexpected GloTEC feature schema");
+  const lon=number(g["coordinates"][0],-180,180),lat=number(g["coordinates"][1],-90,90);
   if(lat===null||lon===null)throw Error("Invalid GloTEC coordinate");
   const i=tecCellIndex(lat,lon);
   if(i===null||seen.has(i))throw Error("GloTEC grid registration/duplicate mismatch");
   seen.add(i);
-  const tec=number(p.tec,0,300);
-  if(tec!==null)cells[i]={lat,lon,tec,hmF2:number(p.hmF2,200,600),nmF2:number(p.NmF2,0,1e15),quality:typeof p.quality_flag==="number"&&Number.isInteger(p.quality_flag)?p.quality_flag:null};
+  const tec=number(p["tec"],0,300);
+  if(tec!==null)cells[i]={lat,lon,tec,hmF2:number(p["hmF2"],200,600),nmF2:number(p["NmF2"],0,1e15),quality:typeof p["quality_flag"]==="number"&&Number.isInteger(p["quality_flag"])?p["quality_flag"]:null};
  }
  const count=cells.filter(Boolean).length;
  if(seen.size!==TEC_WIDTH*TEC_HEIGHT||count===0)throw Error("Unexpected GloTEC grid coverage");
