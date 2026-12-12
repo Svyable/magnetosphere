@@ -137,7 +137,7 @@ export default function MissionApp() {
   const [sunOpen,setSunOpen] = useState(false);
   const [tecOpen,setTecOpen]=useState(false);
   const [tecTarget,setTecTarget]=useState({lat:0,lon:0});
-  const [ionoOpen,setIonoOpen] = useState(() => initQ.get("rfPanel") === "1" || initQ.get("mission") === "ionosphere");
+  const [ionoOpen,setIonoOpen] = useState(() => initQ.get("rfPanel") === "1");
   const [whatIf,setWhatIf] = useState<ScenarioInput|null>(null);
   const [forecastHorizon,setForecastHorizon] = useState<ForecastHorizon>(() => parseForecastHorizon(initQ.get("forecast")) ?? "incoming");
   const [stormFocus,setStormFocus] = useState<number|null>(() => parseStormTarget(initQ.get("storm")));
