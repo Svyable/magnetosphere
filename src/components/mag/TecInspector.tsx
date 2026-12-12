@@ -1,5 +1,5 @@
-import {useState} from "react";
-import {GLOTEC_INFO,TEC_WIDTH,TEC_HEIGHT,sampleTec,tecRgb,gpsL1VerticalDelay,type TecGrid} from "@/lib/space/glotec";
+import {useMemo,useState} from "react";
+import {GLOTEC_INFO,TEC_WIDTH,TEC_HEIGHT,sampleTec,tecRgb,gpsL1VerticalDelay,tecSummary,type TecGrid} from "@/lib/space/glotec";
 import {fmtUtcS} from "./ui";
 export function TecLegend(){
  return <div className="tec-legend" aria-label="Fixed TEC scale in TECU">
@@ -10,11 +10,17 @@ export default function TecInspector({grid,failed,target,onTarget}:{grid:TecGrid
  const [lat,setLat]=useState(String(target.lat.toFixed(3))),[lon,setLon]=useState(String(target.lon.toFixed(3)));
  const a=lat.trim()===""?NaN:Number(lat),b=lon.trim()===""?NaN:Number(lon);
  const cell=grid?sampleTec(grid,a,b):null;
+ const summary=useMemo(()=>grid?tecSummary(grid):null,[grid]);
  const finite=Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180;
  return <section className="ops-section" aria-label="NOAA numerical TEC model">
   <p className="forecast-explain">GloTEC models the vertically integrated electron column, not a three-dimensional density shell. Source cells are 5° longitude × 2.5° latitude. The globe shows the source cells without smoothing.</p>
   <p role="status">{grid?"Model time "+fmtUtcS(grid.t)+" · "+grid.count.toLocaleString()+" / "+(TEC_WIDTH*TEC_HEIGHT).toLocaleString()+" valid TEC cells"+(failed?" · refresh failed":""):"No current validated numerical model"+(failed?" · source request failed":"")}</p>
   <TecLegend/>
+  {summary&&<div className="forecast-overview">
+    <div><span>Area-weighted mean TEC</span><strong>{summary.areaMean===null?"—":summary.areaMean.toFixed(2)+" TECU"}</strong><small>Valid model area only</small></div>
+    <div><span>Valid numerical area</span><strong>{(summary.areaCoverage*100).toFixed(2)}%</strong><small>Not observation coverage</small></div>
+    <div><span>Highest valid cell</span><strong>{summary.max?summary.max.tec.toFixed(2)+" TECU":"—"}</strong><small>{summary.max?summary.max.lat.toFixed(2)+"°, "+summary.max.lon.toFixed(2)+"° E":"No valid cell"}</small></div>
+  </div>}
   <div className="vector-inputs">
    <label>TEC latitude (°)<input type="number" min="-90" max="90" step="any" value={lat} onChange={e=>setLat(e.target.value)}/></label>
    <label>TEC longitude (° E)<input type="number" min="-180" max="180" step="any" value={lon} onChange={e=>setLon(e.target.value)}/></label>
