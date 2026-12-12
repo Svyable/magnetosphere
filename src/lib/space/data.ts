@@ -1,3 +1,4 @@
+import { GLOTEC_INDEX, GLOTEC_MAX_AGE, tecRefs, parseTec } from "./glotec";
 import { EPIC_API, parseEpic } from "./epic";
 import { parseXray, XRAY_URL } from "./xray";
 import { FORECAST_URLS, parseKpForecast, parseGeomagBulletin, parse27DayOutlook } from "./forecast";
@@ -242,3 +243,17 @@ export const useSunMagnetic = (enabled: boolean) =>
     },
     refetchInterval: enabled ? 30 * 60_000 : false, refetchOnWindowFocus: false, retry: 1, staleTime: 20 * 60_000,
   });
+
+
+/** Numerical GloTEC map requested only for the native mission/inspector.
+ * Index time is not enough: the selected file must validate independently. */
+export const useGlotec = (enabled:boolean) => useQuery({
+ queryKey:["noaa-glotec-native"],enabled,
+ queryFn:async()=>{
+  const now=Date.now();
+  const ref=tecRefs(await getJson(GLOTEC_INDEX),now)[0];
+  if(!ref||now-ref.t>GLOTEC_MAX_AGE)throw Error("No current NOAA GloTEC file");
+  return parseTec(await getJson(ref.url),ref);
+ },
+ refetchInterval:enabled?5*60_000:false,refetchOnWindowFocus:false,retry:1,staleTime:4*60_000,
+});
