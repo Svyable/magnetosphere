@@ -1,3 +1,4 @@
+import {GLOTEC_INDEX,GLOTEC_MAX_AGE,parseTec,tecRefs,tecSummary} from "../src/lib/space/glotec";
 // Runs on GitHub Actions' network. Checks public endpoints without claiming a worldwide service status.
 import { mkdir, writeFile, appendFile } from "node:fs/promises";
 import { AUDIT_SPECS, evaluateJson, failedAudit, type AuditResult } from "../src/lib/space/feed-audit";
@@ -62,31 +63,25 @@ async function checkGoes(g: typeof GOES[number]): Promise<AuditResult> {
 // Discovery only: capture a bounded structural receipt before implementing a
 // numerical GloTEC parser. Do not interpret HTTP timestamps as model validity.
 async function probeGlotec() {
-  const url = "https://services.swpc.noaa.gov/products/glotec/geojson_2d_urt.json";
+  const url = GLOTEC_INDEX;
   try {
     const response = await requestWithRetry(url);
     const raw: unknown = await response.json();
     if (!Array.isArray(raw)) throw new Error("Expected NOAA rolling index array");
-    const candidates = raw.flatMap(row => {
-      const entry = row && typeof row === "object" ? row as Record<string, unknown> : null;
-      if (typeof entry?.url !== "string" || typeof entry.time_tag !== "string") return [];
-      const match = /^\/products\/glotec\/geojson_2d_urt\/glotec_icao_(\d{8}T\d{6}Z)\.geojson$/.exec(entry.url);
-      const t = Date.parse(entry.time_tag);
-      if (!match || !Number.isFinite(t) || t > CHECKED_AT + 60_000) return [];
-      if (new Date(t).toISOString().replace(/[-:]/g, "").replace(".000", "") !== match[1]) return [];
-      return [{url: "https://services.swpc.noaa.gov" + entry.url,t}];
-    }).sort((a,b)=>b.t-a.t);
+    const candidates=tecRefs(raw,CHECKED_AT);
     const latest=candidates[0];
     if(!latest) throw new Error("No valid timestamp-matched NOAA index entries");
     const dataResponse=await requestWithRetry(latest.url);
     const data:unknown=await dataResponse.json();
     const obj=data&&typeof data==="object"&&!Array.isArray(data)?data as Record<string,unknown>:null;
     const rows=Array.isArray(obj?.features)?obj.features:[];
-    return {url,checkedAt:CHECKED_AT,status:"schema-sample-only",indexCount:raw.length,validIndexCount:candidates.length,
+    const validated=parseTec(data,latest);
+    const summary=tecSummary(validated);
+    return {url,checkedAt:CHECKED_AT,status:"validated-structure",validTecCells:validated.count,validModelArea:summary.areaCoverage,areaMeanTec:summary.areaMean,sourceAgeMinutes:(CHECKED_AT-validated.t)/60000,withinDisplayAge:CHECKED_AT-validated.t<=GLOTEC_MAX_AGE,indexCount:raw.length,validIndexCount:candidates.length,
       file:latest.url,indexTime:new Date(latest.t).toISOString(),httpStatus:dataResponse.status,
       rootKeys:obj?Object.keys(obj):[],metadata:obj?Object.fromEntries(Object.entries(obj).filter(([k])=>k!=="features").map(([k,v])=>[k,JSON.stringify(v)?.slice(0,500)])):null,
       rowCount:rows.length,examples:rows.slice(0,3).map(row=>JSON.stringify(row).slice(0,2000)),
-      note:"Structure only; scientific time, coordinates, values and units not certified."};
+      note:"Index/file UTC, published units and grid registration validated. Model accuracy and observation coverage not established."};
   }catch(e){
     return {url,checkedAt:CHECKED_AT,status:"unavailable",error:e instanceof Error?e.message:String(e)};
   }

@@ -93,6 +93,34 @@ try {
       await closeOverlay(page);
     }finally{await page.unroute(match);}
   });
+  await check("Native GloTEC globe and numerical inspector use validated source cells",async()=>{
+    const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+    p.on("pageerror",err=>pageErrors.push("native TEC: "+err.message));
+    const tag=new Date(Math.floor((Date.now()-600000)/1000)*1000).toISOString().replace(".000","");
+    const stamp=tag.replace(/[-:]/g,"");
+    const file="/products/glotec/geojson_2d_urt/glotec_icao_"+stamp+".geojson";
+    // Synthetic test-only grid with a nonuniform known source cell.
+    const features=Array.from({length:5184},(_,i)=>({type:"Feature",geometry:{type:"Point",coordinates:[-177.5+i%72*5,-88.75+Math.floor(i/72)*2.5]},properties:{tec:i===0?10:20,hmF2:300,NmF2:3e11,quality_flag:0}}));
+    const data={type:"FeatureCollection",time_tag:tag,product:"GloTEC Total Electron Content",cadence:10,metadata:{variables:{tec:{units:"TECU"},hmF2:{units:"km"},NmF2:{units:"el/m^3"}}},features};
+    try{
+      await p.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname.startsWith("/products/glotec/"),route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(route.request().url().includes("geojson_2d_urt.json")?[{url:file,time_tag:tag}]:data)}));
+      await p.goto(new URL("?mission=ionosphere&layers=tec,labels&view=earth",url).toString(),{waitUntil:"domcontentloaded",timeout:35000});
+      await p.getByRole("button",{name:"Inspect numerical TEC",exact:true}).click();
+      const dlg=p.getByRole("dialog",{name:"Numerical ionosphere inspector"});
+      await dlg.getByText("5,184 / 5,184 valid TEC cells",{exact:false}).waitFor({timeout:30000});
+      await dlg.getByLabel("TEC latitude (°)",{exact:true}).fill("-88.75");
+      await dlg.getByLabel("TEC longitude (° E)",{exact:true}).fill("-177.5");
+      await dlg.getByText("10.00 TECU",{exact:true}).waitFor();
+      await dlg.getByText("1.62 m",{exact:true}).waitFor();
+      await p.screenshot({path:out+"/native-tec-inspector.png",fullPage:true});
+      await closeOverlay(p);
+      await p.locator('#scene-wrap[data-globe-ready="true"]').waitFor({timeout:30000});
+      await p.screenshot({path:out+"/native-tec-globe.png",fullPage:true});
+      await p.goto(new URL("?broadcast=1&mission=ionosphere&rf=native",url).toString(),{waitUntil:"domcontentloaded",timeout:35000});
+      await p.getByText(/GLOTEC COLUMN CONTENT/).waitFor({timeout:30000});
+      await p.locator('#scene-wrap[data-globe-ready="true"]').waitFor({timeout:30000});
+    }finally{await p.close();}
+  });
   await check("Curated field-line detail controls preserve scientific layers and share links", async () => {
     const quiet = page.getByRole("button", { name: "Quiet", exact: true });
     const research = page.getByRole("button", { name: "Detailed", exact: true });

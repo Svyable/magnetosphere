@@ -18,11 +18,11 @@ export const SCIENCE_MISSIONS: readonly ScienceMission[] = [
   { id: "aurora", title: "Aurora", camera: "arctic", layers: ["aurora", "poles", "labels"], detail: "NOAA OVATION forecast and modeled magnetic poles.", broadcast: true },
   { id: "geomagnetic", title: "Core field", camera: "saa", layers: ["saa", "poles", "labels"], detail: "IGRF-14 main field and South Atlantic Anomaly; not storm-time disturbance.", broadcast: true },
   { id: "grid", title: "Geoelectric field", camera: "conus", layers: ["efield", "labels"], detail: "NOAA/USGS modeled ground electric field; not an outage map.", broadcast: true },
-  { id: "ionosphere", title: "Ionosphere & RF", camera: "earth", layers: ["labels"], detail: "NOAA GloTEC electron content and D-RAP HF absorption maps; independent model clocks.", broadcast: true },
+  { id: "ionosphere", title: "Ionosphere & RF", camera: "earth", layers: ["tec", "labels"], detail: "Native numerical NOAA GloTEC column content; original D-RAP and GloTEC maps remain available.", broadcast: true },
   { id: "geo", title: "Orbital instruments", camera: "global", layers: ["mp", "geo", "goes", "labels"], detail: "GOES magnetometers at NOAA-listed geostationary slots; possible boundary crossing.", broadcast: true },
 ];
 
-export const ALL_LAYER_KEYS: readonly LayerKey[] = ["saa", "poles", "mp", "bs", "fl", "tail", "wind", "aurora", "axes", "geo", "labels", "efield", "goes"];
+export const ALL_LAYER_KEYS: readonly LayerKey[] = ["saa", "poles", "mp", "bs", "fl", "tail", "wind", "aurora", "axes", "geo", "labels", "efield", "goes", "tec"];
 
 export function findMission(id: string | null): ScienceMission | undefined {
   return SCIENCE_MISSIONS.find(mission => mission.id === id);

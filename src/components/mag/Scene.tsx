@@ -12,7 +12,8 @@ import { FIELD_DETAIL, type FieldDetail } from "@/lib/space/visuals";
 
 export interface CoreField { grid: FieldGrid; north: PoleMotion; south: PoleMotion; geomag: LatLon; year: number }
 
-export type LayerKey = "saa" | "poles" | "mp" | "bs" | "fl" | "tail" | "wind" | "aurora" | "axes" | "geo" | "labels" | "efield" | "goes";
+import {tecRgb,TEC_WIDTH,TEC_HEIGHT,type TecGrid} from "@/lib/space/glotec";
+export type LayerKey = "saa" | "poles" | "mp" | "bs" | "fl" | "tail" | "wind" | "aurora" | "axes" | "geo" | "labels" | "efield" | "goes" | "tec";
 export type Preset = "global" | "earth" | "tail" | "saa" | "arctic" | "conus";
 
 export interface SceneProps {
@@ -39,6 +40,7 @@ export interface SceneProps {
   efield?: [number, number, number][] | null;
   /** Model components in geographic north/east, mV/km. */
   efieldVectors?: EPoint[] | null;
+  tec?: TecGrid | null;
   /** GOES magnetometer satellites at their NOAA-listed slots (degrees west). */
   goes?: { sat: number; lonWest: number; state: string; hp: number | null }[] | null;
 }
@@ -98,6 +100,22 @@ function FieldMap({ grid }: { grid: FieldGrid }) {
   );
 }
 
+/** Equirectangular source cell texture. Nearest filtering preserves missing cells
+ * and model resolution; radius is a display offset, not an ionosphere height. */
+function TecMap({grid}:{grid:TecGrid}){
+ const tex=useMemo(()=>{
+  const canvas=document.createElement("canvas");canvas.width=TEC_WIDTH;canvas.height=TEC_HEIGHT;
+  const ctx=canvas.getContext("2d")!;
+  const img=ctx.createImageData(TEC_WIDTH,TEC_HEIGHT);
+  grid.cells.forEach((cell,i)=>{if(cell)img.data.set([...tecRgb(cell.tec),185],i*4);});
+  ctx.putImageData(img,0,0);
+  const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;
+  t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;
+  return t;
+ },[grid]);
+ useEffect(()=>()=>tex.dispose(),[tex]);
+ return <mesh><sphereGeometry args={[1.009,96,72]}/><meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false}/></mesh>;
+}
 function SaaLabel({ grid }: { grid: FieldGrid }) {
   const pos = useMemo(() => geoDir(grid.min.lat, grid.min.lon, 1.08), [grid]);
   return <Label surface position={pos} tone="orange">South Atlantic Anomaly · {Math.round(grid.min.F).toLocaleString("en-US")} nT</Label>;
@@ -550,6 +568,7 @@ function World(p: SceneProps) {
           {L.aurora && p.aurora && <AuroraDots points={p.aurora} />}
           {L.efield && p.efield && <EfieldDots points={p.efield} />}
           {L.efield && p.efieldVectors && <EfieldVectors points={p.efieldVectors}/>}
+          {L.tec && p.tec && <TecMap grid={p.tec}/>}
           {L.goes && p.goes && <GoesSats sats={p.goes} labels={L.labels} onPick={p.onGoesPick} />}
           {L.saa && p.core && <FieldMap grid={p.core.grid} />}
           {L.saa && p.core && L.labels && <SaaLabel grid={p.core.grid} />}
