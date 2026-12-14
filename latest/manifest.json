@@ -1,38 +1,44 @@
 {
- "updatedAt": "2026-12-13T13:30:49.089Z",
+ "updatedAt": "2026-12-14T05:06:44.474Z",
  "results": [
   {
    "id": "3-day-forecast",
    "ok": true,
    "wrote": [
-    "snapshots/3-day-forecast/2026-12-13T1230Z.txt"
+    "snapshots/3-day-forecast/2026-12-14T0030Z.txt"
    ],
-   "note": "issued 2026-12-13T1230Z"
+   "note": "issued 2026-12-14T0030Z"
   },
   {
    "id": "3-day-geomag",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-12T2205Z"
+   "wrote": [
+    "snapshots/3-day-geomag/2026-12-13T2205Z.txt"
+   ],
+   "note": "issued 2026-12-13T2205Z"
   },
   {
    "id": "27-day-outlook",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-07T0344Z"
+   "wrote": [
+    "snapshots/27-day-outlook/2026-12-14T0230Z.txt"
+   ],
+   "note": "issued 2026-12-14T0230Z"
   },
   {
    "id": "enlil",
    "ok": true,
    "wrote": [
-    "snapshots/enlil/2026/12/13/2026-12-13T1330Z.json"
+    "snapshots/enlil/2026/12/14/2026-12-14T0506Z.json"
    ],
-   "note": "4263 samples, file updated 2026-12-13T1328Z"
+   "note": "4205 samples, file updated 2026-12-14T0503Z"
   },
   {
    "id": "alerts",
    "ok": true,
-   "wrote": [],
+   "wrote": [
+    "snapshots/alerts/2026-12.json"
+   ],
    "note": "42 messages"
   },
   {
