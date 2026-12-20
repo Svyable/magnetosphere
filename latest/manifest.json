@@ -1,11 +1,13 @@
 {
- "updatedAt": "2026-12-20T06:23:24.883Z",
+ "updatedAt": "2026-12-20T13:22:52.251Z",
  "results": [
   {
    "id": "3-day-forecast",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-20T0030Z"
+   "wrote": [
+    "snapshots/3-day-forecast/2026-12-20T1230Z.txt"
+   ],
+   "note": "issued 2026-12-20T1230Z"
   },
   {
    "id": "3-day-geomag",
@@ -23,7 +25,7 @@
    "id": "enlil",
    "ok": true,
    "wrote": [],
-   "note": "4205 samples, file updated 2026-12-20T0622Z"
+   "note": "4205 samples, file updated 2026-12-20T1320Z"
   },
   {
    "id": "alerts",
