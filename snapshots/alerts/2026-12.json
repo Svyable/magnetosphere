@@ -163,5 +163,15 @@
   "issuedAt": "2026-12-23T13:33:00.000Z",
   "productId": "K04W",
   "message": "Space Weather Message Code: WARK04\nSerial Number: 5469\nIssue Time: 2026 Dec 23 1333 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 23 1332 UTC\nValid To: 2026 Dec 23 2100 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK05#2065": {
+  "issuedAt": "2026-12-23T18:37:00.000Z",
+  "productId": "K05A",
+  "message": "Space Weather Message Code: ALTK05\nSerial Number: 2065\nIssue Time: 2026 Dec 23 1837 UTC\n\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Dec 23 1800 UTC\nSynoptic Period: 1800-2100\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK04#5470": {
+  "issuedAt": "2026-12-23T18:13:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5470\nIssue Time: 2026 Dec 23 1813 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5469\nValid From: 2026 Dec 23 1332 UTC\nNow Valid Until: 2026 Dec 24 0300 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
  }
 }
