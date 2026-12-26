@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-25T19:51:42.550Z",
+ "updatedAt": "2026-12-26T00:01:51.895Z",
  "results": [
   {
    "id": "3-day-forecast",
@@ -10,8 +10,10 @@
   {
    "id": "3-day-geomag",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-24T2205Z"
+   "wrote": [
+    "snapshots/3-day-geomag/2026-12-25T2205Z.txt"
+   ],
+   "note": "issued 2026-12-25T2205Z"
   },
   {
    "id": "27-day-outlook",
@@ -23,7 +25,7 @@
    "id": "enlil",
    "ok": true,
    "wrote": [],
-   "note": "4232 samples, file updated 2026-12-25T1950Z"
+   "note": "4232 samples, file updated 2026-12-26T0000Z"
   },
   {
    "id": "alerts",
@@ -34,9 +36,7 @@
   {
    "id": "ccmc-cme",
    "ok": true,
-   "wrote": [
-    "snapshots/ccmc-cme/2026/12/25/2026-12-25T1951Z.json"
-   ],
+   "wrote": [],
    "note": "7 CMEs in the last 45 days from ccmc.gsfc.nasa.gov; newest in source 2026-12-22T1800Z"
   }
  ]
