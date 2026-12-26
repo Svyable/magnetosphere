@@ -1,18 +1,18 @@
 {
- "updatedAt": "2026-12-26T00:01:51.895Z",
+ "updatedAt": "2026-12-26T05:56:41.670Z",
  "results": [
   {
    "id": "3-day-forecast",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-25T1230Z"
+   "wrote": [
+    "snapshots/3-day-forecast/2026-12-26T0030Z.txt"
+   ],
+   "note": "issued 2026-12-26T0030Z"
   },
   {
    "id": "3-day-geomag",
    "ok": true,
-   "wrote": [
-    "snapshots/3-day-geomag/2026-12-25T2205Z.txt"
-   ],
+   "wrote": [],
    "note": "issued 2026-12-25T2205Z"
   },
   {
@@ -25,13 +25,15 @@
    "id": "enlil",
    "ok": true,
    "wrote": [],
-   "note": "4232 samples, file updated 2026-12-26T0000Z"
+   "note": "4232 samples, file updated 2026-12-26T0554Z"
   },
   {
    "id": "alerts",
    "ok": true,
-   "wrote": [],
-   "note": "66 messages"
+   "wrote": [
+    "snapshots/alerts/2026-12.json"
+   ],
+   "note": "67 messages"
   },
   {
    "id": "ccmc-cme",
