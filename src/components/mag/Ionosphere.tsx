@@ -1,6 +1,7 @@
 import {useEffect,useState} from "react";
 import {IONO_MAPS,IONO_REFRESH_MS,IONO_TIMEOUT_MS,ionoMap,ionoRequestUrl,settleImage,type IonoMap,type IonoMapId,type ImageState} from "@/lib/space/ionosphere";
 import {fmtUtc} from "./ui";
+import RfReceiverContext from "./RfReceiverContext";
 
 function ProductImage({map,generation}:{map:IonoMap;generation:number}){
  const [state,setState]=useState<ImageState>("loading");
@@ -38,6 +39,7 @@ export default function Ionosphere({fixedMap}:{fixedMap?:IonoMapId}){
   <ProductImage key={map.id+":"+generation} map={map} generation={generation}/>
   <p className="iono-explanation">{map.note}</p>
   <div className="iono-source"><a href={map.source} target="_blank" rel="noreferrer">NOAA SWPC product &amp; method</a>{!fixedMap&&<button type="button" className="btn" onClick={()=>setGeneration(v=>Math.max(v+1,Date.now()))}>Retry / refresh map</button>}</div>
+  {!fixedMap&&<RfReceiverContext/>}
   {!fixedMap&&<p className="caveat">Maps use independent model clocks. Images are shown intact, not projected onto the 3D globe. Browser image receipt is not proof of freshness; inspect the printed UTC and coverage. No outage or link-performance diagnosis.</p>}
  </section>;
 }
