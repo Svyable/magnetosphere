@@ -85,6 +85,14 @@ try {
       const dlg=page.getByRole("dialog",{name:/Ionosphere & RF/});
       await dlg.getByRole("img",{name:/Global TEC/}).waitFor();
       await dlg.getByText(/product age not independently verified/).waitFor();
+      await dlg.getByText("Receiver observatory · instrument capability",{exact:true}).click();
+      await dlg.getByRole("button",{name:"GPS L1 · 1575.42 MHz",exact:true}).click();
+      await dlg.getByText(/ESP32-C6: outside reported tuning range/).waitFor();
+      await dlg.getByRole("button",{name:"2.4 GHz reference",exact:true}).click();
+      await dlg.getByText(/ESP32-C6: inside reported tuning range/).waitFor();
+      const receiverLink=dlg.getByRole("link",{name:/Open ListenToSpace public station view/});
+      if(await receiverLink.getAttribute("href")!=="https://listentospace.com/#stations")throw new Error("Unexpected receiver source link");
+      await dlg.getByText("Receiver observatory · instrument capability",{exact:true}).click();
       await dlg.getByRole("button",{name:"Global HF absorption",exact:true}).click();
       await dlg.getByText(/NOAA map unavailable/).waitFor();
       await dlg.getByRole("button",{name:"Observation coverage",exact:true}).click();
@@ -522,6 +530,7 @@ try {
       await cast.getByRole("heading",{name:"North polar absorption"}).waitFor();
       await cast.getByText(/NOAA map unavailable/).waitFor();
       if(await cast.locator("#scene-wrap canvas").count())throw new Error("Ionosphere map mission should not allocate WebGL");
+      if(await cast.getByText("Receiver observatory · instrument capability",{exact:true}).count())throw new Error("Fixed OBS should omit interactive receiver controls");
       await cast.screenshot({path:out+"/broadcast-rf-unavailable.png",fullPage:true});
     } finally {await cast.close();}
   });
