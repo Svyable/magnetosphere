@@ -1,17 +1,21 @@
 {
- "updatedAt": "2026-12-26T21:52:38.032Z",
+ "updatedAt": "2026-12-27T01:31:44.861Z",
  "results": [
   {
    "id": "3-day-forecast",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-26T1230Z"
+   "wrote": [
+    "snapshots/3-day-forecast/2026-12-27T0030Z.txt"
+   ],
+   "note": "issued 2026-12-27T0030Z"
   },
   {
    "id": "3-day-geomag",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-25T2205Z"
+   "wrote": [
+    "snapshots/3-day-geomag/2026-12-26T2205Z.txt"
+   ],
+   "note": "issued 2026-12-26T2205Z"
   },
   {
    "id": "27-day-outlook",
@@ -23,7 +27,7 @@
    "id": "enlil",
    "ok": true,
    "wrote": [],
-   "note": "4232 samples, file updated 2026-12-26T2150Z"
+   "note": "4232 samples, file updated 2026-12-27T0128Z"
   },
   {
    "id": "alerts",
