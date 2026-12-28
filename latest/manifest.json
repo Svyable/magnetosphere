@@ -1,38 +1,38 @@
 {
- "updatedAt": "2026-12-28T01:09:14.737Z",
+ "updatedAt": "2026-12-28T08:10:10.276Z",
  "results": [
   {
    "id": "3-day-forecast",
    "ok": true,
-   "wrote": [
-    "snapshots/3-day-forecast/2026-12-28T0030Z.txt"
-   ],
+   "wrote": [],
    "note": "issued 2026-12-28T0030Z"
   },
   {
    "id": "3-day-geomag",
    "ok": true,
-   "wrote": [
-    "snapshots/3-day-geomag/2026-12-27T2205Z.txt"
-   ],
+   "wrote": [],
    "note": "issued 2026-12-27T2205Z"
   },
   {
    "id": "27-day-outlook",
    "ok": true,
-   "wrote": [],
-   "note": "issued 2026-12-21T0103Z"
+   "wrote": [
+    "snapshots/27-day-outlook/2026-12-28T0739Z.txt"
+   ],
+   "note": "issued 2026-12-28T0739Z"
   },
   {
    "id": "enlil",
    "ok": true,
    "wrote": [],
-   "note": "4232 samples, file updated 2026-12-28T0107Z"
+   "note": "4232 samples, file updated 2026-12-28T0808Z"
   },
   {
    "id": "alerts",
    "ok": true,
-   "wrote": [],
+   "wrote": [
+    "snapshots/alerts/2026-12.json"
+   ],
    "note": "67 messages"
   },
   {
