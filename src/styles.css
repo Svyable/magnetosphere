@@ -131,29 +131,21 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 1.1rem; border-bottom: 1px solid var(--border); font-family: var(--font-display); letter-spacing: .08em; z-index: 5; }
 .brand { font-size: 1.15rem; font-weight: 600; display: flex; align-items: center; gap: .6rem; }
 .brand span { color: var(--muted-foreground); font-weight: 400; }
-.brand-mark { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--cyan); box-shadow: var(--glow-cyan), inset 0 0 6px var(--cyan); }
-/* Decorative field-ring orbit around the original observatory mark. It conveys
-   no feed status or field measurement, and occupies no extra layout space. */
-.brand-mark { position: relative; flex: none; }
-.brand-mark::after {
-  content: "";
-  position: absolute;
-  inset: 1px -5px;
-  border: 1px solid var(--cyan);
-  border-radius: 50%;
-  opacity: .61;
-  transform: rotate(-32deg);
-  pointer-events: none;
-}
-.brand-mark[data-motion="on"]::after { animation: brand-field-orbit 7s linear infinite; }
-@keyframes brand-field-orbit {
-  from { transform: rotate(-32deg); }
-  to { transform: rotate(328deg); }
+/* Original illustrative Earth and polar field-line mark. The open shield is
+   compressed on the sunward left and stretched tailward right. No measured
+   telemetry is encoded in this decorative identity. */
+.brand-mark { display:block; width:36px; height:29px; flex:none; }
+.brand-dipole-trace { opacity:0; stroke-dasharray:16 100; pointer-events:none; }
+.brand-mark[data-motion="on"] .brand-dipole-trace { animation:brand-dipole-flow 4.4s ease-in-out 1; }
+@keyframes brand-dipole-flow {
+  0% { opacity:0; stroke-dashoffset:16; }
+  20% { opacity:.85; }
+  80% { opacity:.75; }
+  100% { opacity:0; stroke-dashoffset:-100; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .brand-mark[data-motion="on"]::after { animation: none; }
+  .brand-mark[data-motion="on"] .brand-dipole-trace { animation:none; opacity:0; }
 }
-
 .topbar-meta { display: flex; align-items: center; gap: 1rem; font-size: .8rem; text-transform: uppercase; color: var(--muted-foreground); }
 .mode { padding: .1rem .5rem; border-radius: 2px; font-weight: 600; }
 .mode-live { color: var(--primary-foreground); background: var(--cyan); box-shadow: var(--glow-cyan); }

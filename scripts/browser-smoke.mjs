@@ -66,10 +66,14 @@ try {
     const box = await page.locator("#scene-wrap canvas").boundingBox();
     if (!box || box.width < 400 || box.height < 300) throw new Error("3D canvas has invalid dimensions: " + JSON.stringify(box));
   });
-  await check("Decorative header orbit honors OS, app motion and power preferences", async () => {
+  await check("Decorative Earth dipole mark honors OS, app motion and power preferences", async () => {
     const mark = page.locator(".brand-mark");
-    const animation = () => mark.evaluate(el => getComputedStyle(el, "::after").animationName);
-    if (await animation() !== "none") throw new Error("Header orbit ignored reduced motion");
+    const trace=mark.locator(".brand-dipole-trace");
+    const animation = () => trace.evaluate(el => getComputedStyle(el).animationName);
+    if (await mark.getAttribute("aria-hidden") !== "true" || await mark.getAttribute("focusable") !== "false") throw new Error("Decorative mark is not hidden from assistive technology");
+    const geometry=await mark.evaluate(el=>({earth:!!el.querySelector(".brand-earth"),continents:el.querySelectorAll(".brand-continents path").length,poles:Array.from(el.querySelectorAll(".brand-pole")).map(n=>[n.getAttribute("cx"),n.getAttribute("cy")]),shield:!!el.querySelector(".brand-shield"),field:Array.from(el.querySelectorAll(".brand-field-line")).map(n=>n.getAttribute("d"))}));
+    if(!geometry.earth||geometry.continents!==4||!geometry.shield||geometry.poles.length!==2||geometry.poles[0].join()!=="30,16"||geometry.poles[1].join()!=="30,48"||geometry.field.length!==4||!geometry.field.every(d=>d?.startsWith("M30 16")&&d.endsWith("30 48"))) throw new Error("Mark does not depict Earth, two poles and connecting field lines");
+    if (await animation() !== "none") throw new Error("Dipole mark ignored reduced motion");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
     const low = page.getByRole("switch", { name: /Low-power mode/i });
@@ -81,16 +85,18 @@ try {
       if (lowWasOn) await low.click();
       if (motionWasOn) await motion.click();
       await page.waitForFunction(() => {
-        const el = document.querySelector(".brand-mark");
-        return el && getComputedStyle(el, "::after").animationName === "brand-field-orbit";
+        const el = document.querySelector(".brand-dipole-trace");
+        return el && getComputedStyle(el).animationName === "brand-dipole-flow";
       });
+      const timing=await trace.evaluate(el=>{const s=getComputedStyle(el);return [s.animationDuration,s.animationIterationCount];});
+      if(timing[0]!=="4.4s"||timing[1]!=="1")throw new Error("Dipole motion is not a finite calm pass");
       const after = await mark.boundingBox();
-      if (!before || !after || before.width !== after.width || before.height !== after.height) throw new Error("Header orbit changes layout");
+      if (!before || !after || before.width !== after.width || before.height !== after.height) throw new Error("Dipole mark changes layout");
       await motion.click();
-      if (await animation() !== "none") throw new Error("Header orbit ignored app motion setting");
+      if (await animation() !== "none") throw new Error("Dipole mark ignored app motion setting");
       await motion.click();
       await low.click();
-      if (await animation() !== "none") throw new Error("Header orbit ignored low-power setting");
+      if (await animation() !== "none") throw new Error("Dipole mark ignored low-power setting");
       await low.click();
     } finally {
       if ((await low.getAttribute("aria-checked") === "true") !== lowWasOn) await low.click();
@@ -98,7 +104,7 @@ try {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await closeOverlay(page);
     }
-    if (await animation() !== "none") throw new Error("Header orbit did not return to reduced motion");
+    if (await animation() !== "none") throw new Error("Dipole mark did not return to reduced motion");
   });
   await page.screenshot({ path: out + "/desktop.png", fullPage: true });
 
@@ -689,7 +695,7 @@ try {
     await mobile.getByRole("dialog", { name: /Data passport/i }).waitFor();
     await closeOverlay(mobile);
     await checkAboutLinks(mobile);
-    if (await mobile.locator(".brand-mark").evaluate(el => getComputedStyle(el, "::after").animationName) !== "none") throw new Error("Mobile header orbit ignored reduced motion");
+    if (await mobile.locator(".brand-dipole-trace").evaluate(el => getComputedStyle(el).animationName) !== "none") throw new Error("Mobile dipole mark ignored reduced motion");
   });
   await mobile.screenshot({ path: out + "/mobile.png", fullPage: true });
   await mobile.close();
