@@ -129,14 +129,35 @@ export function parseSwpcMessage(raw: unknown): SwpcMessage | null {
 export function parseAlerts(raw: unknown): SwpcMessage[] {
   if (!Array.isArray(raw)) throw new Error("NOAA alerts product is not a JSON array");
   const msgs = raw.map(parseSwpcMessage).filter((m): m is SwpcMessage => m !== null);
-  if (raw.length > 0 && msgs.length === 0) throw new Error("NOAA alerts product has no recognizable messages");
+  if (msgs.length !== raw.length) throw new Error("NOAA alerts product contains unrecognized messages; status is incomplete");
   return msgs.sort((a, b) => b.issuedAt - a.issuedAt);
 }
 
 export const isCancellation = (m: SwpcMessage) => m.cancels !== null || /^CANCEL/i.test(m.headline);
 const key = (code: string, serial: number | null) => code + "#" + serial;
 
+/** Current projection of an issued serial. Keep parsed revisions for archival.\n * A same-minute conflicting revision is ambiguous: deterministic choice is\n * only for diagnostics, never a current-status claim. Unnumbered messages\n * are not assumed to be revisions of one serial.\n */
+export function selectAlertRevisions(messages: SwpcMessage[]) {
+  const groups = new Map<string, SwpcMessage[]>();
+  for (const m of messages) {
+    const k = m.serial === null ? `${m.code}#?@${m.issuedAt}:${m.productId}:${m.text}` : key(m.code, m.serial);
+    const group = groups.get(k) ?? []; group.push(m); groups.set(k, group);
+  }
+  const selected: SwpcMessage[] = []; const ambiguous: string[] = [];
+  for (const [k, group] of groups) {
+    const latest = Math.max(...group.map(m => m.issuedAt));
+    const current = group.filter(m => m.issuedAt === latest);
+    const versions = [...new Map(current.map(m => [JSON.stringify([m.productId,m.text]),m])).entries()];
+    versions.sort(([x],[y]) => x < y ? -1 : x > y ? 1 : 0);
+    if (versions.length > 1) ambiguous.push(k);
+    selected.push(versions[0]![1]);
+  }
+  return { messages: selected.sort((a,b)=>b.issuedAt-a.issuedAt), ambiguous: ambiguous.sort() };
+}
+
 export interface OpsStatus {
+  /** Conflicting latest revisions at the same parsed issuance minute. */
+  ambiguous: string[];
   /** NOAA-issued warnings whose validity window contains `now`, after extensions/cancellations. */
   warnings: SwpcMessage[];
   /** The newest geomagnetic watch, if it still covers today or later with a G level, plus other active watches. */
@@ -146,13 +167,16 @@ export interface OpsStatus {
 }
 
 export function opsStatus(messages: SwpcMessage[], now: number, recentHours = 24): OpsStatus {
+  // A later cancellation or extension cannot alter an earlier replay.
+  const projection = selectAlertRevisions(messages.filter(m => m.issuedAt <= now + 5 * 60_000));
+  const eligible = projection.messages;
   const removed = new Set<string>();
-  for (const m of messages) {
+  for (const m of eligible) {
     if (isCancellation(m) && m.cancels !== null) removed.add(key(m.code, m.cancels));
     if (m.extends !== null) removed.add(key(m.code, m.extends));
     if (m.continues !== null) removed.add(key(m.code, m.continues));
   }
-  const live = messages.filter(m => !isCancellation(m) && !removed.has(key(m.code, m.serial)) && m.issuedAt <= now + 5 * 60_000);
+  const live = eligible.filter(m => !isCancellation(m) && !removed.has(key(m.code, m.serial)));
   const warnings = live.filter(m => m.kind === "warning" && m.validTo !== null && m.validTo > now && (m.validFrom === null || m.validFrom <= now));
   const today = Math.floor(now / DAY) * DAY;
   // Each geomagnetic watch (WATA..) "supersedes any/all prior watches in effect".
@@ -164,17 +188,18 @@ export function opsStatus(messages: SwpcMessage[], now: number, recentHours = 24
     if (!prev || m.issuedAt > prev.issuedAt) watchFamilies.set(fam, m);
   }
   // A cancelled newest watch must not resurrect an older one.
-  const cancelledNewest = messages.filter(m => isCancellation(m) && m.kind === "watch");
+  const cancelledNewest = eligible.filter(m => isCancellation(m) && m.kind === "watch");
   const watches = [...watchFamilies.entries()].filter(([fam, w]) =>
     !cancelledNewest.some(c => (fam === "geomagnetic" ? c.code.startsWith("WATA") : c.code === w.code) && c.issuedAt > w.issuedAt) &&
     w.watchDays.some(d => d.t >= today && d.level !== null)).map(([, w]) => w);
   const recentAlerts = live.filter(m => m.kind === "alert" && m.issuedAt > now - recentHours * 3_600_000)
     .sort((a, b) => b.issuedAt - a.issuedAt);
-  return { warnings: warnings.sort((a, b) => (a.validTo ?? 0) - (b.validTo ?? 0)), watches, recentAlerts };
+  return { warnings: warnings.sort((a, b) => (a.validTo ?? 0) - (b.validTo ?? 0)), watches, recentAlerts, ambiguous: projection.ambiguous };
 }
 
 /** Highest G level among *issued* products in effect (never derived from Kp predictions). */
 export function highestIssuedG(s: OpsStatus, now: number): `G${1 | 2 | 3 | 4 | 5}` | null {
+  if (s.ambiguous.length) return null;
   const today = Math.floor(now / DAY) * DAY;
   const levels = [
     ...s.warnings.map(w => w.scale),

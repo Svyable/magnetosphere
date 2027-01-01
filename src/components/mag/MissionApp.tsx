@@ -23,6 +23,7 @@ import { efieldColorT, efieldStats } from "@/lib/space/geoelectric";
 import { satStatus } from "@/lib/space/goes-mag";
 import OrbitalInspector from "./OrbitalInspector";
 import { highestIssuedG, opsStatus } from "@/lib/space/ops";
+import { ALERT_STALE_MS, sourceCheck } from "@/lib/space/source-check";
 import { forecastPeak, gFromKp } from "@/lib/space/forecast";
 import {parseForecastClock,parseForecastHorizon,parseStormTarget,type ForecastHorizon,type ForecastClock} from "@/lib/space/forecast-ux";
 import { estimatedArrival, incomingOutlook } from "@/lib/space/incoming";
@@ -341,7 +342,11 @@ export default function MissionApp() {
   const ovValid = live && st.ov === "live" && ov.data && ov.data.points.length > 0;
   const lastRefresh = Math.max(wind.dataUpdatedAt, mag.dataUpdatedAt, kp.dataUpdatedAt, ov.dataUpdatedAt);
   const peakKpAhead = forecastPeak(kpForecast.data ?? [], now);
-  const ops = swpcAlerts.data ? opsStatus(swpcAlerts.data, now) : null;
+  const alertCheck = sourceCheck({ now, hasData: swpcAlerts.data !== undefined,
+    successfulAt: swpcAlerts.dataUpdatedAt || null, failedAt: swpcAlerts.errorUpdatedAt || null,
+    failed: swpcAlerts.isError, pending: swpcAlerts.isPending, maxAgeMs: ALERT_STALE_MS });
+  const projection = alertCheck.state === "current" && swpcAlerts.data ? opsStatus(swpcAlerts.data, now) : null;
+  const ops = projection && !projection.ambiguous.length ? projection : null;
   const issuedG = ops ? highestIssuedG(ops, now) : null;
   const leadIssued = ops ? ([...ops.warnings].sort((x, y) => (y.scale ?? "").localeCompare(x.scale ?? ""))[0] ?? ops.watches[0] ?? null) : null;
   const issuedCount = ops ? ops.warnings.length + ops.watches.length : 0;
@@ -357,7 +362,9 @@ export default function MissionApp() {
     { id: "xr", title: "GOES X-ray long band", producer: "NOAA SWPC GOES", role: "measurement", url: XRAY_URL, observedAt: xr.data?.long.at(-1)?.t ?? null, browserUpdatedAt: xr.dataUpdatedAt || null, thresholdMinutes: 10, count: xr.data?.long.length ?? 0, failed: xr.isError, note: "Measured 0.1–0.8 nm solar X-ray flux; flare class is derived" },
   ];
   const requestRefresh = () => {
-    void Promise.allSettled([wind.refetch(), mag.refetch(), kp.refetch(), hp.refetch(), ov.refetch(), xr.refetch()]);
+    // Coalesce explicit refresh with a query already running.
+    const options = { cancelRefetch: false };
+    void Promise.allSettled([wind.refetch(options), mag.refetch(options), kp.refetch(options), hp.refetch(options), ov.refetch(options), xr.refetch(options), swpcAlerts.refetch(options), kpForecast.refetch(options)]);
   };
 
   // Share URL sync
@@ -612,10 +619,13 @@ export default function MissionApp() {
               <span>{peakKpAhead ? (gFromKp(peakKpAhead.kp) ?? "Below G1") + " · projected peak" : "Future slots only; no invented values"}</span>
             </div>
             <div className={"teaser-issued" + (leadIssued ? " on" : "")} role="status">
-              {swpcAlerts.isError ? <span>NOAA alerts unavailable · not an all-clear</span>
+              {alertCheck.state === "failed" || alertCheck.state === "unavailable" ? <span>NOAA alerts unavailable · not an all-clear</span>
+                : alertCheck.state === "stale" ? <span>NOAA alert check is stale · not an all-clear</span>
+                : projection?.ambiguous.length ? <span>NOAA alert revisions conflict · status unverified · not an all-clear</span>
                 : !ops ? <span>Checking NOAA-issued watches & warnings…</span>
                 : leadIssued ? <span><b>NOAA {leadIssued.kind.toUpperCase()}{issuedG ? " · " + issuedG : ""}</b> {leadIssued.title}{leadIssued.kind === "warning" && leadIssued.validTo ? " · until " + fmtTime(leadIssued.validTo) + " UTC" : ""}{issuedCount > 1 ? ` · +${issuedCount - 1} more` : ""}</span>
-                : <span>No NOAA watch or warning in effect{ops.recentAlerts.length ? ` · ${ops.recentAlerts.length} alert${ops.recentAlerts.length > 1 ? "s" : ""} in last 24 h` : ""}</span>}
+                : <span>No current NOAA watch or warning found in fetched feed · not an all-clear{ops.recentAlerts.length ? ` · ${ops.recentAlerts.length} alert${ops.recentAlerts.length > 1 ? "s" : ""} in last 24 h` : ""}</span>}
+              <br/><small>Last successful check {fmtUtc(alertCheck.lastSuccessAt)}{alertCheck.state === "failed" && alertCheck.lastAttemptAt ? ` · failed ${fmtUtc(alertCheck.lastAttemptAt)}` : ""}{swpcAlerts.isFetching ? " · checking…" : ""}</small>
             </div>
             {incomingCme && <div className="teaser-model on">
               <span><b>CME ENSEMBLE</b> {ensemble(incomingCme)!.n} method{ensemble(incomingCme)!.n === 1 ? "" : "s"} · median arrival {new Date(ensemble(incomingCme)!.median).toLocaleString("en-US", { timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} UTC · spread {Math.round((ensemble(incomingCme)!.latest - ensemble(incomingCme)!.earliest) / 3_600_000)} h (NASA CCMC)</span>
@@ -739,7 +749,7 @@ export default function MissionApp() {
             ovationTarget={ov.data?.forecast??null}/>
         </Suspense>
       </Overlay>}
-      {forecastOpen && <Suspense fallback={<div className="loading" role="status">Loading NOAA predictions…</div>}><ForecastCenter now={now} data={kpForecast.data} fetchedAt={kpForecast.dataUpdatedAt} loading={kpForecast.isPending} error={kpForecast.isError} ovation={ov.data?.observed != null && ov.data.forecast != null ? {observed:ov.data.observed, forecast:ov.data.forecast} : null} onClose={() => setForecastOpen(false)} onRefresh={() => { void kpForecast.refetch(); void wind.refetch(); void mag.refetch(); }} incomingSamples={all} previewedAt={activePreview?.t ?? null} onPreview={previewIncoming}
+      {forecastOpen && <Suspense fallback={<div className="loading" role="status">Loading NOAA predictions…</div>}><ForecastCenter now={now} data={kpForecast.data} fetchedAt={kpForecast.dataUpdatedAt} loading={kpForecast.isPending} error={kpForecast.isError} ovation={ov.data?.observed != null && ov.data.forecast != null ? {observed:ov.data.observed, forecast:ov.data.forecast} : null} onClose={() => setForecastOpen(false)} onRefresh={requestRefresh} incomingSamples={all} previewedAt={activePreview?.t ?? null} onPreview={previewIncoming}
       horizon={forecastHorizon} onHorizon={setForecastHorizon} clock={forecastClock} onClock={setForecastClock}
       selectedStorm={stormFocus} onSelectedStorm={setStormFocus}/></Suspense>}
       {eventOpen && <LivePassport now={now} sun={xr} wind={wind} kp={kp} onClose={() => setEventOpen(false)} />}
