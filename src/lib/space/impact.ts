@@ -62,6 +62,18 @@ export function interval(dMin: number, dMax: number, vMin: number, vMax: number)
   return { earlySeconds: dMin / vMax, lateSeconds: dMax / vMin };
 }
 
+/** Shared by issued windows and explicitly retrospective transport comparisons. */
+export function transport(t: number, d: number, v: number, vMin: number, vMax: number) {
+  const bounds = interval(d, d, vMin, vMax);
+  if (!bounds || !(vMin <= v && v <= vMax) || !Number.isFinite(t))
+    throw Error("Invalid transport inputs");
+  return {
+    eta: t + (1000 * d) / v,
+    early: t + 1000 * bounds.earlySeconds,
+    late: t + 1000 * bounds.lateSeconds,
+  };
+}
+
 export type Trial = {
   id: string;
   issued: number;
@@ -107,17 +119,13 @@ export function olympics(trials: Trial[]) {
     return (["fixed", "position"] as const).map((method) => {
       if (!w) return { predicted: false, error: null, hit: false, event: a !== null };
       const d = method === "fixed" ? L1_DISTANCE_KM : w.xKm;
-      const bounds = interval(d, d, w.vMin, w.vMax);
-      const eta = w.t + (1000 * d) / w.v;
-      if (!bounds || eta <= issued || eta > end) throw Error("Unscorable pair");
+      const { eta, early, late } = transport(w.t, d, w.v, w.vMin, w.vMax);
+      if (eta <= issued || eta > end) throw Error("Unscorable pair");
       return {
         predicted: true,
         event: a !== null,
         error: a === null ? null : (eta - a) / 60000,
-        hit:
-          a !== null &&
-          w.t + bounds.earlySeconds * 1000 <= a &&
-          a <= w.t + bounds.lateSeconds * 1000,
+        hit: a !== null && early <= a && a <= late,
       };
     });
   });

@@ -16,7 +16,8 @@ export function receipt(name: string, body: unknown) {
 }
 
 export function StormLab({ token }: { token?: string }) {
-  const [hash, slot] = token?.split(".") ?? [];
+  const [hash, slot, date] = token?.split(".") ?? [];
+  const [chosen, choose] = useState(date);
   const [selected, set] = useState(hash ?? storms[0]!.hash);
   const [i, seek] = useState(slot === undefined ? 0 : Number(slot));
   const storm = storms.find((s) => s.hash === selected);
@@ -48,12 +49,23 @@ export function StormLab({ token }: { token?: string }) {
     !Number.isInteger(i) ||
     i < 0 ||
     i > 7 ||
-    (token && !/^[a-f0-9]{64}\.[0-7]$/.test(token))
+    (token && !/^[a-f0-9]{64}\.[0-7](?:\.\d{8})?$/.test(token))
   )
     return <p>Unsupported archive link</p>;
   const d = q.data;
-  const evidence = d ? evidenceAt(d.storm[i]!.t, station.data) : null;
-  const link = location.origin + location.pathname + "?storm=" + selected + "." + i;
+  const dayKey = (day: NonNullable<typeof d>["storm"]) =>
+    new Date(day[0]!.t).toISOString().slice(0, 10).replaceAll("-", "");
+  const day = d && (chosen ? d.days.find((x) => dayKey(x) === chosen) : d.storm);
+  if (d && !day) return <p>Invalid archive date.</p>;
+  const evidence = day ? evidenceAt(day[i]!.t, station.data) : null;
+  const link =
+    location.origin +
+    location.pathname +
+    "?storm=" +
+    selected +
+    "." +
+    i +
+    (chosen ? "." + chosen : "");
   return (
     <div className="ep lab">
       <small>STORM LAB · GFZ POTSDAM / CC BY 4.0</small>
@@ -64,6 +76,7 @@ export function StormLab({ token }: { token?: string }) {
             aria-pressed={s.hash === selected}
             onClick={() => {
               set(s.hash);
+              choose(undefined);
               show(false);
             }}
           >
@@ -71,21 +84,54 @@ export function StormLab({ token }: { token?: string }) {
           </button>
         ))}
       </div>
-      {!d ? (
+      {!d || !day ? (
         <p>
           {q.isError ? "Archive unavailable or changed. No replacement data." : "Checking archive…"}
         </p>
       ) : (
         <>
           <p>Planetary Kp · definitive ground index · 0–9</p>
+          <label>
+            Replay day · UTC
+            <select value={dayKey(day)} onChange={(e) => choose(e.target.value)}>
+              {d.days.map((x) => (
+                <option key={dayKey(x)} value={dayKey(x)}>
+                  {fmtUtcS(x[0]!.t).slice(0, 10)} · peak Kp{" "}
+                  {Math.max(...x.map((y) => y.reading!.kp))}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="day-strip">
+            {d.days.map((x) => (
+              <button
+                key={dayKey(x)}
+                aria-label={"Replay " + fmtUtcS(x[0]!.t).slice(0, 10)}
+                aria-pressed={x === day}
+                onClick={() => choose(dayKey(x))}
+              >
+                {x.map((y) => (
+                  <span key={y.t} style={{ height: 3 + 3 * y.reading!.kp + "px" }} />
+                ))}
+              </button>
+            ))}
+          </div>
           <div className="paired">
-            {[d.quiet, d.storm].map((day, j) => (
+            {[d.reference, day].map((panel, j) => (
               <section key={j}>
-                <small>{j ? "DISTURBED" : "QUIET"}</small>
-                <strong>Kp {day[i]!.reading!.kp}</strong>
-                {fmtUtcS(day[i]!.t).slice(0, 10)}
+                <small>
+                  {j
+                    ? panel === d.storm
+                      ? "DISTURBED"
+                      : "SELECTED"
+                    : d.quiet
+                      ? "QUIET"
+                      : "REFERENCE"}
+                </small>
+                <strong>Kp {panel[i]!.reading!.kp}</strong>
+                {fmtUtcS(panel[i]!.t).slice(0, 10)}
                 <div className="bars">
-                  {day.map((s, k) => (
+                  {panel.map((s, k) => (
                     <button
                       key={k}
                       onClick={() => seek(k)}
@@ -105,7 +151,15 @@ export function StormLab({ token }: { token?: string }) {
           </label>
           {evidence && (
             <section aria-live="polite">
-              <small>DISTURBED DAY · INDEPENDENT OBSERVATIONS</small>
+              <small>SELECTED DAY · INDEPENDENT OBSERVATIONS</small>
+              {evidence.shock && (
+                <p>
+                  Wind crossing · {fmtUtcS(Date.parse(evidence.shock.wind))}
+                  <br />
+                  <a href={evidence.shock.url}>Kakioka commencement ↗</a> ·{" "}
+                  {fmtUtcS(Date.parse(evidence.shock.utc))}
+                </p>
+              )}
               {evidence.optical ? (
                 <>
                   <p>{evidence.optical.observation}</p>
@@ -113,8 +167,14 @@ export function StormLab({ token }: { token?: string }) {
                   <a href={evidence.optical.source}>{evidence.optical.credit} ↗</a>
                 </>
               ) : (
-                <button className="btn" onClick={() => seek(0)}>
-                  See optical evidence at 00 UTC
+                <button
+                  className="btn"
+                  onClick={() => {
+                    choose("20240511");
+                    seek(0);
+                  }}
+                >
+                  See May 11 optical evidence at 00 UTC
                 </button>
               )}
               {evidence.source ? (
@@ -129,9 +189,9 @@ export function StormLab({ token }: { token?: string }) {
             </section>
           )}
           <p>
-            Lowest and highest daily peaks among complete UTC days in this{" "}
-            <a href={d.source}>GFZ window ↗</a>. No local images, upstream timing or impact maps
-            inferred.
+            Reference = lowest daily peak. Replay starts on the last day with the highest peak in
+            this <a href={d.source}>GFZ window ↗</a>. No local images, upstream timing or impact
+            maps inferred.
           </p>
           <a href="https://doi.org/10.5880/Kp.0001">GFZ Kp attribution ↗</a>
           <footer>
@@ -145,8 +205,9 @@ export function StormLab({ token }: { token?: string }) {
                   link,
                   archiveSHA256: selected,
                   archive: d.raw,
-                  quiet: d.quiet,
-                  disturbed: d.storm,
+                  reference: d.reference,
+                  quietReference: d.quiet,
+                  selectedDay: day,
                   bin: i,
                   evidence,
                 })
