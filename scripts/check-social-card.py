@@ -6,7 +6,7 @@ from pathlib import Path
 import struct
 
 ROOT = "https://svyable.github.io/magnetosphere/"
-ASSET = "social/magnetosphere-earth-v1.jpg"
+ASSET = "social/magnetosphere-earth-v2.jpg"
 IMAGE = ROOT + ASSET
 
 class Head(HTMLParser):
