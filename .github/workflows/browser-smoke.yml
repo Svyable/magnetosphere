@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - scripts/browser-smoke.mjs
+      - scripts/impact-smoke.mjs
       - .github/workflows/browser-smoke.yml
       - src/components/mag/**
       - src/lib/space/**
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - scripts/browser-smoke.mjs
+      - scripts/impact-smoke.mjs
       - .github/workflows/browser-smoke.yml
 permissions:
   contents: read
@@ -44,6 +46,8 @@ jobs:
           test -s /tmp/magnetosphere-home.html
       - name: Exercise desktop/mobile observatory with WebGL
         run: bun scripts/browser-smoke.mjs
+      - name: Offline Earth impact and archived comparisons
+        run: bun scripts/impact-smoke.mjs
       - name: Upload screenshots and browser diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

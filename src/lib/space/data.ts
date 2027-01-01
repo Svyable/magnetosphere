@@ -20,7 +20,7 @@ export const URLS = {
   hp30: "https://kp.gfz.de/app/json/",
 };
 
-async function getJson(url: string): Promise<unknown> {
+export async function getJson(url: string): Promise<unknown> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 20_000);
   try {

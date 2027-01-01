@@ -1,0 +1,149 @@
+.impact h3 {
+  font: 500 22px/1.4 var(--font-display);
+  color: white;
+  margin-top: 1rem;
+}
+.switches,
+.axis {
+  display: flex;
+  gap: 5px;
+  margin: 0.8rem 0;
+  flex-wrap: wrap;
+}
+.switches button {
+  padding: 0.5rem;
+  flex: auto;
+  min-height: 44px;
+  background: #102638;
+  color: #d8edff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.switches button[aria-pressed="true"] {
+  background: #8aede1;
+  color: #042331;
+}
+.axis {
+  position: relative;
+  justify-content: space-between;
+  color: #a2c3d9;
+}
+.axis span:nth-child(2) {
+  position: absolute;
+  left: 66.666%;
+  transform: translateX(-50%);
+}
+.clock,
+.effects section,
+.paired section {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.clock b {
+  color: #fff1c2;
+  display: inline-block;
+}
+.rail {
+  height: 2px;
+  background: linear-gradient(to right, #337882 66.66%, #725843 66.66%);
+  position: relative;
+  margin: 9px 4px;
+}
+.rail i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  top: -4px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #80fff4;
+  box-shadow: 0 0 10px #6af4ef;
+}
+.rail i.estimate {
+  background: #132131;
+  border: 2px solid #ffc563;
+  border-radius: 0;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: none;
+}
+.clock p {
+  margin-bottom: 12px;
+}
+.effects,
+.paired {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0.8rem 0;
+}
+.effects section,
+.paired section {
+  padding: 10px;
+  background: #102336;
+  border: 1px solid #26465e;
+  border-radius: 10px;
+}
+.effects img {
+  width: 100%;
+  margin: 6px 0;
+}
+.impact input,
+.lab input {
+  accent-color: #81ede8;
+  min-height: 44px;
+  min-width: 0;
+}
+.bars {
+  display: flex;
+  gap: 2px;
+  height: 112px;
+  margin-top: 12px;
+  background: repeating-linear-gradient(to top, #264557 0 1px, transparent 1px 33.333%);
+}
+.bars button {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  cursor: pointer;
+}
+.bars span {
+  width: 100%;
+  background: #6be2d4;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+}
+.paired section + section .bars span {
+  background: #ffae60;
+}
+.bars button[aria-pressed="true"] {
+  outline: 1px solid white;
+  background: #ffffff20;
+}
+.lab small {
+  clear: both;
+}
+@media (max-width: 480px) {
+  .effects {
+    grid-template-columns: 1fr;
+  }
+  .paired section {
+    padding: 6px;
+  }
+}
+.ep .paired section {
+  padding: 9px;
+}
+.effects canvas {
+  width: 100%;
+  background: #000;
+}
+.effects figcaption {
+  font-size: 12px;
+}
+.effects figcaption span {
+  display: inline-block;
+  width: 44px;
+  height: 9px;
+  background: linear-gradient(90deg, #1b4169, #fde079);
+}

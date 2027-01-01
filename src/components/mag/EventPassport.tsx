@@ -1,3 +1,4 @@
+import {EarthImpact} from "./EarthImpact";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { URLS, type useKp, type useWind, type useXray } from "@/lib/space/data";
@@ -16,6 +17,7 @@ type LiveProps = {
 
 export function LivePassport({now,sun,wind,kp,onClose}:LiveProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [impact,setImpact]=useState(false);
   useEffect(()=>{
     const d = dialog.current!;
     d.showModal();
@@ -36,7 +38,7 @@ export function LivePassport({now,sun,wind,kp,onClose}:LiveProps) {
   return <dialog ref={dialog} className="ep-dialog" aria-label="Event Passport" onCancel={onClose}
     onKeyDown={e=>e.stopPropagation()}>
     <button className="btn-ghost" onClick={onClose}>Close · Esc</button>
-    {result.success ? <Card data={result.data} replay={false} loading={Object.values(feeds).some(q=>q.isPending)}/> :
+    {result.success && impact ? <EarthImpact p={result.data} close={()=>setImpact(false)}/> : result.success ? <> <button className="btn" onClick={()=>setImpact(true)}>Earth impact ↗</button><Card data={result.data} replay={false} loading={Object.values(feeds).some(q=>q.isPending)}/></> :
       <p>Invalid source data. Passport unavailable.</p>}
   </dialog>;
 }
