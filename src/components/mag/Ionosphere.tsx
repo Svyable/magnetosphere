@@ -3,7 +3,7 @@ import {IONO_MAPS,IONO_REFRESH_MS,IONO_TIMEOUT_MS,ionoMap,ionoRequestUrl,settleI
 import {fmtUtc} from "./ui";
 import RfReceiverContext from "./RfReceiverContext";
 
-function ProductImage({map,generation}:{map:IonoMap;generation:number}){
+export function ProductImage({map,generation}:{map:IonoMap;generation:number}){
  const [state,setState]=useState<ImageState>("loading");
  const [received,setReceived]=useState<number|null>(null);
  useEffect(()=>{

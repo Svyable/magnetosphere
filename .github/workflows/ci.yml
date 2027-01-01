@@ -24,3 +24,16 @@ jobs:
         run: bun run test
       - name: Production build
         run: bun run build
+  transit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check propagation bounds and independently replay kernel declarations
+        run: |
+          curl -fsSL https://github.com/leanprover/lean4/releases/download/v4.24.0/lean-4.24.0-linux.tar.zst -o /tmp/lean.tar.zst
+          echo "b14f5e5159219dd1a1956c3b806813319f5e94ccd5bdfd56f54520609a5bb5ec  /tmp/lean.tar.zst" | sha256sum -c -
+          tar xf /tmp/lean.tar.zst -C /tmp
+          PATH="/tmp/lean-4.24.0-linux/bin:$PATH" sh proof/check.sh

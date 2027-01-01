@@ -28,6 +28,8 @@ export interface SceneProps {
   cinematic: boolean;
   reducedMotion: boolean;
   lowPower: boolean;
+  /** Draw on changes while the globe sits behind a modal. */
+  obscured?: boolean;
   /** Drawn paths only; not the resolution or quality of a magnetic model. */
   fieldDetail: FieldDetail;
   baseline: boolean;
@@ -644,6 +646,7 @@ export default function Scene(props: SceneProps) {
   return (
     <div ref={wrapRef} className="absolute inset-0" id="scene-wrap">
       <Canvas
+        frameloop={props.obscured ? "demand" : "always"}
         dpr={props.lowPower ? [1, 1.25] : [1, 2]}
         camera={{ fov: 42, near: 0.05, far: 2000, position: (props.preset === "earth" ? PRESETS.earth : PRESETS.global).pos }}
         gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" }}

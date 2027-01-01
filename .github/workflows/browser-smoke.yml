@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - scripts/browser-smoke.mjs
+      - scripts/impact-smoke.mjs
+      - src/routes/**
       - .github/workflows/browser-smoke.yml
       - src/components/mag/**
       - src/lib/space/**
@@ -11,6 +13,8 @@ on:
     branches: [main]
     paths:
       - scripts/browser-smoke.mjs
+      - scripts/impact-smoke.mjs
+      - src/routes/**
       - .github/workflows/browser-smoke.yml
 permissions:
   contents: read
@@ -44,6 +48,17 @@ jobs:
           test -s /tmp/magnetosphere-home.html
       - name: Exercise desktop/mobile observatory with WebGL
         run: bun scripts/browser-smoke.mjs
+      - name: Exercise Earth impact and archive hydration under the production Pages path
+        run: |
+          GITHUB_PAGES=1 bun run build
+          test -s .output/public/index.html || cp .output/public/_shell.html .output/public/index.html
+          mkdir -p /tmp/impact-pages
+          ln -s "$PWD/.output/public" /tmp/impact-pages/magnetosphere
+          python3 -m http.server 4174 --bind 127.0.0.1 -d /tmp/impact-pages >/tmp/impact-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:4174/magnetosphere/ -o /dev/null
+          BROWSER_BASE_URL=http://127.0.0.1:4174/magnetosphere/ bun scripts/impact-smoke.mjs
       - name: Upload screenshots and browser diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

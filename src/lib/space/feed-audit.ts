@@ -1,3 +1,4 @@
+import {observations,extra} from "./impact";
 // Public source audit models. No API tokens or app/React runtime needed.
 import { parseMag, parseWind, parseKp, parseOvation, type Ovation } from "./model";
 import { parseXray } from "./xray";
@@ -5,7 +6,7 @@ import { parseEpic } from "./epic";
 import { assessHealth, type HealthState } from "./health";
 import { parseAlerts, OPS_URLS } from "./ops";
 
-export type AuditId = "wind" | "mag" | "kp" | "ovation" | "xray" | "epic" | "alerts";
+export type AuditId = "proton" | "dst" | "wind" | "mag" | "kp" | "ovation" | "xray" | "epic" | "alerts";
 export interface AuditSpec {
   id: AuditId;
   label: string;
@@ -15,6 +16,8 @@ export interface AuditSpec {
   required: boolean;
 }
 export const AUDIT_SPECS: readonly AuditSpec[] = [
+  {id:"proton",label:"GOES ≥10 MeV protons",origin:"measured",url:extra.proton.url,maxAgeMinutes:extra.proton.minutes,required:false},
+  {id:"dst",label:"Kyoto Dst via NOAA",origin:"index",url:extra.dst.url,maxAgeMinutes:extra.dst.minutes,required:false},
   { id: "wind", label: "NOAA L1 solar-wind plasma", url: "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json", origin: "measured", maxAgeMinutes: 15, required: true },
   { id: "mag", label: "NOAA L1 IMF magnetometer", url: "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json", origin: "measured", maxAgeMinutes: 15, required: true },
   { id: "kp", label: "NOAA planetary Kp", url: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", origin: "index", maxAgeMinutes: 360, required: false },
@@ -27,6 +30,7 @@ export const AUDIT_SPECS: readonly AuditSpec[] = [
 
 export interface PayloadSummary { count: number; newest: number | null; forecastFor?: number | null }
 export function summarizePayload(id: AuditId, payload: unknown): PayloadSummary {
+  if(id==="proton"||id==="dst"){const rows=observations(id,payload);return {count:rows.length,newest:rows.at(-1)?.t??null};}
   if (id === "wind") { const rows = parseWind(payload); return { count: rows.length, newest: rows.at(-1)?.t ?? null }; }
   if (id === "mag") { const rows = parseMag(payload); return { count: rows.length, newest: rows.at(-1)?.t ?? null }; }
   if (id === "kp") { const rows = parseKp(payload); return { count: rows.length, newest: rows.at(-1)?.t ?? null }; }
