@@ -1,0 +1,11 @@
+{
+ "schemaVersion": 1,
+ "source": "https://services.swpc.noaa.gov/products/alerts.json",
+ "status": "success",
+ "attemptedAt": "2027-01-01T23:41:29.605Z",
+ "lastSuccessAt": "2027-01-01T23:41:29.605Z",
+ "latestIssueAt": "2027-01-01T23:33:00.000Z",
+ "messages": 84,
+ "ambiguousLatestSerials": [],
+ "payloadSha256": "fe1e9a462a82ec6ae384876bd70751f96e51e32449152a11f2dcdb59a458c035"
+}

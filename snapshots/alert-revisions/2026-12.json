@@ -1,0 +1,392 @@
+{
+ "ALTEF3#3783@2026-12-03T12:09:00.000Z#a1ec219cf48bd578644e7450c1aa14a4be26b520dc8254efacab552fa01e2b00": {
+  "issuedAt": "2026-12-03T12:09:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3783\nIssue Time: 2026 Dec 03 1209 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3782\nBegin Time: 2026 Nov 29 1320 UTC\n\nYesterday Maximum 2MeV Flux: 2425 pfu\nMax time: 2026 Dec 02 1305 UTC"
+ },
+ "ALTEF3#3784@2026-12-06T07:33:00.000Z#b4f57b87a28439803f329f81813f0811639d232153dec6fdff8226daf1acb9e7": {
+  "issuedAt": "2026-12-06T07:33:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3784\nIssue Time: 2026 Dec 06 0733 UTC\n\nALERT: Electron 2MeV Integral Flux exceeded 1,000pfu \nThreshold Reached: 2026 Dec 06 0705 UTC\nStation: GOES-19\nComment:"
+ },
+ "ALTEF3#3785@2026-12-07T05:12:00.000Z#8cbe648eaa22c8bf9d5addf95c481ea4c13338d6f8bdde3ece323633e7fedb69": {
+  "issuedAt": "2026-12-07T05:12:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3785\nIssue Time: 2026 Dec 07 0512 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3784\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 2622 pfu\nMax time: 2026 Dec 06 1745 UTC"
+ },
+ "ALTEF3#3786@2026-12-08T05:07:00.000Z#01ab4ca826ca82cdc0b5cad20881fa2d8bbfca3cba67915bb54510a136bc7ce4": {
+  "issuedAt": "2026-12-08T05:07:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3786\nIssue Time: 2026 Dec 08 0507 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3785\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 3431 pfu\nMax time: 2026 Dec 07 1630 UTC"
+ },
+ "ALTEF3#3787@2026-12-09T05:08:00.000Z#3b884fa9380f8f5a08ac67b30ef334ba2f424992f0fe84a75e8887e465360628": {
+  "issuedAt": "2026-12-09T05:08:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3787\nIssue Time: 2026 Dec 09 0508 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3786\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 4172 pfu\nMax time: 2026 Dec 08 1755 UTC"
+ },
+ "ALTEF3#3788@2026-12-10T08:34:00.000Z#36f840b560a33948484f2ee43e87d2cd5dbddd459ece8b5c4204c1b9b30f595b": {
+  "issuedAt": "2026-12-10T08:34:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3788\nIssue Time: 2026 Dec 10 0834 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3787\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 4681 pfu\nMax time: 2026 Dec 09 1510 UTC"
+ },
+ "ALTEF3#3789@2026-12-11T09:48:00.000Z#55ddd7a5b94d8cb6fab111fdcadfc96660e51ab317015a0874a26c7a19e387cd": {
+  "issuedAt": "2026-12-11T09:48:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3789\nIssue Time: 2026 Dec 11 0948 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3788\nBegin Time: 2026 Dec 06 0705 UTC\n\nYesterday Maximum 2MeV Flux: 3431 pfu\nMax time: 2026 Dec 10 1455 UTC"
+ },
+ "ALTEF3#3790@2026-12-13T17:33:00.000Z#644b240a9c1fcd80356f93f8a81ce4ae8deb80bcbbbb6e6c7841b0b668a9289c": {
+  "issuedAt": "2026-12-13T17:33:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3790\nIssue Time: 2026 Dec 13 1733 UTC\n\nALERT: Electron 2MeV Integral Flux exceeded 1,000pfu \nThreshold Reached: 2026 Dec 13 1655 UTC\nStation: GOES-19\nComment:"
+ },
+ "ALTEF3#3791@2026-12-24T18:36:00.000Z#7bbe48e217732940aa5a446cbfcd157a6dff797bce73c05ba945a5a6054986f4": {
+  "issuedAt": "2026-12-24T18:36:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3791\nIssue Time: 2026 Dec 24 1836 UTC\n\nALERT: Electron 2MeV Integral Flux exceeded 1,000pfu \nThreshold Reached: 2026 Dec 24 1830 UTC\nStation: GOES-19\nComment:"
+ },
+ "ALTEF3#3792@2026-12-25T09:27:00.000Z#07d4c4f02e84ae3ccd69303372cd4d855a7b25ef6071ff9848e62212c4c7a10d": {
+  "issuedAt": "2026-12-25T09:27:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3792\nIssue Time: 2026 Dec 25 0927 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3791\nBegin Time: 2026 Dec 24 1830 UTC\n\nYesterday Maximum 2MeV Flux: 2560 pfu\nMax time: 2026 Dec 24 1900 UTC"
+ },
+ "ALTEF3#3793@2026-12-26T05:01:00.000Z#e4e7276665b268f6518745f00afe4a17b8408584a56858a9bbb8344dfdff8635": {
+  "issuedAt": "2026-12-26T05:01:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3793\nIssue Time: 2026 Dec 26 0501 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3792\nBegin Time: 2026 Dec 24 1830 UTC\n\nYesterday Maximum 2MeV Flux: 3050 pfu\nMax time: 2026 Dec 25 1710 UTC"
+ },
+ "ALTEF3#3794@2026-12-27T07:23:00.000Z#24b9ccc7aa29ba9a2889eb1642a8c3eb09dbb4f876f82a9af1eef3c0d25a2cb0": {
+  "issuedAt": "2026-12-27T07:23:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3794\nIssue Time: 2026 Dec 27 0723 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3793\nBegin Time: 2026 Dec 24 1830 UTC\n\nYesterday Maximum 2MeV Flux: 7434 pfu\nMax time: 2026 Dec 26 1605 UTC"
+ },
+ "ALTEF3#3795@2026-12-28T05:07:00.000Z#939586e66bce99cb3bd94f978711a9f6a7dfd29e6f064eee5df494f5dd716c64": {
+  "issuedAt": "2026-12-28T05:07:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3795\nIssue Time: 2026 Dec 28 0507 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3794\nBegin Time: 2026 Dec 24 1830 UTC\n\nYesterday Maximum 2MeV Flux: 4492 pfu\nMax time: 2026 Dec 27 1530 UTC"
+ },
+ "ALTEF3#3796@2026-12-30T17:01:00.000Z#933e448487fb4df6de68fc2b6a171aecca6131c1913a5ed67682b169fb8388c4": {
+  "issuedAt": "2026-12-30T17:01:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3796\nIssue Time: 2026 Dec 30 1701 UTC\n\nALERT: Electron 2MeV Integral Flux exceeded 1,000pfu \nThreshold Reached: 2026 Dec 30 1700 UTC\nStation: GOES-19\nComment:"
+ },
+ "ALTEF3#3797@2026-12-31T12:00:00.000Z#fcce221c1c023672b5b5a58d4dd023548c72dcaf476a09c05f1629c25bb2deed": {
+  "issuedAt": "2026-12-31T12:00:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3797\nIssue Time: 2026 Dec 31 1200 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3796\nBegin Time: 2026 Dec 30 1700 UTC\n\nYesterday Maximum 2MeV Flux: 1184 pfu\nMax time: 2026 Dec 30 1850 UTC"
+ },
+ "ALTK04#2700@2026-12-12T05:23:00.000Z#c78648e5ccc563589c65005923499a251729d62e809215ff8df4861ed13a4bae": {
+  "issuedAt": "2026-12-12T05:23:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2700\nIssue Time: 2026 Dec 12 0523 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 12 0523 UTC\nSynoptic Period: 0300-0600\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK04#2701@2026-12-15T12:00:00.000Z#495c8b449994b188c8b2168031a46f6ef8778731dc56aa53b57c7e85875f6b05": {
+  "issuedAt": "2026-12-15T12:00:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2701\nIssue Time: 2026 Dec 15 1200 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 15 1200 UTC\nSynoptic Period: 1200-1500\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK04#2702@2026-12-23T17:13:00.000Z#e0e047fce11917d8f8b5801500334bea57df26043e45388fbef48daac07b4a77": {
+  "issuedAt": "2026-12-23T17:13:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2702\nIssue Time: 2026 Dec 23 1713 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 23 1711 UTC\nSynoptic Period: 1500-1800\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK04#2703@2026-12-29T06:01:00.000Z#ee0b33e927947c2ea64018fd238c23e1a0b64dd841637c0ea4da5adec7d973ee": {
+  "issuedAt": "2026-12-29T06:01:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2703\nIssue Time: 2026 Dec 29 0601 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 29 0559 UTC\nSynoptic Period: 0300-0600\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK04#2704@2026-12-29T21:52:00.000Z#4a0b05f4e2cf3efcac8a68d91223b7d3f8fd6644a93078c0cb1013b52fdf16a5": {
+  "issuedAt": "2026-12-29T21:52:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2704\nIssue Time: 2026 Dec 29 2152 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 29 2152 UTC\nSynoptic Period: 2100-2400\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK04#2705@2026-12-30T18:02:00.000Z#a704fe9f8fe11587eeb54cb43908f5d59bd321b7e9396b15e5291dcf3380223e": {
+  "issuedAt": "2026-12-30T18:02:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2705\nIssue Time: 2026 Dec 30 1802 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 30 1759 UTC\nSynoptic Period: 1500-1800\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK04#2706@2026-12-31T18:07:00.000Z#c59dbd7ccf3814a3ab0b5017b526d8032435b322f7a36dc5122df3e459243422": {
+  "issuedAt": "2026-12-31T18:07:00.000Z",
+  "productId": "K04A",
+  "message": "Space Weather Message Code: ALTK04\nSerial Number: 2706\nIssue Time: 2026 Dec 31 1807 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2026 Dec 31 1759 UTC\nSynoptic Period: 1500-1800\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTK05#2065@2026-12-23T18:37:00.000Z#c29a04905eb416cf6fdba086f4e37a59e96f84dc9239d5d2da970362f8ac9851": {
+  "issuedAt": "2026-12-23T18:37:00.000Z",
+  "productId": "K05A",
+  "message": "Space Weather Message Code: ALTK05\nSerial Number: 2065\nIssue Time: 2026 Dec 23 1837 UTC\n\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Dec 23 1800 UTC\nSynoptic Period: 1800-2100\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "ALTK05#2066@2026-12-24T04:47:00.000Z#4e8efe09a6314184fb1bd4a0c9db82007e71067f5b4b29cfeb5174107beed663": {
+  "issuedAt": "2026-12-24T04:47:00.000Z",
+  "productId": "K05A",
+  "message": "Space Weather Message Code: ALTK05\nSerial Number: 2066\nIssue Time: 2026 Dec 24 0447 UTC\n\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Dec 24 0436 UTC\nSynoptic Period: 0300-0600\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "ALTK05#2067@2026-12-24T08:07:00.000Z#956408f0ce0851403ef79fd3e078ecd207cbd90603fcd481dafa493ea3db5987": {
+  "issuedAt": "2026-12-24T08:07:00.000Z",
+  "productId": "K05A",
+  "message": "Space Weather Message Code: ALTK05\nSerial Number: 2067\nIssue Time: 2026 Dec 24 0807 UTC\n\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Dec 24 0806 UTC\nSynoptic Period: 0600-0900\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "ALTK05#2068@2026-12-24T15:11:00.000Z#21cb6de8012f3786395685a8f0e8505969ae272dd8c42da93f6ba94630681655": {
+  "issuedAt": "2026-12-24T15:11:00.000Z",
+  "productId": "K05A",
+  "message": "Space Weather Message Code: ALTK05\nSerial Number: 2068\nIssue Time: 2026 Dec 24 1511 UTC\n\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Dec 24 1459 UTC\nSynoptic Period: 1200-1500\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "ALTK05#2069@2026-12-24T17:34:00.000Z#dd9664107fee5677e5fdcc00b9078c190a36da4e9a05749bb796e4c235d43ae2": {
+  "issuedAt": "2026-12-24T17:34:00.000Z",
+  "productId": "K05A",
+  "message": "Space Weather Message Code: ALTK05\nSerial Number: 2069\nIssue Time: 2026 Dec 24 1734 UTC\n\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Dec 24 1723 UTC\nSynoptic Period: 1500-1800\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "ALTK05#2070@2026-12-24T18:41:00.000Z#75143ead2ea11472aa69dbd672420ed28a9a028d2922e740f876ee24dd3b4959": {
+  "issuedAt": "2026-12-24T18:41:00.000Z",
+  "productId": "K05A",
+  "message": "Space Weather Message Code: ALTK05\nSerial Number: 2070\nIssue Time: 2026 Dec 24 1841 UTC\n\nALERT: Geomagnetic K-index of 5 \nThreshold Reached: 2026 Dec 24 1833 UTC\nSynoptic Period: 1800-2100\nActive Warning: YES\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "ALTK06#730@2026-12-24T06:01:00.000Z#05abd6e0e2e56b948086c59bed9467c99fc25ba22a76237cc4c8b567f49fede6": {
+  "issuedAt": "2026-12-24T06:01:00.000Z",
+  "productId": "K06A",
+  "message": "Space Weather Message Code: ALTK06\nSerial Number: 730\nIssue Time: 2026 Dec 24 0601 UTC\n\nALERT: Geomagnetic K-index of 6 \nThreshold Reached: 2026 Dec 24 0600 UTC\nSynoptic Period: 0600-0900\nActive Warning: YES\nNoaa Scale: G2 - Moderate\nComment: \n\nNOAA Scale: G2 - Moderate\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 55 degrees Geomagnetic Latitude.\nInduced Currents - Power grid fluctuations can occur. High-latitude power systems may experience voltage alarms.\nSpacecraft - Satellite orientation irregularities may occur; increased drag on low Earth-orbit satellites is possible.\nRadio - HF (high frequency) radio propagation can fade at higher latitudes.\nAurora - Aurora may be seen as low as New York to Wisconsin to Washington state."
+ },
+ "ALTK06#731@2026-12-24T20:46:00.000Z#f9989ff47a4bc343ad45e0bb1fef65a9dea8d86ce508f72aa96c452669642444": {
+  "issuedAt": "2026-12-24T20:46:00.000Z",
+  "productId": "K06A",
+  "message": "Space Weather Message Code: ALTK06\nSerial Number: 731\nIssue Time: 2026 Dec 24 2046 UTC\n\nALERT: Geomagnetic K-index of 6 \nThreshold Reached: 2026 Dec 24 2040 UTC\nSynoptic Period: 1800-2100\nActive Warning: YES\nNoaa Scale: G2 - Moderate\nComment: \n\nNOAA Scale: G2 - Moderate\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 55 degrees Geomagnetic Latitude.\nInduced Currents - Power grid fluctuations can occur. High-latitude power systems may experience voltage alarms.\nSpacecraft - Satellite orientation irregularities may occur; increased drag on low Earth-orbit satellites is possible.\nRadio - HF (high frequency) radio propagation can fade at higher latitudes.\nAurora - Aurora may be seen as low as New York to Wisconsin to Washington state."
+ },
+ "ALTTP2#1535@2026-12-06T18:46:00.000Z#430713f1e7151ec30bd83f1850d4d583991e06cdbe0f4fdab1b1b80c669ba3d8": {
+  "issuedAt": "2026-12-06T18:46:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1535\nIssue Time: 2026 Dec 06 1846 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 06 1726 UTC\nEstimate Velocity: 521 km/s\nComment:"
+ },
+ "ALTTP2#1536@2026-12-12T00:47:00.000Z#e5a49757e4c7c9ea083cc4cb5931dea4502fed93681fc7d949859dfbb5012050": {
+  "issuedAt": "2026-12-12T00:47:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1536\nIssue Time: 2026 Dec 12 0047 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 12 0035 UTC\nEstimate Velocity: 1161 km/s\nComment: Velocity estimated by Learmonth Solar Observatory"
+ },
+ "ALTTP2#1537@2026-12-24T04:59:00.000Z#a95642a36a9623ddef050feda6a9090c5dd7c0a27264f2c5080cf1c7fd7263a4": {
+  "issuedAt": "2026-12-24T04:59:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1537\nIssue Time: 2026 Dec 24 0459 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 24 0458 UTC\nEstimate Velocity: 1377 km/s\nComment:"
+ },
+ "ALTTP2#1538@2026-12-30T02:41:00.000Z#8608122c7ed3df7d377a1ce9d09055963408b49c30bf83956f0a48e750010722": {
+  "issuedAt": "2026-12-30T02:41:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1538\nIssue Time: 2026 Dec 30 0241 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 30 0224 UTC\nEstimate Velocity: 944 km/s\nComment:"
+ },
+ "ALTTP2#1539@2026-12-30T13:54:00.000Z#dce7fd0c70565c564701f38bb0dc9f7c100cd857aceb74639523e717d5806679": {
+  "issuedAt": "2026-12-30T13:54:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1539\nIssue Time: 2026 Dec 30 1354 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 30 1309 UTC\nEstimate Velocity: 285 km/s\nComment:"
+ },
+ "ALTTP2#1540@2026-12-30T21:16:00.000Z#186067106ee443e86af6680e5c28d5ea4324170c8715fdafeb0066ce665d87f4": {
+  "issuedAt": "2026-12-30T21:16:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1540\nIssue Time: 2026 Dec 30 2116 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 30 2103 UTC\nEstimate Velocity: 2133 km/s\nComment:"
+ },
+ "ALTTP2#1540@2026-12-30T21:25:00.000Z#864cfd52ed7c6f42bb4e39ff5ea9f9daef37e9b72a4e9be44a94e816940c25ff": {
+  "issuedAt": "2026-12-30T21:25:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1540\nIssue Time: 2026 Dec 30 2125 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2026 Dec 30 2102 UTC\nEstimate Velocity: 1097 km/s\nComment: better observed at PAL station\n\nCORRECTED"
+ },
+ "ALTTP4#721@2026-12-12T02:25:00.000Z#48a90768b858d2603bc927e26b605a478ff22033f08695366167110829cd1476": {
+  "issuedAt": "2026-12-12T02:25:00.000Z",
+  "productId": "TIVA",
+  "message": "Space Weather Message Code: ALTTP4\nSerial Number: 721\nIssue Time: 2026 Dec 12 0225 UTC\n\nALERT: Type IV Radio Emission \nBegin Time: 2026 Dec 12 0100 UTC\nComment:"
+ },
+ "WARK04#5460@2026-12-04T04:30:00.000Z#fba9cbc8523941b556c191648fbba47342bf6a1c221f692062f312a9eb591cc7": {
+  "issuedAt": "2026-12-04T04:30:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5460\nIssue Time: 2026 Dec 04 0430 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 04 0429 UTC\nValid To: 2026 Dec 04 2359 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5461@2026-12-04T23:13:00.000Z#97ce2f7cc7009852c0ec2137f906fe0adb1ff9c863188f7f34ad616b8f497b47": {
+  "issuedAt": "2026-12-04T23:13:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5461\nIssue Time: 2026 Dec 04 2313 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5460\nValid From: 2026 Dec 04 0429 UTC\nNow Valid Until: 2026 Dec 05 1200 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5462@2026-12-05T22:11:00.000Z#0903bd32db9c9e991a13da29bc6ce500eadf867cf71ce9a33994239be9d47f2b": {
+  "issuedAt": "2026-12-05T22:11:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5462\nIssue Time: 2026 Dec 05 2211 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 05 2210 UTC\nValid To: 2026 Dec 06 1200 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5463@2026-12-12T05:22:00.000Z#d91e649ebe732fb0d8777acb18f0649ca7967b9572999ba02926fcc7db0defcc": {
+  "issuedAt": "2026-12-12T05:22:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5463\nIssue Time: 2026 Dec 12 0522 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 12 0521 UTC\nValid To: 2026 Dec 12 1500 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5464@2026-12-15T05:16:00.000Z#c9d6c832a38ed1810a8e58fd9bcdccbc2a319167412d8d48e90517d9027458e6": {
+  "issuedAt": "2026-12-15T05:16:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5464\nIssue Time: 2026 Dec 15 0516 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 15 0516 UTC\nValid To: 2026 Dec 15 0900 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5465@2026-12-15T10:06:00.000Z#8cb9dea1aa855b00f9758448394834cca460e7af839cf02f5dbd3009b2a958fe": {
+  "issuedAt": "2026-12-15T10:06:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5465\nIssue Time: 2026 Dec 15 1006 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 15 1006 UTC\nValid To: 2026 Dec 15 1500 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5466@2026-12-20T23:51:00.000Z#7f02360175f1becf2f87e750b24d8b55b96d6bce41cb21f33f23c7067ec28998": {
+  "issuedAt": "2026-12-20T23:51:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5466\nIssue Time: 2026 Dec 20 2351 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 20 2350 UTC\nValid To: 2026 Dec 21 0600 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5467@2026-12-20T23:56:00.000Z#ee263c26a78ac836e25900056447e5065633074bf7b6b0aab5c9ea80b8835d86": {
+  "issuedAt": "2026-12-20T23:56:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5467\nIssue Time: 2026 Dec 20 2356 UTC\n\nCANCEL WARNING: Geomagnetic K-index of 4 expected \nCancel Serial Number: 5466\nOriginal Issue Time: 2026 Dec 20 2351 UTC\nCancelling redundant warning 1/2 \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5468@2026-12-20T23:57:00.000Z#4b4ac387712637ec18610eb0679412b4baeb1213a3c2e0d3592fb266f4bb1ef9": {
+  "issuedAt": "2026-12-20T23:57:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5468\nIssue Time: 2026 Dec 20 2357 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 20 2350 UTC\nValid To: 2026 Dec 21 1200 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5469@2026-12-23T13:33:00.000Z#aacf0d8c00f4c09716bc204bed7be6b5c9119c42d2276a5577b1b1d7a41a5feb": {
+  "issuedAt": "2026-12-23T13:33:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5469\nIssue Time: 2026 Dec 23 1333 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 23 1332 UTC\nValid To: 2026 Dec 23 2100 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5470@2026-12-23T18:13:00.000Z#5b153683ba4bbd8a6d47dd9f98f1f90281c8d42bf1d8c5a6d0841e0bc3a1dfbe": {
+  "issuedAt": "2026-12-23T18:13:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5470\nIssue Time: 2026 Dec 23 1813 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5469\nValid From: 2026 Dec 23 1332 UTC\nNow Valid Until: 2026 Dec 24 0300 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5471@2026-12-24T01:31:00.000Z#78cc9d3cca19c218efcc32fa2df1d3b14214ef3fd8f4e1c01000a558df644c5c": {
+  "issuedAt": "2026-12-24T01:31:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5471\nIssue Time: 2026 Dec 24 0131 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5470\nValid From: 2026 Dec 23 1332 UTC\nNow Valid Until: 2026 Dec 24 1500 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5472@2026-12-24T03:53:00.000Z#0cf192de831f5e6f7b45f6ac7d32ba14f5146b2202ad8fb6b1a62b518ee30b90": {
+  "issuedAt": "2026-12-24T03:53:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5472\nIssue Time: 2026 Dec 24 0353 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5471\nValid From: 2026 Dec 23 1332 UTC\nNow Valid Until: 2026 Dec 24 2100 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5472@2026-12-24T05:27:00.000Z#45b5a1dfffd97157ead4a3e56e96a9f0c7632efaab83a480a44ef8b237c85a30": {
+  "issuedAt": "2026-12-24T05:27:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5472\nIssue Time: 2026 Dec 24 0527 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5472\nValid From: 2026 Dec 23 1332 UTC\nNow Valid Until: 2026 Dec 24 2359 UTC\nWarning Condition: Persistence\nCORRECTED\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5473@2026-12-24T17:44:00.000Z#529b5e67689923a474da0fe1c9144f738c219788c6844672fda832c58c4bcc23": {
+  "issuedAt": "2026-12-24T17:44:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5473\nIssue Time: 2026 Dec 24 1744 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5472\nValid From: 2026 Dec 23 1332 UTC\nNow Valid Until: 2026 Dec 25 0859 UTC\nWarning Condition: Persistence\nExtended.\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5474@2026-12-29T04:48:00.000Z#719446e1eaba4d72db10531cee8dba633dd678cba5735e0017614ba88b77c798": {
+  "issuedAt": "2026-12-29T04:48:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5474\nIssue Time: 2026 Dec 29 0448 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 29 0447 UTC\nValid To: 2026 Dec 29 1500 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5475@2026-12-29T21:48:00.000Z#a7d30d61cfab128f62d7c8acbcbcaf8bdc755436de198b6f8f192112e334ec54": {
+  "issuedAt": "2026-12-29T21:48:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5475\nIssue Time: 2026 Dec 29 2148 UTC\n\nWARNING: Geomagnetic K-index of 4 expected \nValid From: 2026 Dec 29 2147 UTC\nValid To: 2026 Dec 30 0600 UTC\nWarning Conditions: Onset\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5476@2026-12-30T10:23:00.000Z#00a0a5a762f21440556291cd2d953f4751e9281ce64156e4fd9983e4064023cb": {
+  "issuedAt": "2026-12-30T10:23:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5476\nIssue Time: 2026 Dec 30 1023 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5475\nValid From: 2026 Dec 29 2147 UTC\nNow Valid Until: 2026 Dec 30 1800 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5477@2026-12-30T17:00:00.000Z#94143bde8bcc995b497bf5d9c3adbe11451a43b02d7ee20579386e1d01b94605": {
+  "issuedAt": "2026-12-30T17:00:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5477\nIssue Time: 2026 Dec 30 1700 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5476\nValid From: 2026 Dec 29 2147 UTC\nNow Valid Until: 2026 Dec 30 2359 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5478@2026-12-30T22:22:00.000Z#0cbfc96ff958c0a19858e176179ee449417ede394c48ff0940ce6a75f0538b79": {
+  "issuedAt": "2026-12-30T22:22:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5478\nIssue Time: 2026 Dec 30 2222 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5477\nValid From: 2026 Dec 29 2147 UTC\nNow Valid Until: 2026 Dec 31 0600 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5479@2026-12-31T12:03:00.000Z#45158ed0fc8dfd0517c6bbea9d31956aa7eed909fe3f348953a7df290a6ae93b": {
+  "issuedAt": "2026-12-31T12:03:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5479\nIssue Time: 2026 Dec 31 1203 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5478\nValid From: 2026 Dec 29 2147 UTC\nNow Valid Until: 2026 Dec 31 1800 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5480@2026-12-31T16:51:00.000Z#7257fab8ab4066bd71a52254afe357b3e15ff48592fb16d235dde465326e3f8b": {
+  "issuedAt": "2026-12-31T16:51:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5480\nIssue Time: 2026 Dec 31 1651 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5479\nValid From: 2026 Dec 29 2147 UTC\nNow Valid Until: 2026 Dec 31 2359 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK04#5481@2026-12-31T23:06:00.000Z#ebba02aa5293c3f2b4671dba845a919f250849e5c7fc1ea02ea44f84fba6f169": {
+  "issuedAt": "2026-12-31T23:06:00.000Z",
+  "productId": "K04W",
+  "message": "Space Weather Message Code: WARK04\nSerial Number: 5481\nIssue Time: 2026 Dec 31 2306 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 4 expected\nExtension to Serial Number: 5480\nValid From: 2026 Dec 29 2147 UTC\nNow Valid Until: 2027 Jan 01 1200 UTC\nWarning Condition: Persistence\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "WARK05#2278@2026-12-23T17:14:00.000Z#acf57eeafd34c7919c0bbb8fbfe02537f42a7479de360c1cf5ebeb2a308863d3": {
+  "issuedAt": "2026-12-23T17:14:00.000Z",
+  "productId": "K05W",
+  "message": "Space Weather Message Code: WARK05\nSerial Number: 2278\nIssue Time: 2026 Dec 23 1714 UTC\n\nWARNING: Geomagnetic K-index of 5 expected \nValid From: 2026 Dec 23 1713 UTC\nValid To: 2026 Dec 24 0300 UTC\nWarning Conditions: Onset\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK05#2279@2026-12-24T03:29:00.000Z#baba00a2846a0ad49ef1372af069dfc3bbc4b567cc895dd2e58005b3dfa61ae4": {
+  "issuedAt": "2026-12-24T03:29:00.000Z",
+  "productId": "K05W",
+  "message": "Space Weather Message Code: WARK05\nSerial Number: 2279\nIssue Time: 2026 Dec 24 0329 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 5 expected\nExtension to Serial Number: 2278\nValid From: 2026 Dec 23 1713 UTC\nNow Valid Until: 2026 Dec 24 0900 UTC\nWarning Condition: Persistence\n\n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK05#2280@2026-12-24T03:54:00.000Z#f89cde27a62a67373cd4e9d130c8412c903764b45d181d86736016fb7d2b86ff": {
+  "issuedAt": "2026-12-24T03:54:00.000Z",
+  "productId": "K05W",
+  "message": "Space Weather Message Code: WARK05\nSerial Number: 2280\nIssue Time: 2026 Dec 24 0354 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 5 expected\nExtension to Serial Number: 2279\nValid From: 2026 Dec 23 1713 UTC\nNow Valid Until: 2026 Dec 24 2359 UTC\nWarning Condition: Persistence\n\n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK05#2280@2026-12-24T05:28:00.000Z#74cdd87b08201cc6ed8b78f23fa6759d5c32d41e14e3b5859debf7602068c1ca": {
+  "issuedAt": "2026-12-24T05:28:00.000Z",
+  "productId": "K05W",
+  "message": "Space Weather Message Code: WARK05\nSerial Number: 2280\nIssue Time: 2026 Dec 24 0528 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 5 expected\nExtension to Serial Number: 2280\nValid From: 2026 Dec 23 1713 UTC\nNow Valid Until: 2026 Dec 24 2100 UTC\nWarning Condition: Persistence\nCORRECTED\n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK05#2281@2026-12-24T17:46:00.000Z#ae5896351e4497f8e718b5771f016df544fa26326f3eb67708ee0342bbaf2d4c": {
+  "issuedAt": "2026-12-24T17:46:00.000Z",
+  "productId": "K05W",
+  "message": "Space Weather Message Code: WARK05\nSerial Number: 2281\nIssue Time: 2026 Dec 24 1746 UTC\n\nEXTENDED WARNING: Geomagnetic K-index of 5 expected\nExtension to Serial Number: 2280\nValid From: 2026 Dec 23 1713 UTC\nNow Valid Until: 2026 Dec 24 2359 UTC\nWarning Condition: Persistence\nExtended\n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK05#2282@2026-12-29T06:50:00.000Z#61b3725c506f070d12d489c5de8fddf810277c67e5410f79bfeda5688143d142": {
+  "issuedAt": "2026-12-29T06:50:00.000Z",
+  "productId": "K05W",
+  "message": "Space Weather Message Code: WARK05\nSerial Number: 2282\nIssue Time: 2026 Dec 29 0650 UTC\n\nWARNING: Geomagnetic K-index of 5 expected \nValid From: 2026 Dec 29 0650 UTC\nValid To: 2026 Dec 29 1500 UTC\nWarning Conditions: Persistence\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK05#2283@2026-12-30T01:22:00.000Z#f09637192bd2d4c34e6b74d332546b1f347493657e1d09433737d68c83fcf462": {
+  "issuedAt": "2026-12-30T01:22:00.000Z",
+  "productId": "K05W",
+  "message": "Space Weather Message Code: WARK05\nSerial Number: 2283\nIssue Time: 2026 Dec 30 0122 UTC\n\nWARNING: Geomagnetic K-index of 5 expected \nValid From: 2026 Dec 30 0121 UTC\nValid To: 2026 Dec 30 0600 UTC\nWarning Conditions: Onset\nNoaa Scale: G1 - Minor\nComment: \n\nNOAA Scale: G1 - Minor\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WARK06#674@2026-12-24T05:18:00.000Z#b2a3ecd6855d657cab5a185cbc862275329ace6392559ce72c9e9fac748ad74f": {
+  "issuedAt": "2026-12-24T05:18:00.000Z",
+  "productId": "K06W",
+  "message": "Space Weather Message Code: WARK06\nSerial Number: 674\nIssue Time: 2026 Dec 24 0518 UTC\n\nWARNING: Geomagnetic K-index of 6 expected \nValid From: 2026 Dec 24 0517 UTC\nValid To: 2026 Dec 24 0900 UTC\nWarning Conditions: Onset\nNoaa Scale: G2 - Moderate\nComment: \n\nNOAA Scale: G2 - Moderate\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 55 degrees Geomagnetic Latitude.\nInduced Currents - Power grid fluctuations can occur. High-latitude power systems may experience voltage alarms.\nSpacecraft - Satellite orientation irregularities may occur; increased drag on low Earth-orbit satellites is possible.\nRadio - HF (high frequency) radio propagation can fade at higher latitudes.\nAurora - Aurora may be seen as low as New York to Wisconsin to Washington state."
+ },
+ "WARK06#675@2026-12-24T17:47:00.000Z#7e7bb311925430d33e28db790fc7bac3c871a7bcf4f62893942d643b08c538e3": {
+  "issuedAt": "2026-12-24T17:47:00.000Z",
+  "productId": "K06W",
+  "message": "Space Weather Message Code: WARK06\nSerial Number: 675\nIssue Time: 2026 Dec 24 1747 UTC\n\nWARNING: Geomagnetic K-index of 6 expected \nValid From: 2026 Dec 24 1746 UTC\nValid To: 2026 Dec 24 2359 UTC\nWarning Conditions: Onset\nNoaa Scale: G2 - Moderate\nComment: \n\nNOAA Scale: G2 - Moderate\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 55 degrees Geomagnetic Latitude.\nInduced Currents - Power grid fluctuations can occur. High-latitude power systems may experience voltage alarms.\nSpacecraft - Satellite orientation irregularities may occur; increased drag on low Earth-orbit satellites is possible.\nRadio - HF (high frequency) radio propagation can fade at higher latitudes.\nAurora - Aurora may be seen as low as New York to Wisconsin to Washington state."
+ },
+ "WATA20#1143@2026-12-17T08:36:00.000Z#0138cc4a4139b679535889e28ba7fc4c26b3ab4e80df5e5e03dd18f7148d858d": {
+  "issuedAt": "2026-12-17T08:36:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1143\nIssue Time: 2026 Dec 17 0836 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 18:  None (Below G1)   Dec 19:  None (Below G1)   Dec 20:  G1 (Minor)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WATA20#1143@2026-12-17T08:37:00.000Z#0f952ccd9a5365bcf37d2dd96170745831683e322b71a29fb9fa1f4983fd9a95": {
+  "issuedAt": "2026-12-17T08:37:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1143\nIssue Time: 2026 Dec 17 0837 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 18 :  None (Below G1)   Dec 19 :  None (Below G1)   Dec 20 :  G1 (Minor)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: Potential impact of a CME that left the Sun early 17 Dec, likely arriving on the tail end of a high speed stream.\n\nCORRECTED\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WATA20#1144@2026-12-18T14:57:00.000Z#1aade1a5d4d5a81c9bc2000f730c35cc50d1eb894323ecfb4e6de60e94ae440d": {
+  "issuedAt": "2026-12-18T14:57:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1144\nIssue Time: 2026 Dec 18 1457 UTC\n\nCANCEL WATCH: Geomagnetic Storm Category G1 Predicted \nCancel Serial Number: 1143\nOriginal Issue Time: 2026 Dec 17 0837 UTC\nCancelled Level Predicted:\nDec 18  : None (Below G1)  Dec 19  : None (Below G1)  Dec 20  : None (Below G1)  \nThis watch is superseded by a subsequent Watch to add G1 Watch for 21 Dec. \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WATA20#1145@2026-12-18T14:57:00.000Z#3aa4bf8dbe030492df210e0b69fb7458518894501349905234c487de7bc10446": {
+  "issuedAt": "2026-12-18T14:57:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1145\nIssue Time: 2026 Dec 18 1457 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 19:  None (Below G1)   Dec 20:  G1 (Minor)   Dec 21:  G1 (Minor)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: Added G1 watch for 21 Dec.\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WATA20#1146@2026-12-22T05:38:00.000Z#beaa84e143007ea3187143a765d6162396ada7f7b9c57c57db1750214c815412": {
+  "issuedAt": "2026-12-22T05:38:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1146\nIssue Time: 2026 Dec 22 0538 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 23:  None (Below G1)   Dec 24:  G1 (Minor)   Dec 25:  None (Below G1)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: Anticipated arrival of a positive polarity coronal hole high speed stream\n\n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WATA20#1147@2026-12-24T17:35:00.000Z#c4fa0841b311ca3ca0c1bede8e1e0e48a9e64559580663961dc60d629dddcc21": {
+  "issuedAt": "2026-12-24T17:35:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1147\nIssue Time: 2026 Dec 24 1735 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 25:  G1 (Minor)   Dec 26:  None (Below G1)   Dec 27:  None (Below G1)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WATA20#1148@2026-12-29T22:11:00.000Z#6608694e61f22aae49430d2709ea2cbee94fae1c21ca0f3efa04a5396a7dc56e": {
+  "issuedAt": "2026-12-29T22:11:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1148\nIssue Time: 2026 Dec 29 2211 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 30:  G1 (Minor)   Dec 31:  None (Below G1)   Jan 01:  None (Below G1)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ },
+ "WATA20#1149@2026-12-30T19:52:00.000Z#3dcc187dd225c022c1d6fb761e066d9add5b5a05f2922a32f94a75903bad222f": {
+  "issuedAt": "2026-12-30T19:52:00.000Z",
+  "productId": "A20F",
+  "message": "Space Weather Message Code: WATA20\nSerial Number: 1149\nIssue Time: 2026 Dec 30 1952 UTC\n\nWATCH: Geomagnetic Storm Category G1 Predicted \nHighest Storm Level Predicted by Day:\nDec 31:  G1 (Minor)   Jan 01:  G1 (Minor)   Jan 02:  None (Below G1)   \nTHIS SUPERSEDES ANY/ALL PRIOR WATCHES IN EFFECT\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 60 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nSpacecraft - Minor impact on satellite operations possible.\nAurora - Aurora may be visible at high latitudes, i.e., northern tier of the U.S. such as northern Michigan and Maine."
+ }
+}
