@@ -51,6 +51,8 @@ try {
     });
     console.log(width, perf);
     await click(/Storm lab/);
+    await p.getByText(/Río Grande all-sky/).waitFor();
+    await p.getByText(/36\/36 five-minute/).waitFor();
     await p.locator(".bars").first().waitFor();
     await check();
     await p.screenshot({ path: out + "/lab-" + width + ".png" });

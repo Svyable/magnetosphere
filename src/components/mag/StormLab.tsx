@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { storms, reconstruct } from "@/lib/space/storm-lab";
+import { groundArchiveUrl } from "@/lib/space/may-2024-ground";
+import { storms, reconstruct, evidenceAt, sitka, sitkaHash } from "@/lib/space/storm-lab";
 import { archiveKpAssetUrl } from "@/lib/space/event-kp-archive";
 import { fmtUtcS } from "./ui";
 
@@ -17,7 +18,7 @@ export function receipt(name: string, body: unknown) {
 export function StormLab({ token }: { token?: string }) {
   const [hash, slot] = token?.split(".") ?? [];
   const [selected, set] = useState(hash ?? storms[0]!.hash);
-  const [i, seek] = useState(slot === undefined ? 3 : Number(slot));
+  const [i, seek] = useState(slot === undefined ? 0 : Number(slot));
   const storm = storms.find((s) => s.hash === selected);
   const [share, show] = useState(false);
   const q = useQuery({
@@ -31,6 +32,17 @@ export function StormLab({ token }: { token?: string }) {
       return reconstruct(storm!, await r.arrayBuffer());
     },
   });
+  const station = useQuery({
+    queryKey: ["station-evidence", sitkaHash],
+    enabled: storm?.id === "may-2024" && !!q.data,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () => {
+      const r = await fetch(groundArchiveUrl("SIT", import.meta.env.BASE_URL));
+      if (!r.ok) throw Error();
+      return sitka(await r.arrayBuffer());
+    },
+  });
   if (
     !storm ||
     !Number.isInteger(i) ||
@@ -40,6 +52,7 @@ export function StormLab({ token }: { token?: string }) {
   )
     return <p>Unsupported archive link</p>;
   const d = q.data;
+  const evidence = d ? evidenceAt(d.storm[i]!.t, station.data) : null;
   const link = location.origin + location.pathname + "?storm=" + selected + "." + i;
   return (
     <div className="ep lab">
@@ -90,6 +103,31 @@ export function StormLab({ token }: { token?: string }) {
             Both days · {String(i * 3).padStart(2, "0")}:00 UTC · three-hour bin
             <input type="range" min="0" max="7" value={i} onChange={(e) => seek(+e.target.value)} />
           </label>
+          {evidence && (
+            <section aria-live="polite">
+              <small>DISTURBED DAY · INDEPENDENT OBSERVATIONS</small>
+              {evidence.optical ? (
+                <>
+                  <p>{evidence.optical.observation}</p>
+                  <p>{evidence.optical.context}</p>
+                  <a href={evidence.optical.source}>{evidence.optical.credit} ↗</a>
+                </>
+              ) : (
+                <button className="btn" onClick={() => seek(0)}>
+                  See optical evidence at 00 UTC
+                </button>
+              )}
+              {evidence.source ? (
+                <p>
+                  <a href={evidence.source}>USGS Sitka ↗</a> · horizontal field range{" "}
+                  {evidence.rangeNt === null ? "unavailable" : evidence.rangeNt.toFixed(1) + " nT"}{" "}
+                  · {evidence.samples.length}/36 five-minute samples. Local measurement only.
+                </p>
+              ) : (
+                <p>USGS Sitka · {station.isPending ? "Loading…" : "Archive unavailable"}</p>
+              )}
+            </section>
+          )}
           <p>
             Lowest and highest daily peaks among complete UTC days in this{" "}
             <a href={d.source}>GFZ window ↗</a>. No local images, upstream timing or impact maps
@@ -110,6 +148,7 @@ export function StormLab({ token }: { token?: string }) {
                   quiet: d.quiet,
                   disturbed: d.storm,
                   bin: i,
+                  evidence,
                 })
               }
             >

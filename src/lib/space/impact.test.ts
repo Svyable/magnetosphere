@@ -92,3 +92,15 @@ it.each(storms)("verifies $id and rejects tampering", async (storm) => {
   bytes[0] = 0;
   await expect(reconstruct(storm, bytes.buffer)).rejects.toThrow();
 });
+import { evidenceAt, sitka } from "./storm-lab";
+it("keeps the optical window separate from local magnetic coverage", async () => {
+  vi.stubGlobal("crypto", webcrypto);
+  const bytes = new Uint8Array(readFileSync("public/data/may-2024-ground/SIT.json"));
+  const s = await sitka(bytes.buffer);
+  const t = Date.UTC(2024, 4, 11);
+  expect(evidenceAt(t, s)?.optical?.credit).toContain("Karan");
+  expect(evidenceAt(t + 10800000, s)?.optical).toBeNull();
+  expect(evidenceAt(t, s)?.samples.length).toBe(36);
+  expect(evidenceAt(t, { ...s, samples: s.samples.filter((r) => r.t !== t) })?.rangeNt).toBeNull();
+  expect(evidenceAt(t - 10800000, s)).toBeNull();
+});
