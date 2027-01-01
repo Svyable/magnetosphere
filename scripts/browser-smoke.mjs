@@ -218,6 +218,39 @@ try {
   await check("About links are accessible in the native sources drawer", async () => {
     await checkAboutLinks(page);
   });
+  await check("Manual source refresh checks NOAA alerts and forecast; failed check is not an all-clear", async () => {
+    const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+    let mode="empty", alerts=0, forecasts=0;
+    try{
+      await p.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname==="/products/alerts.json",async route=>{
+        alerts++;
+        await route.fulfill({status:mode==="empty"?200:503,contentType:"application/json",body:mode==="empty"?"[]":"{}"});
+      });
+      await p.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname==="/products/noaa-planetary-k-index-forecast.json",async route=>{
+        forecasts++;
+        const t=new Date(Date.now()+3*3600_000).toISOString().slice(0,19);
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{time_tag:t,kp:3,observed:"predicted",noaa_scale:null}])});
+      });
+      await p.goto(url,{waitUntil:"domcontentloaded",timeout:35_000});
+      await p.locator(".teaser-issued").getByText(/No current NOAA watch or warning found/).waitFor();
+      await p.getByRole("button",{name:/Data passport/i}).click();
+      const refresh=p.getByRole("button",{name:/Request fresh source data/});
+      await p.locator(".forecast-teaser-body strong").filter({hasText:"Kp 3.00"}).waitFor();
+      const first=alerts,prevForecast=forecasts;
+      const done=p.waitForResponse(r=>r.url().includes("/products/alerts.json")&&r.status()===200);
+      const forecastDone=p.waitForResponse(r=>r.url().includes("/products/noaa-planetary-k-index-forecast.json")&&r.status()===200);
+      await refresh.click();await Promise.all([done,forecastDone]);
+      if(alerts<=first)throw new Error("Manual refresh did not check alerts");
+      await p.waitForFunction(()=>!document.querySelector(".teaser-issued small")?.textContent?.includes("checking…"));
+      mode="failure";
+      const fail=p.waitForResponse(r=>r.url().includes("/products/alerts.json")&&r.status()===503);
+      await refresh.click();await fail;
+      await closeOverlay(p);
+      await p.locator(".teaser-issued").getByText(/NOAA alerts unavailable · not an all-clear/).waitFor();
+      if(forecasts<=prevForecast)throw new Error("Manual refresh did not check forecast");
+      if(await p.locator(".teaser-issued").getByText(/No current NOAA watch or warning found/).count())throw new Error("Failed alerts check displayed clear status");
+    }finally{await p.close();}
+  });
   await check("Satellite gallery has EPIC and two GOES controls", async () => {
     await page.getByRole("button", { name: /Eyes on Earth/i }).click();
     await page.getByRole("dialog", { name: /Eyes on Earth/i }).waitFor();
