@@ -77,6 +77,16 @@ The implementation uses concepts from [AEGIS](https://github.com/Kracht/AEGIS) (
 
 This is a scientific visualization and educational tool, **not** an operational space-weather warning service. For official alerts, consult [NOAA SWPC](https://www.swpc.noaa.gov/).
 
+## Source refresh receipts
+
+The visible NOAA alerts product is checked by the browser every 60 seconds while active, with stale-query refresh on foreground focus and an explicit refresh action that also checks the current Kp forecast. It is ordinary public GET polling, not a NOAA push subscription/webhook or a guaranteed delivery latency. Hidden tabs do not continue these periodic requests. Repeated manual refreshes coalesce an in-flight query rather than abort/restart it; alert failures get no immediate automatic retry, and requests time out after 20 seconds while respecting cancellation.
+
+`src/lib/space/source-check.ts` supplies reusable check/transport policy with injected current time and fetch for tests. Browser retrieval timestamps, observation timestamps and dated forecast/message issuance are distinct. A recently retrieved, unchanged or empty valid product is current *as a check*, not a safety all-clear; a failed, impossible or >3-minute-old check cannot verify present warning status. Malformed partial lists are rejected, rather than silently dropping an alert. Always consult NOAA SWPC for operational decisions.
+
+The existing hourly forecast-archive workflow remains separate from the direct browser checks; GitHub schedules are best-effort. Its alerts receipt records each archive attempt, the last successful check, the latest source issuance, message count and exact payload digest, retaining last success on error. The legacy monthly serial projection keeps the newest issue rather than overwriting it with an older revision. Newly observed exact revisions are stored separately by month and digest; equal-minute conflicting latest revisions remain ambiguous, not a current-status claim. Historical variants absent from prior archives are not backfilled. Corrupt prior month files fail closed instead of being silently replaced. The archive is not a substitute for the current direct product, not guaranteed to capture every transient issuance, and is not an operational alert feed.
+
+Deterministic checks: `bun run test` (source receipt, cancellation/timeout, malformed lists, message issue/validity/cancellation), `bunx tsc --noEmit`; ordinary browser smoke tests cover explicit refresh and failed state. External feed health remains separately checked.
+
 ## Public-feed audit (GitHub Actions)
 
 The app's live upstream data cannot be validated by unit tests alone. The dedicated [public source audit workflow](.github/workflows/feed-health.yml) runs every six hours and can also run manually. It checks real NOAA RTSW plasma and magnetic-field JSON, NOAA Kp, OVATION forecast metadata, GOES X-ray flux, NASA DSCOVR/EPIC catalogue timestamps, the NOAA alerts/watches/warnings product schema, and whether NOAA GOES-East/West GeoColor image endpoints respond.

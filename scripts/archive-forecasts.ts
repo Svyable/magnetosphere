@@ -13,7 +13,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { FORECAST_URLS, parse27DayOutlook, parseGeomagBulletin } from "../src/lib/space/forecast";
-import { OPS_URLS, parseAlerts, parseThreeDayForecast } from "../src/lib/space/ops";
+import { OPS_URLS, parseAlerts, parseThreeDayForecast, selectAlertRevisions } from "../src/lib/space/ops";
+import { mergeAlertMonth, validateAlertMonth, type AlertMonth } from "../src/lib/space/alert-revisions";
 import { cmeWindows, ENLIL_URL, hourly, parseEnlil } from "../src/lib/space/enlil";
 import { CCMC_SCOREBOARD_API, CCMC_SCOREBOARD_API_LEGACY, parseScoreboard, recentEvents } from "../src/lib/space/ccmc";
 
@@ -101,15 +102,35 @@ const jobs: Record<string, (wrote: string[]) => Promise<string | void>> = {
   async "alerts"(wrote) {
     const { body } = await get(OPS_URLS.alerts, "json");
     const msgs = parseAlerts(body);
-    await put("latest/alerts.json", JSON.stringify(body));
-    // NOAA's list only spans ~30 days; keep every message permanently, keyed by code#serial.
-    const byMonth = new Map<string, Record<string, unknown>>();
+    // Keep the legacy monthly projection and the newly observed exact revisions
+    // separate. Read/validate every prior month before writing any output.
+    const byMonth = new Map<string, typeof msgs>();
     for (const m of msgs) {
       const mo = new Date(m.issuedAt).toISOString().slice(0, 7);
-      if (!byMonth.has(mo)) byMonth.set(mo, (await readJson<Record<string, unknown>>(`snapshots/alerts/${mo}.json`)) ?? {});
-      byMonth.get(mo)![`${m.code}#${m.serial}`] = { issuedAt: new Date(m.issuedAt).toISOString(), productId: m.productId, message: m.text };
+      const batch = byMonth.get(mo) ?? []; batch.push(m); byMonth.set(mo,batch);
     }
-    for (const [mo, v] of byMonth) await snapshotIfChanged("alerts-" + mo, `snapshots/alerts/${mo}.json`, JSON.stringify(v, null, 1), wrote);
+    const strictMonth = async (path:string):Promise<AlertMonth> => {
+      if (!existsSync(join(OUT,path))) return {};
+      return validateAlertMonth(JSON.parse(await readFile(join(OUT,path),"utf8")));
+    };
+    const plans=[];
+    for (const [mo,batch] of byMonth) {
+      const legacyPath=`snapshots/alerts/${mo}.json`, revisionPath=`snapshots/alert-revisions/${mo}.json`;
+      const merged=mergeAlertMonth(await strictMonth(legacyPath),await strictMonth(revisionPath),batch,
+        content=>createHash("sha256").update(content).digest("hex"));
+      plans.push({mo,legacyPath,revisionPath,...merged});
+    }
+    for(const p of plans){
+      await snapshotIfChanged("alerts-"+p.mo,p.legacyPath,JSON.stringify(p.projection,null,1),wrote);
+      await snapshotIfChanged("alert-revisions-"+p.mo,p.revisionPath,JSON.stringify(p.revisions,null,1),wrote);
+    }
+    const payload = JSON.stringify(body);
+    await put("latest/alerts.json", payload);
+    const checkedAt = new Date().toISOString();
+    await put("latest/alerts-receipt.json", JSON.stringify({ schemaVersion: 1, source: OPS_URLS.alerts,
+      status: "success", attemptedAt: checkedAt, lastSuccessAt: checkedAt,
+      latestIssueAt: msgs[0] ? new Date(msgs[0].issuedAt).toISOString() : null,
+      messages: msgs.length, ambiguousLatestSerials: selectAlertRevisions(msgs).ambiguous, payloadSha256: createHash("sha256").update(payload).digest("hex") }, null, 1));
     return `${msgs.length} messages`;
   },
   async "ccmc-cme"(wrote) {
@@ -135,7 +156,17 @@ const results: Result[] = [];
 for (const [id, job] of Object.entries(jobs)) {
   const wrote: string[] = [];
   try { const note = await job(wrote); results.push({ id, ok: true, wrote, ...(note ? { note } : {}) }); }
-  catch (e) { results.push({ id, ok: false, wrote, error: (e instanceof Error ? e.message : String(e)).slice(0, 300) }); }
+  catch (e) {
+    const error = (e instanceof Error ? e.message : String(e)).slice(0, 300);
+    if (id === "alerts") {
+      // A failed check preserves the last successful receipt; never turn it into an empty list.
+      const old = await readJson<{lastSuccessAt?: string|null; latestIssueAt?: string|null; messages?: number|null; payloadSha256?: string|null; ambiguousLatestSerials?: string[]|null}>("latest/alerts-receipt.json");
+      await put("latest/alerts-receipt.json", JSON.stringify({ schemaVersion: 1, source: OPS_URLS.alerts,
+        status: "failed", attemptedAt: new Date().toISOString(), lastSuccessAt: old?.lastSuccessAt ?? null,
+        latestIssueAt: old?.latestIssueAt ?? null, messages: old?.messages ?? null, payloadSha256: old?.payloadSha256 ?? null, ambiguousLatestSerials:old?.ambiguousLatestSerials??null,error }, null, 1));
+    }
+    results.push({ id, ok: false, wrote, error });
+  }
 }
 await put("latest/manifest.json", JSON.stringify({ updatedAt: new Date(NOW).toISOString(), results }, null, 1));
 if (!existsSync(join(OUT, "README.md"))) {
