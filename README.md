@@ -58,6 +58,8 @@ The L1-to-Earth estimate is a simplified ~1.5 million km ÷ wind speed propagati
 
 The public Pages URL has a static 1200 × 630 JPEG card in `public/social/magnetosphere-earth-v1.jpg` with Open Graph and X large-image metadata in the prerendered document. The card is an original schematic illustration using this repository's historical NASA-origin day/night textures (the exact assets attributed above) and the same dipole-guided curve relationship as the app. It is not a satellite photograph or a current field measurement. The Pages workflow checks static metadata, image dimensions and exact public bytes using a crawler-style request; external platforms can retain cached cards, so a new filename is used for a new artwork revision. No live data or app state is needed for this preview.
 
+Share the separate [Earth in motion](https://svyable.github.io/magnetosphere/social/watch/) URL for an original, silent, twelve-second accelerated rotation with a native video player and a downloadable MP4. It supplies legacy-compatible X Player Card metadata, a static poster, and an HTTPS iframe player; whether X renders an inline player rather than a still or plain link is controlled by X, which may cache cards and whose current public player documentation redirects to the general developer overview. The main observatory retains its reliable large-image card. The page respects reduced-motion preferences and never automatically plays in the iframe. No live physics or telemetry is represented.
+
 ## Project map
 
 - `src/components/mag/MissionApp.tsx`: application controls, status, measured timeline and provenance.

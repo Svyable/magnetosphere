@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGNETOSPHERE / EARTH IN MOTION</title>
+<meta name="description" content="A 12-second illustrative rotation of Earth and schematic magnetic field lines. Explore the live Magnetosphere Observatory.">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="MAGNETOSPHERE / EARTH IN MOTION">
+<meta property="og:description" content="A 12-second illustrative rotation of Earth and schematic magnetic field lines. Explore the live Magnetosphere Observatory.">
+<meta property="og:url" content="https://svyable.github.io/magnetosphere/social/watch/">
+<meta property="og:image" content="https://svyable.github.io/magnetosphere/social/magnetosphere-earth-v1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Illustrated Earth with turquoise magnetic field arcs; historical NASA-origin textures and schematic field lines.">
+<meta property="og:video" content="https://svyable.github.io/magnetosphere/social/magnetosphere-rotation-v1.mp4">
+<meta property="og:video:secure_url" content="https://svyable.github.io/magnetosphere/social/magnetosphere-rotation-v1.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200">
+<meta property="og:video:height" content="630">
+<meta name="twitter:card" content="player">
+<meta name="twitter:title" content="MAGNETOSPHERE / EARTH IN MOTION">
+<meta name="twitter:description" content="A 12-second illustrative rotation of Earth and schematic magnetic field lines. Explore the live Magnetosphere Observatory.">
+<meta name="twitter:image" content="https://svyable.github.io/magnetosphere/social/magnetosphere-earth-v1.jpg">
+<meta name="twitter:image:alt" content="Illustrated Earth with turquoise magnetic field arcs; historical NASA-origin textures and schematic field lines.">
+<meta name="twitter:player" content="https://svyable.github.io/magnetosphere/social/player.html">
+<meta name="twitter:player:width" content="1200">
+<meta name="twitter:player:height" content="630">
+<meta name="twitter:player:stream" content="https://svyable.github.io/magnetosphere/social/magnetosphere-rotation-v1.mp4">
+<meta name="twitter:player:stream:content_type" content="video/mp4">
+<link rel="canonical" href="https://svyable.github.io/magnetosphere/social/watch/">
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark}body{margin:0;background:#060c1b;color:#edf7ff;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1264px;padding:clamp(16px,4vw,48px);margin:auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px}
+a{color:#85f5de}a:focus-visible{outline:2px solid #85f5de;outline-offset:4px}
+h1{font-size:clamp(22px,4vw,38px);letter-spacing:.04em;margin:8px 0 12px}p{color:#b2c9df;max-width:70ch}
+video{display:block;width:100%;height:auto;aspect-ratio:1200/630;background:#070d1d;border:1px solid #28495e;border-radius:12px}
+.eyebrow{font:600 12px/1.4 monospace;letter-spacing:.12em;color:#85f5de}
+footer{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+</style></head><body><main>
+<header><span class="eyebrow">SVYABLE / EARTH OBSERVATORY</span><a href="../../">Open live observatory</a></header>
+<h1>Earth in motion</h1>
+<video controls playsinline muted loop preload="metadata" poster="../magnetosphere-earth-v1.jpg" aria-label="Illustrative rotating Earth and schematic magnetic field">
+<source src="../magnetosphere-rotation-v1.mp4" type="video/mp4">Your browser cannot play this video. <a href="../magnetosphere-rotation-v1.mp4">Download MP4</a>.
+</video>
+<p>Watch an accelerated, illustrative 12-second rotation of Earth and schematic dipole-field paths. The globe uses historical NASA-origin day/night textures; this is not a live satellite image, measured field map or physical propagation model.</p>
+<footer><a href="../magnetosphere-rotation-v1.mp4" download>Download silent MP4</a><a href="../magnetosphere-earth-v1.jpg">View still poster</a><a href="../../">Explore actual measurements and models</a></footer>
+</main><script>
+const video = document.querySelector("video");
+if (window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  video.play().catch(() => { /* Native controls remain available. */ });
+}
+</script></body></html>
