@@ -64,6 +64,9 @@ try {
     await p.locator(".bars button").nth(6).click();
     await click(/Share event card/);
     const link = await p.locator(".lab input[readonly]").inputValue();
+    await p.keyboard.press("Escape");
+    await p.locator(".ep-dialog").waitFor({state:"hidden"});
+    await p.locator("#scene-wrap[data-globe-ready=true] canvas").waitFor();
     await p.goto("about:blank");
     frozen = true;
     await p.goto(link);
