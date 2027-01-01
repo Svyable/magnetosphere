@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { extra, interval, observations, reading, olympics } from "@/lib/space/impact";
+import { extra, interval, observations, reading } from "@/lib/space/impact";
 import { arrival, type Passport } from "@/lib/space/event-passport";
 import { URLS, getJson, useOvationGrid, useGlotec, useGeoelectricLatest } from "@/lib/space/data";
 import { XRAY_URL } from "@/lib/space/xray";
@@ -8,6 +8,7 @@ import { GLOTEC_INFO, GLOTEC_MAX_AGE, tecSummary } from "@/lib/space/glotec";
 import { efieldStats, EFIELD_INFO_URL } from "@/lib/space/geoelectric";
 import { IONO_MAPS, IONO_REFRESH_MS } from "@/lib/space/ionosphere";
 import { ProductImage } from "./Ionosphere";
+import { ArrivalStudy } from "./ArrivalStudy";
 import { StormLab, receipt } from "./StormLab";
 import { fmtUtcS } from "./ui";
 import "./impact.css";
@@ -23,21 +24,24 @@ function useExtra(kind: keyof typeof extra) {
 }
 
 export function EarthImpact({ p, close }: { p: Passport; close: () => void }) {
-  const [lab, set] = useState(false);
+  const [mode, set] = useState("live");
   return (
     <article className="ep impact">
       <small>EVENT PASSPORT / 02</small>
       <h2>Earth impact</h2>
       <div className="switches">
         <button onClick={close}>← Passport</button>
-        <button aria-pressed={!lab} onClick={() => set(false)}>
+        <button aria-pressed={mode === "live"} onClick={() => set("live")}>
           Live
         </button>
-        <button aria-pressed={lab} onClick={() => set(true)}>
+        <button aria-pressed={mode === "lab"} onClick={() => set("lab")}>
           Storm lab
         </button>
+        <button aria-pressed={mode === "study"} onClick={() => set("study")}>
+          Forecast Olympics
+        </button>
       </div>
-      {lab ? <StormLab /> : <Live p={p} />}
+      {mode === "study" ? <ArrivalStudy /> : mode === "lab" ? <StormLab /> : <Live p={p} />}
     </article>
   );
 }
@@ -178,7 +182,7 @@ function Live({ p }: { p: Passport }) {
       note: "Contiguous US · mV/km. Less reliable far from stations. Validation pending.",
     },
   ];
-  const scores = olympics([]);
+
   return (
     <>
       <small>THREE CLOCKS · {fmtUtcS(now)}</small>
@@ -255,12 +259,6 @@ function Live({ p }: { p: Passport }) {
         Save impact JSON
       </button>
       <Calculator />
-      <h3>Forecast Olympics</h3>
-      <p>
-        {scores[0]!.windows} verified windows · fixed vs position-aware. No independent held-out
-        arrivals or confirmed negative windows loaded. Misses, false alarms, timing error and
-        coverage unscored.
-      </p>
     </>
   );
 }
