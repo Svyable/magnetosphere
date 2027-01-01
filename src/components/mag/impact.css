@@ -147,3 +147,94 @@
   height: 9px;
   background: linear-gradient(90deg, #1b4169, #fde079);
 }
+.lab select,
+.study select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  color: white;
+  background: #102336;
+  border: 1px solid #395669;
+  border-radius: 6px;
+  min-height: 44px;
+}
+.day-strip {
+  display: flex;
+  gap: 2px;
+  margin-top: 8px;
+}
+.day-strip button {
+  display: flex;
+  align-items: end;
+  gap: 1px;
+  flex: 1;
+  background: #0e263a;
+  height: 44px;
+  padding: 4px 1px;
+  cursor: pointer;
+}
+.day-strip span {
+  background: #7baac0;
+  flex: 1;
+}
+.day-strip button[aria-pressed="true"] {
+  outline: 1px solid white;
+}
+.day-strip button[aria-pressed="true"] span {
+  background: #ffae60;
+}
+.study {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.limits {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0 4px;
+  color: #aec7d8;
+}
+.track {
+  position: relative;
+  background: #122c40;
+  height: 22px;
+  margin: 10px 0 4px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.track span,
+.track i,
+.track b {
+  position: absolute;
+  display: block;
+}
+.track span {
+  top: 4px;
+  height: 14px;
+  background: #48bed180;
+}
+.track i {
+  inset-block: 0;
+  width: 2px;
+  background: #ffbc60;
+  z-index: 1;
+}
+.track b {
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #83fff1;
+  transform: translateX(-50%);
+}
+.samples {
+  padding: 10px;
+  background: #102336;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.samples b {
+  color: #8aede1;
+}
+.samples button {
+  margin-top: 6px;
+}
