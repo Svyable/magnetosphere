@@ -1,3 +1,4 @@
+import { ReplayPassport } from "@/components/mag/EventPassport";
 import { createFileRoute } from "@tanstack/react-router";
 import MissionApp from "@/components/mag/MissionApp";
 import BroadcastApp from "@/components/mag/BroadcastApp";
@@ -19,5 +20,7 @@ export const Route = createFileRoute("/")({
 /** Same documented root route works on GitHub Pages without SPA deep-link rewrites. */
 function IndexView(){
  const broadcast=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("broadcast")==="1";
+ const token=typeof window==="undefined"?null:new URLSearchParams(window.location.search).get("event");
+ if(!broadcast && token!==null) return <ReplayPassport token={token}/>;
  return broadcast?<BroadcastApp/>:<MissionApp/>;
 }

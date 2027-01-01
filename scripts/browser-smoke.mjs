@@ -558,6 +558,39 @@ try {
   });
 
   await page.close();
+  for (const width of [320,390,1440]) await check("Event Passport frozen replay "+width, async()=>{
+    const p=await browser.newPage({viewport:{width,height:800},reducedMotion:"reduce"});
+    try {
+      let offline=false, requests=0;
+      const stamp=new Date(Date.now()-60000).toISOString();
+      await p.route("https://services.swpc.noaa.gov/**",route=>{
+        if(offline){requests++;return route.abort();}
+        const body=route.request().url().includes("rtsw_wind")?[{time_tag:stamp,proton_speed:500,proton_density:5}]:[];
+        return route.fulfill({json:body,headers:{"access-control-allow-origin":"*"}});
+      });
+      await p.route("**/forecast-ledger/summary.json",route=>route.abort());
+      await p.goto(url,{waitUntil:"domcontentloaded"});
+      const open=p.getByRole("button",{name:/Event Passport/});
+      await open.waitFor();
+      const start=Date.now();
+      await open.click();
+      await p.locator(".ep").waitFor();
+      console.log("Passport open ms",width,Date.now()-start);
+      await p.getByText(/50 min transit/).waitFor({timeout:10000});
+      await p.locator(".ep-route button").last().click();
+      await p.getByRole("button",{name:"Copy snapshot link"}).click();
+      const link=await p.locator(".ep input").inputValue();
+      if(await p.locator(".ep-dialog").evaluate(el=>el.scrollWidth>el.clientWidth+1))throw Error("Passport overflow");
+      await p.keyboard.press("Escape");
+      await p.locator(".ep").waitFor({state:"hidden"});
+      await p.goto("about:blank");
+      offline=true;
+      await p.goto(link,{waitUntil:"domcontentloaded"});
+      await p.getByText(/50 min transit/).waitFor({timeout:10000});
+      if(requests || !await p.locator(".ep-route button[aria-pressed=true]").getByText("Earth").count())throw Error("Replay changed");
+      await p.screenshot({path:out+"/event-"+width+".png",fullPage:true});
+    } finally {await p.close();}
+  });
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce", isMobile: true, hasTouch: true });
   mobile.on("pageerror", err => pageErrors.push("mobile: " + err.message));
   await check("Mobile controls, canvas and provenance", async () => {
