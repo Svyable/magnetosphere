@@ -64,28 +64,40 @@ try {
       };
     });
     console.log(width, perf);
+    await click(/Forecast Olympics/);
+    await p.getByText(/Third SSC/).waitFor();
+    await p.locator(".study select").selectOption("2");
+    await p.getByText(/Kakioka H/).waitFor();
+    await click(/2023 holdout/);
+    await p.getByText(/2 matched responses/).waitFor();
+    await p.getByText(/12.237 nT/).waitFor();
+    await check();
+    await p.screenshot({ path: out + "/arrivals-" + width + ".png" });
     await click(/Storm lab/);
     await p.getByText(/Río Grande all-sky/).waitFor();
     await p.getByText(/36\/36 five-minute/).waitFor();
     await p.locator(".bars").first().waitFor();
     await check();
     await p.screenshot({ path: out + "/lab-" + width + ".png" });
-    for (const name of [/St Patrick/, /February/, /May 2024/]) {
+    for (const name of [/St Patrick/, /February/, /Québec/, /Bastille/, /Halloween/, /May 2024/]) {
       await click(name);
       await p.locator(".bars").first().waitFor();
       assert.equal(await p.locator(".bars button").count(), 16);
     }
-    await p.locator(".bars button").nth(6).click();
+    await p.locator(".lab select").selectOption("20240510");
+    await p.locator(".bars button").nth(5).click();
+    await p.getByText(/Kakioka commencement/).waitFor();
     await click(/Share event card/);
     const link = await p.locator(".lab input[readonly]").inputValue();
     await p.keyboard.press("Escape");
-    await p.locator(".ep-dialog").waitFor({state:"hidden"});
+    await p.locator(".ep-dialog").waitFor({ state: "hidden" });
     await p.locator("#scene-wrap[data-globe-ready=true] canvas").waitFor();
     await p.goto("about:blank");
     frozen = true;
     await p.goto(link);
     await p.locator(".bars").first().waitFor();
     assert.equal(await p.locator(".bars button[aria-pressed=true]").count(), 2);
+    assert.equal(await p.locator(".lab select").inputValue(), "20240510");
     assert.equal(requests, 0);
     assert.deepEqual(errors, []);
     await p.close();

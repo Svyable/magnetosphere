@@ -87,7 +87,9 @@ it.each(storms)("verifies $id and rejects tampering", async (storm) => {
   vi.stubGlobal("crypto", webcrypto);
   const bytes = new Uint8Array(readFileSync("public/data/event-kp/" + storm.id + ".json"));
   const d = await reconstruct(storm, bytes.buffer);
-  expect(d.quiet.every((s) => s.reading!.kp < 3)).toBe(true);
+  expect(d.reference.every((s) => s.reading!.kp < 3)).toBe(d.quiet);
+  expect(d.quiet).toBe(["may-2024", "st-patricks-2015", "feb-2022"].includes(storm.id));
+  expect(d.days.flat()).toHaveLength(d.raw.expectedBins);
   expect(d.storm.some((s) => s.reading!.kp >= 5)).toBe(true);
   bytes[0] = 0;
   await expect(reconstruct(storm, bytes.buffer)).rejects.toThrow();
@@ -102,5 +104,7 @@ it("keeps the optical window separate from local magnetic coverage", async () =>
   expect(evidenceAt(t + 10800000, s)?.optical).toBeNull();
   expect(evidenceAt(t, s)?.samples.length).toBe(36);
   expect(evidenceAt(t, { ...s, samples: s.samples.filter((r) => r.t !== t) })?.rangeNt).toBeNull();
-  expect(evidenceAt(t - 10800000, s)).toBeNull();
+  expect(evidenceAt(t - 10800000, s)?.optical).toBeNull();
+  expect(evidenceAt(Date.UTC(2024, 4, 10, 15), s)?.shock?.utc).toBe("2024-05-10T17:05:00Z");
+  expect(evidenceAt(Date.UTC(2024, 4, 13), s)).toBeNull();
 });

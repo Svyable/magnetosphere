@@ -1,4 +1,10 @@
-import { parseGroundArchive, type MayGroundArchive } from "./may-2024-ground";
+import { publishedInBin } from "./arrival-study";
+import {
+  MAY_GROUND_START,
+  MAY_GROUND_END,
+  parseGroundArchive,
+  type MayGroundArchive,
+} from "./may-2024-ground";
 import { parseArchivedKp } from "./event-kp-archive";
 import { historicalKpSlots, HISTORICAL_WINDOWS } from "./historical-kp";
 
@@ -18,6 +24,21 @@ export const storms = [
     name: "February 2022",
     hash: "f5164300af268b60c7103dc4e503a05747cd2893a660b9e114b7b8bffb63df63",
   },
+  {
+    id: "halloween-2003",
+    name: "Halloween 2003",
+    hash: "1c73d6ea6865b7c67401ba357c8f8d2c429ae09122e7fd3161fae9392a9bcfd6",
+  },
+  {
+    id: "bastille-2000",
+    name: "Bastille 2000",
+    hash: "1905182baf5a4c01e27c3306f453685ab365cc0059f61f7551982c136fc0d77f",
+  },
+  {
+    id: "quebec-1989",
+    name: "Québec 1989",
+    hash: "9aba784e67bf3c08dc7d84b8148558a7c18ee7e5fdc432388e3ebec7d0b538be",
+  },
 ];
 export async function reconstruct(storm: (typeof storms)[number], bytes: ArrayBuffer) {
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (n) =>
@@ -32,10 +53,18 @@ export async function reconstruct(storm: (typeof storms)[number], bytes: ArrayBu
     slots.slice(8 * i, 8 * i + 8),
   ).filter((day) => day.every((s) => s.reading));
   const peak = (day: typeof slots) => Math.max(...day.map((r) => r.reading!.kp));
+  const chronological = [...days];
   days.sort((a, b) => peak(a) - peak(b));
-  if (!days.length || peak(days[0]!) >= 3 || peak(days.at(-1)!) < 5)
-    throw Error("No complete comparison");
-  return { raw, quiet: days[0]!, storm: days.at(-1)!, digest, source: data.sourceUrl };
+  if (!days.length || peak(days.at(-1)!) < 5) throw Error("No complete comparison");
+  return {
+    raw,
+    reference: days[0]!,
+    quiet: peak(days[0]!) < 3,
+    storm: days.at(-1)!,
+    days: chronological,
+    digest,
+    source: data.sourceUrl,
+  };
 }
 
 export const sitkaHash = "e01aedd7e6faa24b53e8ca11fc940fb2f855eb2f036aa63ec2c1b31b11b694aa";
@@ -49,7 +78,7 @@ export async function sitka(bytes: ArrayBuffer) {
 }
 
 export function evidenceAt(start: number, station?: MayGroundArchive) {
-  if (start < Date.UTC(2024, 4, 11) || start >= Date.UTC(2024, 4, 12)) return null;
+  if (start < Date.parse(MAY_GROUND_START) || start >= Date.parse(MAY_GROUND_END)) return null;
   const within = (stamp: number) => start <= stamp && stamp < start + 10800000;
   const samples = station?.samples.filter((s) => within(s.t)) ?? [];
   const optical = within(Date.UTC(2024, 4, 11, 0, 4))
@@ -63,6 +92,7 @@ export function evidenceAt(start: number, station?: MayGroundArchive) {
     : null;
   return {
     optical,
+    shock: publishedInBin(start),
     opticalWindow: "2024-05-11T00:04:00Z",
     source: station?.sourceUrl ?? null,
     stationSHA256: sitkaHash,
