@@ -795,6 +795,14 @@ export default function MissionApp() {
             <p>Earth day/night textures: NASA Blue Marble / Earth at Night (public domain), via the three.js examples. Data courtesy of NOAA SWPC and GFZ Potsdam. Layer organization and source-state feedback inspired by <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noreferrer">God’s Eye View</a> (independently implemented). Conceptual inspiration: <a href="https://github.com/Kracht/AEGIS" target="_blank" rel="noreferrer">AEGIS</a> (MIT) and <a href="https://terra.terryelemans.nl/" target="_blank" rel="noreferrer">TERRA</a>; implemented independently, no code copied.</p>
             <p>IGRF-14 model status: definitive DGRF 1945–2020, earlier historical IGRF non-definitive; 2025 IGRF non-definitive and 2025–2030 secular variation predictive (<a href="https://doi.org/10.1186/s40623-025-02360-0" target="_blank" rel="noreferrer">IAGA IGRF-14 technical description</a>). The field inspector gives internal main field at geocentric radius, not a street-level compass calibration.</p>
             <p className="caveat">Scientific status: NOAA L1/X-ray are measured upstream/sun sensors; Shue, OVATION and IGRF are models or forecasts; the bow shock/field lines are schematic. The Earth texture is historical imagery; EPIC/GOES are dated satellite observations. Not an operational forecast. For official alerts use <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noreferrer">NOAA SWPC</a>.</p>
+            <footer aria-label="About Magnetosphere">
+              <h3>About Magnetosphere</h3>
+              <ul>
+                <li><a href="https://github.com/Svyable/magnetosphere" target="_blank" rel="noreferrer">Source</a></li>
+                <li><a href="https://github.com/Svyable" target="_blank" rel="noreferrer">Sven Hardy Benson</a></li>
+                <li><a href="https://svyable.github.io/LibLib/galaxy/" target="_blank" rel="noreferrer">Explore the Svyable galaxy</a></li>
+              </ul>
+            </footer>
           </aside>
         </div>
       )}
