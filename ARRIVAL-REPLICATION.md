@@ -1,0 +1,7 @@
+# Independent timing replication · 2005–22
+
+Design frozen before fetching the event ground windows. Use every CfA Wind FF crossing from 2005 through 2022 except the previously inspected 2015-06-22 storm. Keep v1, its controls and published illustrations separate. This is an archival test of generalization across years. No issued forecasts or independent-event assumption.
+
+Apply [v1](ARRIVAL-PROTOCOL.md) unchanged for crossing, first qualifying Wind spectrum, cutoff, both transports, sensitivity intervals, ground threshold, coverage requirement and timing eligibility. Screen speed first. Abstain without fetching ground when no spectrum qualifies. Use USGS definitive H through 2011 and quasi-definitive thereafter for historical availability. If any station lacks complete coverage try the alternate grade for the entire triplet and use it only if complete. Never splice. No OMNI.
+
+Primary comparison on matched triggers only is mean paired absolute error reduction in minutes (fixed minus position, positive favors position). Report wins, ties, both biases and interval hits. Check sensitivity by omitting each represented year in turn. Count incomplete windows, abstentions, outside predictions and triggered negatives. No new controls in this timing-only extension, so missed events and population rates are unidentifiable. A proxy coincidence may precede the physical response or be unrelated. Nearby storms may be dependent. No tuning or operational claims.
