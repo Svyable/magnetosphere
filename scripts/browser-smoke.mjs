@@ -16,6 +16,24 @@ async function closeOverlay(page) {
   const btn = page.getByRole("button", { name: /Close · Esc/ });
   if (await btn.count()) await btn.first().click();
 }
+async function checkAboutLinks(page) {
+  await page.getByRole("button", { name: "Sources & method", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Sources and methodology" });
+  await drawer.waitFor();
+  const about = drawer.locator('footer[aria-label="About Magnetosphere"]');
+  await about.scrollIntoViewIfNeeded();
+  for (const [name, href] of [
+    ["Source", "https://github.com/Svyable/magnetosphere"],
+    ["Sven Hardy Benson", "https://github.com/Svyable"],
+    ["Explore the Svyable galaxy", "https://svyable.github.io/LibLib/galaxy/"],
+  ]) {
+    const a = about.getByRole("link", { name, exact: true });
+    if (!await a.isVisible() || await a.getAttribute("href") !== href) throw new Error("About link missing or incorrect: " + name);
+  }
+  if (!await about.evaluate(el => el.scrollWidth <= el.clientWidth + 1)) throw new Error("About links overflow the drawer");
+  await drawer.getByRole("button", { name: "Close", exact: true }).click();
+  await drawer.waitFor({ state: "hidden" });
+}
 try {
   browser = await chromium.launch({
     headless: true,
@@ -162,6 +180,9 @@ try {
     const count = await page.locator(".passport-table tbody tr").count();
     if (count < 6) throw new Error("Expected 6 provenance sources, found " + count);
     await closeOverlay(page);
+  });
+  await check("About links are accessible in the native sources drawer", async () => {
+    await checkAboutLinks(page);
   });
   await check("Satellite gallery has EPIC and two GOES controls", async () => {
     await page.getByRole("button", { name: /Eyes on Earth/i }).click();
@@ -600,6 +621,7 @@ try {
     await mobile.getByRole("button", { name: /Data passport/i }).click();
     await mobile.getByRole("dialog", { name: /Data passport/i }).waitFor();
     await closeOverlay(mobile);
+    await checkAboutLinks(mobile);
   });
   await mobile.screenshot({ path: out + "/mobile.png", fullPage: true });
   await mobile.close();
