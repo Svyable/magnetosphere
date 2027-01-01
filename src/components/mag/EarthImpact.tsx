@@ -6,7 +6,8 @@ import { URLS, getJson, useOvationGrid, useGlotec, useGeoelectricLatest } from "
 import { XRAY_URL } from "@/lib/space/xray";
 import { GLOTEC_INFO, GLOTEC_MAX_AGE, tecSummary } from "@/lib/space/glotec";
 import { efieldStats, EFIELD_INFO_URL } from "@/lib/space/geoelectric";
-import { IONO_MAPS } from "@/lib/space/ionosphere";
+import { IONO_MAPS, IONO_REFRESH_MS } from "@/lib/space/ionosphere";
+import { ProductImage } from "./Ionosphere";
 import { StormLab, receipt } from "./StormLab";
 import { fmtUtcS } from "./ui";
 import "./impact.css";
@@ -68,7 +69,14 @@ function Live({ p }: { p: Passport }) {
   );
   const groundPoints = useMemo(() => f?.points.map((c) => [c.lon, c.lat, c.mag]) ?? [], [f]);
   const drap = IONO_MAPS.find((m) => m.id === "drap")!;
-  const [failed, setFailed] = useState(false);
+  const [drapGeneration, setDrapGeneration] = useState(() => Date.now());
+  const refreshDrap = () => setDrapGeneration((v) => Math.max(v + 1, Date.now()));
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!document.hidden) setDrapGeneration((v) => Math.max(v + 1, Date.now()));
+    }, IONO_REFRESH_MS);
+    return () => window.clearInterval(id);
+  }, []);
   const now = p.captured,
     eta = arrival(p);
   const rows = [
@@ -132,7 +140,7 @@ function Live({ p }: { p: Passport }) {
       url: drap.url,
       t: null,
       value: null,
-      status: failed ? "Map unavailable" : "Age unknown · see map UTC",
+      status: "Age unknown · see map UTC",
       note: "Global · MHz at 1 dB absorption. Link conditions vary.",
     },
     {
@@ -218,15 +226,13 @@ function Live({ p }: { p: Passport }) {
             {i === 3 && r.value && (
               <Raster regional points={groundPoints} units="mV/km" limit={500} dx={0.5} dy={0.5} />
             )}
-            {i === 1 && !failed && (
-              <a href={r.url}>
-                <img
-                  key={Math.floor(now / 300000)}
-                  src={r.url}
-                  onError={() => setFailed(true)}
-                  alt="NOAA global HF absorption map with printed model time"
-                />
-              </a>
+            {i === 1 && (
+              <>
+                <ProductImage key={drapGeneration} map={drap} generation={drapGeneration} />
+                <button type="button" className="btn" onClick={refreshDrap}>
+                  Retry / refresh D-RAP map
+                </button>
+              </>
             )}
             <div>{r.status}</div>
             {r.t && fmtUtcS(r.t)}
