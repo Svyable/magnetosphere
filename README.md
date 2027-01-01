@@ -386,3 +386,9 @@ Use `?broadcast=1&mission=ionosphere&rf=native` for the optional native globe OB
 
 
 The inspector additionally reports the valid-area-weighted mean TEC, fraction of Earth's surface represented by valid numerical cells, and the highest valid source cell. Latitude bands are integrated using their spherical area (not a simple mean of all grid cells). Numerical coverage is not GNSS observation coverage. Automated Three.js raycasts check UV-to-cell registration at selected points in both hemispheres, including near-polar and seam-adjacent cells; visual comparison with the official source imagery remains a separate validation step.
+
+### Sun → L1 → Earth · Event Passport
+
+Open **Event Passport** in the header for a common readout time with source-specific UTC timestamps. The three stops are independent context, with no inferred flare-to-wind association. The nominal transit uses 1,500,000 km divided by measured speed. At 500 km/s the control is 3,000 seconds. Stale, future, missing and failed plasma inputs suppress timing. The 0–6 h Kp record uses archived retrieval lead and later NOAA observed periods, without assigning a timing confidence to L1.
+
+**Copy snapshot link** embeds a versioned, unsigned set of numeric readings, source failure flags, selected stop and aggregate score in the event query parameter. The standalone viewer makes no live feed requests. Anyone can author a link. **Save JSON** preserves the inputs, units, source URLs and calculation for independent inspection. Source endpoints are rolling products and the link is not an authenticated archive of raw responses.

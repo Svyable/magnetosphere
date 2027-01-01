@@ -33,7 +33,7 @@ function validSummary(x:unknown): x is LedgerSummary {
       Number.isFinite(p["observedKp"]) && LEAD_BANDS.includes(p["band"] as typeof LEAD_BANDS[number]);
   });
 }
-async function getLedger():Promise<LedgerSummary>{
+export async function getLedger():Promise<LedgerSummary>{
   const resp=await fetch(PUBLIC_LEDGER_URL,{cache:"no-store",signal:AbortSignal.timeout(12_000)});
   if(!resp.ok)throw new Error("Forecast evidence branch not yet accessible: HTTP "+resp.status);
   const payload:unknown=await resp.json();

@@ -1,3 +1,4 @@
+import { LivePassport } from "./EventPassport";
 import {useGlotec} from "@/lib/space/data";
 import {GLOTEC_MAX_AGE} from "@/lib/space/glotec";
 import TecInspector, {TecLegend} from "./TecInspector";
@@ -144,6 +145,7 @@ export default function MissionApp() {
   const [stormFocus,setStormFocus] = useState<number|null>(() => parseStormTarget(initQ.get("storm")));
   const [forecastClock,setForecastClock] = useState<ForecastClock>(() => parseForecastClock(initQ.get("clock")) ?? parseForecastClock(savedPrefs.forecastClock ?? null) ?? "utc");
   const [incomingPreview, setIncomingPreview] = useState<L1Sample | null>(null);
+  const [eventOpen, setEventOpen] = useState(false);
   const [passportOpen, setPassportOpen] = useState(false);
   const [fieldTarget, setFieldTarget] = useState<Target | null>(() => {
     const la = initQ.get("lat"), lo = initQ.get("lon");
@@ -486,6 +488,7 @@ export default function MissionApp() {
       <header className="topbar">
         <div className="brand"><span className="brand-mark" aria-hidden />MAGNETOSPHERE <span>/ EARTH NOW</span></div>
         <div className="topbar-meta">
+          <button className="btn-ghost forecast-topbar" onClick={() => setEventOpen(true)}>☉ Event Passport</button>
           <span className={live ? "mode mode-live" : "mode mode-hist"}>{live ? "LIVE" : "HISTORICAL"}</span>
           <span title={"Plasma: " + feedDisplay(st.wind, wind.isError) + "; IMF: " + feedDisplay(st.mag, mag.isError)}>L1 feed <StatusDot s={overall} />{(wind.isError || mag.isError) && <small> · refresh failed</small>}</span>
           <span className="hide-sm topbar-refreshed">Refreshed {lastRefresh ? fmtUtc(lastRefresh) : "—"}</span>
@@ -739,6 +742,7 @@ export default function MissionApp() {
       {forecastOpen && <Suspense fallback={<div className="loading" role="status">Loading NOAA predictions…</div>}><ForecastCenter now={now} data={kpForecast.data} fetchedAt={kpForecast.dataUpdatedAt} loading={kpForecast.isPending} error={kpForecast.isError} ovation={ov.data?.observed != null && ov.data.forecast != null ? {observed:ov.data.observed, forecast:ov.data.forecast} : null} onClose={() => setForecastOpen(false)} onRefresh={() => { void kpForecast.refetch(); void wind.refetch(); void mag.refetch(); }} incomingSamples={all} previewedAt={activePreview?.t ?? null} onPreview={previewIncoming}
       horizon={forecastHorizon} onHorizon={setForecastHorizon} clock={forecastClock} onClock={setForecastClock}
       selectedStorm={stormFocus} onSelectedStorm={setStormFocus}/></Suspense>}
+      {eventOpen && <LivePassport now={now} sun={xr} wind={wind} kp={kp} onClose={() => setEventOpen(false)} />}
       {passportOpen && <DataPassport now={now} feeds={feedLines} timeline={timeline} sample={sample} estimatedArrival={arrival} modelR0={model.r0} missingBz={bz === null} onClose={() => setPassportOpen(false)} onRefresh={requestRefresh} />}
       {fieldOpen && <Overlay title="Inspect Earth's magnetic field" onClose={() => setFieldOpen(false)} wide><FieldExplorer core={core} target={fieldTarget} onTarget={setFieldTarget} /></Overlay>}
       {tourOpen && <Guide onClose={() => setTourOpen(false)} onView={chooseView} onField={() => { setTourOpen(false); setFieldOpen(true); }} onPhotos={() => { setTourOpen(false); setGalleryOpen(true); }} />}

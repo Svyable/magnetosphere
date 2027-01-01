@@ -1,0 +1,23 @@
+.ep-replay {position:fixed; inset:0; overflow:auto; background:#040b14; padding-block:3vh}
+.ep-dialog {margin:auto; width:min(100%,42rem); max-width:100%; max-height:none; padding:clamp(.8rem,3vw,1.7rem); color:#c3d5e3; background:radial-gradient(ellipse at 83% 15%,#113650,transparent 45%),#07121f; border:1px solid #294356; border-radius:14px; font:14px/1.45 system-ui}
+dialog.ep-dialog {max-height:96dvh; overflow:auto; overscroll-behavior:contain}
+.ep-dialog::backdrop {background:#020811cc}
+.ep-dialog > :first-child {float:right}
+.ep-dialog a,.ep small {color:#81e9ed; text-decoration:underline; text-underline-offset:3px}
+.ep small {display:block; text-decoration:none; letter-spacing:.1em; font:11px/1.6 monospace}
+.ep h2 {font:500 clamp(24px,6vw,36px)/1.25 var(--font-display); color:white; clear:both}
+.ep p {margin:.26rem 0; color:#b8cbdc}
+.ep-route {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:1rem 0 .7rem; position:relative}
+.ep-route:before {content:""; position:absolute; inset:30px 16% auto; height:1px; background:linear-gradient(90deg,#ffb54d,#69dddf,#439bff)}
+.ep-route button {position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:clamp(11px,2vw,13px); padding:8px 2px; border:1px solid transparent; border-radius:10px; cursor:pointer}
+.ep-route button[aria-pressed=true] {background:#69eaff10; border-color:#63d6e4}
+.ep-route button:hover {background:#69eaff18}
+.ep-route i {display:block; margin:3px 0; width:36px; height:36px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff9cd,#ffbe42 50%,#fd6936); box-shadow:0 0 24px #ffad4377}
+.ep-route button:nth-child(2) i {margin:14px 0; width:14px; height:14px; background:#bafcff; box-shadow:0 0 0 6px #56eeff30,0 0 22px cyan}
+.ep-route button:last-child i {background:radial-gradient(circle at 18% 40%,#a9fcff,#2482c0 35%,#071832 68%); box-shadow:0 0 14px #4cacff88}
+.ep-route b {margin-top:auto; color:#ffe1a2}
+.ep strong {display:block; color:white; font-size:1.12em}
+.ep section,.ep-detail {padding:.7rem 0; border-bottom:1px solid #294356}
+.ep footer {display:flex; flex-wrap:wrap; gap:8px; margin:1rem 0}
+.ep footer button,.ep-dialog > button {min-height:44px}
+.ep input {display:block; width:100%; background:#020811; padding:8px}
