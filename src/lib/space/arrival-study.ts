@@ -58,10 +58,15 @@ export function groundResponse(sites: Site[]) {
 function evaluate(row: Window) {
   const t = Date.parse(row.anchor),
     ssc = published[row.anchor];
-  const ground = ssc ? null : groundResponse(row.sites ?? []);
+  // In the replication no ground window was requested for a speed abstention.
+  const ground = ssc || !row.sites ? undefined : groundResponse(row.sites);
   const observed = ssc ? Date.parse(ssc.utc) : ground ? t + ground.delay * minute : null;
   const sample = row.wind?.spectra.find((s) => s.flag === 10 && s.v !== undefined);
   const common = { row, ssc, t, ground, observed, sample };
+  if (!row.sites && !ssc) {
+    if (sample || !row.wind) throw Error("Missing station archive");
+    return { ...common, status: "Abstained", arms: null };
+  }
   if (!ssc && ground === undefined) return { ...common, status: "Incomplete ground", arms: null };
   if (!row.wind) return { ...common, status: ground ? "Miss" : "Correct negative", arms: null };
   if (!sample) return { ...common, status: "Abstained", arms: null };
@@ -120,12 +125,64 @@ export function report(rows: Evaluated[]) {
   };
 }
 
-export async function readStudy(bytes: ArrayBuffer) {
+export const replicationFile = "data/arrivals/wind-2005-22-v2.json";
+const replicationHash = "5a1396fd3ea423c5e3ad273dd625db19269e17026db5430320aa903ee905e426";
+const replicationRules =
+  "https://github.com/Svyable/magnetosphere/blob/e913eb57ec038caf5e26a4b1cc2369e7be6ce884/ARRIVAL-REPLICATION.md";
+
+export function pairedReduction(rows: Evaluated[]) {
+  const pairs = rows
+    .filter((r) => r.status === "Match")
+    .map((r) => ({
+      year: r.row.anchor.slice(0, 4),
+      gain: Math.abs(r.arms![0]!.error!) - Math.abs(r.arms![1]!.error!),
+    }));
+  const meanWithout = (year?: string) => {
+    const kept = pairs.filter((p) => p.year !== year);
+    return kept.length ? kept.reduce((sum, p) => sum + p.gain, 0) / kept.length : null;
+  };
+  return {
+    minutes: meanWithout(),
+    positionWins: pairs.filter((p) => p.gain > 0).length,
+    fixedWins: pairs.filter((p) => p.gain < 0).length,
+    ties: pairs.filter((p) => p.gain === 0).length,
+    omitYear: [...new Set(pairs.map((p) => p.year))].map((year) => ({
+      year,
+      minutes: meanWithout(year),
+    })),
+  };
+}
+
+export async function readStudy(bytes: ArrayBuffer, replication = false) {
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (n) =>
     n.toString(16).padStart(2, "0"),
   ).join("");
-  if (digest !== studyHash) throw Error("Unrecognized archive");
+  if (digest !== (replication ? replicationHash : studyHash)) throw Error("Unrecognized archive");
   const windows: Window[] = JSON.parse(new TextDecoder().decode(bytes));
+  if (replication) {
+    if (
+      windows.length !== 221 ||
+      windows.some(
+        (w, i) =>
+          !w.wind ||
+          !(
+            Date.parse(w.anchor) >= Date.UTC(2005, 0) && Date.parse(w.anchor) < Date.UTC(2023, 0)
+          ) ||
+          w.anchor.startsWith("2015-06-22") ||
+          (i > 0 && w.anchor <= windows[i - 1]!.anchor),
+      )
+    )
+      throw Error("Unexpected replication cohort");
+    const test = windows.map(evaluate);
+    return {
+      digest,
+      protocol: replicationRules,
+      cases: [],
+      test,
+      summary: { ...report(test), misses: null, negative: null },
+      paired: pairedReduction(test),
+    };
+  }
   if (new Set(windows.map((w) => w.anchor)).size !== 43 || windows.length !== 43)
     throw Error("Unexpected cohort");
   const rows = windows.map(evaluate);
@@ -133,5 +190,5 @@ export async function readStudy(bytes: ArrayBuffer) {
   const test = rows.filter((x) => !x.ssc).sort((a, b) => a.t - b.t);
   if (cases.length !== 3 || test.some((x) => !x.row.anchor.startsWith("2023-")))
     throw Error("Invalid split");
-  return { digest, protocol, cases, test, summary: report(test) };
+  return { digest, protocol, cases, test, summary: report(test), paired: null };
 }

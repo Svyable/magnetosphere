@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { GROUND_STATIONS, groundDataUrl, groundStats, parseGroundH, type GroundPoint, type GroundStation } from "@/lib/space/ground";
+import { GROUND_STATIONS, groundDataUrl, groundStats, strongestChange, threeMinuteChange, parseGroundH, type GroundPoint, type GroundStation } from "@/lib/space/ground";
 
 const utc = (n: number | null) => n === null ? "—" : new Date(n).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 const signed = (n: number | null, digits = 1) => n === null ? "—" : (n > 0 ? "+" : "") + n.toFixed(digits) + " nT";
@@ -16,7 +16,7 @@ function paths(points: GroundPoint[]) {
   for (let i = 0; i < points.length; i++) {
     const p = points[i]!;
     const xy = x(p.t).toFixed(1) + "," + y(p.h).toFixed(1);
-    if (i && p.t - points[i - 1]!.t > 3 * 60_000) {
+    if (i && p.t - points[i - 1]!.t > 60_000) {
       if (d) result.push(d);
       d = "M" + xy;
     } else d += (d ? " L" : "M") + xy;
@@ -27,8 +27,8 @@ function paths(points: GroundPoint[]) {
 
 function downloadCsv(station: GroundStation, points: GroundPoint[]) {
   if (!points.length) return;
-  const content = "timestamp_utc,station,h_nT,delta_from_first_sample_nT\n" +
-    points.map(p => [new Date(p.t).toISOString(), station, p.h, (p.h - points[0]!.h).toFixed(2)].join(",")).join("\n") + "\n";
+  const content = "timestamp_utc,station,h_nT,delta_from_first_sample_nT,delta_3min_nT\n" +
+    points.map((p,i) => [new Date(p.t).toISOString(), station, p.h, (p.h - points[0]!.h).toFixed(2), threeMinuteChange(points,i)?.toFixed(3) ?? ""].join(",")).join("\n") + "\n";
   const url = URL.createObjectURL(new Blob([content], {type:"text/csv;charset=utf-8"}));
   try {
     const a = document.createElement("a");
@@ -70,6 +70,8 @@ export default function GroundTruth({ now }: { now: number }) {
 
   const stats = useMemo(() => groundStats(points, now), [points, now]);
   const graph = useMemo(() => paths(points), [points]);
+  const peak = useMemo(() => strongestChange(points), [points]);
+  const change = threeMinuteChange(points, cursor ?? points.length - 1);
   const selected = cursor === null ? points.at(-1) ?? null : points[cursor] ?? null;
   const site = GROUND_STATIONS.find(s => s.code === station)!;
   return <section className="ground-truth" aria-label="USGS observed ground magnetometers">
@@ -97,16 +99,19 @@ export default function GroundTruth({ now }: { now: number }) {
       {!stats.fresh && <p className="ground-stale" role="status">This observatory's latest returned measurement is older than 20 minutes. The trace is historical context, not a current ground reading.</p>}
       <div className="ground-chart-wrap">
         <div className="ground-chart-heading"><span>H OFFSET · nT relative to first valid sample</span><span>{points.length} valid minutes · gaps preserved</span></div>
-        <svg viewBox="0 0 900 246" preserveAspectRatio="none" role="img" aria-label={`Observed horizontal magnetic field at ${site.name}, ${points.length} samples; gaps of more than three minutes are not connected`} className="ground-chart">
+        <svg viewBox="0 0 900 246" preserveAspectRatio="none" role="img" aria-label={`Observed horizontal magnetic field at ${site.name}, ${points.length} samples; missing minutes are not connected`} className="ground-chart">
           <line x1="28" y1="224" x2="872" y2="224" stroke="currentColor" strokeOpacity=".24" strokeDasharray="4 5"/>
+          {selected && <line x1={28 + 844 * (selected.t - points[0]!.t) / (stats.last!.t - points[0]!.t)} x2={28 + 844 * (selected.t - points[0]!.t) / (stats.last!.t - points[0]!.t)} y1="8" y2="234" stroke="#ffbc60" strokeWidth="2" vectorEffect="non-scaling-stroke"/>}
           {graph.map((d,i) => <path key={i} d={d} fill="none" stroke="var(--cyan)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"/>)}
         </svg>
         <div className="ground-time-axis"><span>{utc(points[0]!.t)}</span><span>{utc(stats.last!.t)}</span></div>
       </div>
       <label className="ground-scrub">Inspect an observed minute: <input type="range" min={0} max={points.length - 1} step={1} value={cursor ?? points.length - 1}
         onChange={e => setCursor(Number(e.target.value))} aria-label="Select a measured ground sample"/></label>
-      <div className="ground-selected">{selected && <><strong>{utc(selected.t)}</strong><span>H {selected.h.toFixed(1)} nT</span><span>{signed(selected.h - points[0]!.h)} from first sample</span></>}</div>
+      <div className="ground-selected">{selected && <><strong>{utc(selected.t)}</strong><span>H {selected.h.toFixed(1)} nT</span><span>{signed(selected.h - points[0]!.h)} from first sample</span><span>{change === null ? "3 min · incomplete" : signed(change, 3) + " over 3 min"}</span></>}</div>
       <div className="ground-actions">
+        {peak !== null && <button className="btn" type="button" onClick={() => setCursor(peak)}>Largest 3-minute swing · {signed(threeMinuteChange(points,peak),3)}</button>}
+        <button className="btn" type="button" onClick={() => setCursor(null)}>Last sample</button>
         <button className="btn" type="button" onClick={() => downloadCsv(station, points)}>Download observed minute CSV</button>
         <a href={url} target="_blank" rel="noreferrer">Open exact USGS request ↗</a>
       </div>

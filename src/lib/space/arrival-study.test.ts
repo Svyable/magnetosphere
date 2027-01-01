@@ -1,7 +1,7 @@
 import { it, expect, vi, afterEach } from "vitest";
 import { webcrypto } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { readStudy, studyFile, groundResponse, report } from "./arrival-study";
+import { readStudy, studyFile, replicationFile, groundResponse, report } from "./arrival-study";
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -55,4 +55,33 @@ it("rejects an altered observation before scoring", async () => {
   const bytes = load();
   bytes[52] = 42;
   await expect(readStudy(bytes.buffer)).rejects.toThrow("Unrecognized archive");
+});
+
+it("reproduces the independent Wind replication without pooling controls or SSCs", async () => {
+  vi.stubGlobal("crypto", webcrypto);
+  const bytes = new Uint8Array(readFileSync("public/" + replicationFile));
+  const { test, summary, cases, paired } = await readStudy(bytes.buffer, true);
+  expect(cases).toEqual([]);
+  expect(test.every((r) => r.row.wind && !r.ssc)).toBe(true);
+  expect(summary).toMatchObject({
+    windows: 221,
+    matches: 26,
+    falseAlarms: 58,
+    incomplete: 8,
+    abstained: 129,
+    outside: 0,
+    misses: null,
+    negative: null,
+  });
+  expect(summary.methods[0]!.maeMinutes).toBeCloseTo(8.91706142453, 6);
+  expect(summary.methods[1]!.maeMinutes).toBeCloseTo(8.09738034509, 6);
+  expect(summary.methods.map((m) => m.covered)).toEqual([5, 4]);
+  expect(paired).toMatchObject({ positionWins: 13, fixedWins: 13, ties: 0 });
+  expect(paired!.minutes).toBeCloseTo(0.8196810794, 6);
+  const folds = paired!.omitYear.map((x) => x.minutes!);
+  expect(Math.min(...folds)).toBeCloseTo(0.3074586165, 6);
+  expect(Math.max(...folds)).toBeCloseTo(1.2227173254, 6);
+  await expect(readStudy(bytes.buffer)).rejects.toThrow("Unrecognized archive");
+  bytes[25] = 0;
+  await expect(readStudy(bytes.buffer, true)).rejects.toThrow("Unrecognized archive");
 });
