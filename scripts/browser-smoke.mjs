@@ -66,6 +66,40 @@ try {
     const box = await page.locator("#scene-wrap canvas").boundingBox();
     if (!box || box.width < 400 || box.height < 300) throw new Error("3D canvas has invalid dimensions: " + JSON.stringify(box));
   });
+  await check("Decorative header orbit honors OS, app motion and power preferences", async () => {
+    const mark = page.locator(".brand-mark");
+    const animation = () => mark.evaluate(el => getComputedStyle(el, "::after").animationName);
+    if (await animation() !== "none") throw new Error("Header orbit ignored reduced motion");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+    const low = page.getByRole("switch", { name: /Low-power mode/i });
+    const motion = page.getByRole("switch", { name: /Reduce motion/i });
+    const lowWasOn = await low.getAttribute("aria-checked") === "true";
+    const motionWasOn = await motion.getAttribute("aria-checked") === "true";
+    const before = await mark.boundingBox();
+    try {
+      if (lowWasOn) await low.click();
+      if (motionWasOn) await motion.click();
+      await page.waitForFunction(() => {
+        const el = document.querySelector(".brand-mark");
+        return el && getComputedStyle(el, "::after").animationName === "brand-field-orbit";
+      });
+      const after = await mark.boundingBox();
+      if (!before || !after || before.width !== after.width || before.height !== after.height) throw new Error("Header orbit changes layout");
+      await motion.click();
+      if (await animation() !== "none") throw new Error("Header orbit ignored app motion setting");
+      await motion.click();
+      await low.click();
+      if (await animation() !== "none") throw new Error("Header orbit ignored low-power setting");
+      await low.click();
+    } finally {
+      if ((await low.getAttribute("aria-checked") === "true") !== lowWasOn) await low.click();
+      if ((await motion.getAttribute("aria-checked") === "true") !== motionWasOn) await motion.click();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await closeOverlay(page);
+    }
+    if (await animation() !== "none") throw new Error("Header orbit did not return to reduced motion");
+  });
   await page.screenshot({ path: out + "/desktop.png", fullPage: true });
 
   await check("Science missions select current camera and layers, and preserve shareable custom state", async () => {
@@ -622,6 +656,7 @@ try {
     await mobile.getByRole("dialog", { name: /Data passport/i }).waitFor();
     await closeOverlay(mobile);
     await checkAboutLinks(mobile);
+    if (await mobile.locator(".brand-mark").evaluate(el => getComputedStyle(el, "::after").animationName) !== "none") throw new Error("Mobile header orbit ignored reduced motion");
   });
   await mobile.screenshot({ path: out + "/mobile.png", fullPage: true });
   await mobile.close();

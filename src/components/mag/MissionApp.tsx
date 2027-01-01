@@ -486,7 +486,7 @@ export default function MissionApp() {
   return (
     <div ref={rootRef} className={"app-root" + (focus ? " focus-mode" : "")}>
       <header className="topbar">
-        <div className="brand"><span className="brand-mark" aria-hidden />MAGNETOSPHERE <span>/ EARTH NOW</span></div>
+        <div className="brand"><span className="brand-mark" data-motion={motionOff || lowPower ? "off" : "on"} aria-hidden />MAGNETOSPHERE <span>/ EARTH NOW</span></div>
         <div className="topbar-meta">
           <button className="btn-ghost forecast-topbar" onClick={() => setEventOpen(true)}>☉ Event Passport</button>
           <span className={live ? "mode mode-live" : "mode mode-hist"}>{live ? "LIVE" : "HISTORICAL"}</span>
