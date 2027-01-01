@@ -8,8 +8,8 @@ from urllib.parse import urljoin
 BASE = "https://svyable.github.io/magnetosphere/social/"
 WATCH = BASE + "watch/"
 PLAYER = BASE + "player.html"
-POSTER = BASE + "magnetosphere-earth-v1.jpg"
-VIDEO = BASE + "magnetosphere-rotation-v1.mp4"
+POSTER = BASE + "magnetosphere-earth-v2.jpg"
+VIDEO = BASE + "magnetosphere-rotation-v2.mp4"
 
 def require(ok, message):
     if not ok:
@@ -62,7 +62,7 @@ def main():
     }.items():
         require(h.meta.get(k)==[v], f"Unexpected player metadata: {k}")
     require(VIDEO in [urljoin(WATCH, x or "") for x in h.links], "Missing MP4 download")
-    for name in ("magnetosphere-earth-v1.jpg", "magnetosphere-rotation-v1.mp4"):
+    for name in ("magnetosphere-earth-v2.jpg", "magnetosphere-rotation-v2.mp4"):
         b = (a.folder / name).read_bytes()
         require(len(b)>1000 and len(b)<5_000_000, f"Invalid asset size {name}")
         if name.endswith(".mp4"):

@@ -61,8 +61,11 @@ jobs:
           test -s .output/public/index.html
           test -f .output/public/textures/earth_atmos_2048.jpg
           test -f .output/public/textures/earth_lights_2048.png
-          python3 scripts/check-social-card.py .output/public/index.html .output/public/social/magnetosphere-earth-v1.jpg --expected-image public/social/magnetosphere-earth-v1.jpg
+          python3 scripts/check-social-card.py .output/public/index.html .output/public/social/magnetosphere-earth-v2.jpg --expected-image public/social/magnetosphere-earth-v2.jpg
           python3 scripts/check-social-player.py .output/public/social --expected-folder public/social
+          # A previously shared URL may still reference the v1 poster or stream.
+          cmp public/social/magnetosphere-earth-v1.jpg .output/public/social/magnetosphere-earth-v1.jpg
+          cmp public/social/magnetosphere-rotation-v1.mp4 .output/public/social/magnetosphere-rotation-v1.mp4
           touch .output/public/.nojekyll
           cp .output/public/index.html .output/public/404.html
           # Prove which Git commit is actually served by GitHub Pages.
@@ -129,14 +132,14 @@ jobs:
           # Fetch the user's no-trailing-slash share URL as a crawler. The redirect must
           # serve the static head and the versioned JPEG without JavaScript.
           curl --fail --silent --show-error --location --max-time 20 -A 'Twitterbot/1.0' "$SITE_ROOT" -o /tmp/magnetosphere-card.html
-          mime=$(curl --fail --silent --show-error --location --max-time 20 -A 'Twitterbot/1.0' -w '%{content_type}' "$SITE_ROOT/social/magnetosphere-earth-v1.jpg" -o /tmp/magnetosphere-card.jpg)
+          mime=$(curl --fail --silent --show-error --location --max-time 20 -A 'Twitterbot/1.0' -w '%{content_type}' "$SITE_ROOT/social/magnetosphere-earth-v2.jpg" -o /tmp/magnetosphere-card.jpg)
           [[ "$mime" == image/jpeg* ]]
-          python3 scripts/check-social-card.py /tmp/magnetosphere-card.html /tmp/magnetosphere-card.jpg --expected-image public/social/magnetosphere-earth-v1.jpg
+          python3 scripts/check-social-card.py /tmp/magnetosphere-card.html /tmp/magnetosphere-card.jpg --expected-image public/social/magnetosphere-earth-v2.jpg
           mkdir -p /tmp/magnetosphere-social/watch
-          cp /tmp/magnetosphere-card.jpg /tmp/magnetosphere-social/magnetosphere-earth-v1.jpg
+          cp /tmp/magnetosphere-card.jpg /tmp/magnetosphere-social/magnetosphere-earth-v2.jpg
           curl --fail --silent --show-error --location --max-time 20 -A 'Twitterbot/1.0' "$SITE_ROOT/social/watch/" -o /tmp/magnetosphere-social/watch/index.html
           curl --fail --silent --show-error --location --max-time 20 "$SITE_ROOT/social/player.html" -o /tmp/magnetosphere-social/player.html
-          video_mime=$(curl --fail --silent --show-error --location --max-time 30 -w '%{content_type}' "$SITE_ROOT/social/magnetosphere-rotation-v1.mp4" -o /tmp/magnetosphere-social/magnetosphere-rotation-v1.mp4)
+          video_mime=$(curl --fail --silent --show-error --location --max-time 30 -w '%{content_type}' "$SITE_ROOT/social/magnetosphere-rotation-v2.mp4" -o /tmp/magnetosphere-social/magnetosphere-rotation-v2.mp4)
           [[ "$video_mime" == video/mp4* ]]
           python3 scripts/check-social-player.py /tmp/magnetosphere-social --expected-folder public/social
           echo 'Production Pages revision and critical assets verified.'
