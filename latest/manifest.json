@@ -1,12 +1,10 @@
 {
- "updatedAt": "2027-01-02T14:31:01.779Z",
+ "updatedAt": "2027-01-02T20:01:58.732Z",
  "results": [
   {
    "id": "3-day-forecast",
    "ok": true,
-   "wrote": [
-    "snapshots/3-day-forecast/2027-01-02T1230Z.txt"
-   ],
+   "wrote": [],
    "note": "issued 2027-01-02T1230Z"
   },
   {
@@ -25,7 +23,7 @@
    "id": "enlil",
    "ok": true,
    "wrote": [],
-   "note": "4250 samples, file updated 2027-01-02T1427Z"
+   "note": "4250 samples, file updated 2027-01-02T2000Z"
   },
   {
    "id": "alerts",
