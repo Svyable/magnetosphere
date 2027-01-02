@@ -388,6 +388,7 @@ export default function MissionApp() {
       if (observatoryMode==="solar-system") {
         if(journeySelection.planet)q.set("planet",journeySelection.planet.toLowerCase());
         if(journeySelection.planetDate)q.set("planetDate",journeySelection.planetDate);
+        if(journeySelection.flyby&&(!journeySelection.planet||journeySelection.planet==="Jupiter")){q.set("flyby",journeySelection.flyby);if(journeySelection.flybySample!==undefined)q.set("flybySample",String(journeySelection.flybySample));}
       }
     }
     if (cinematic) q.set("cine", "1");

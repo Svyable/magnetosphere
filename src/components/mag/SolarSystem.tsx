@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { PLANETS, PLANET_MAPS, planetId, planetEpoch, planetPositions, HORIZONS, EPHEMERIS_SOURCE, JRM33_PAPER } from "@/lib/space/solar-system";
 import type { JourneySelection } from "@/lib/space/journey";
 import "./solar-system.css";
+import FlybyReplay from "./FlybyReplay";
+import {FLYBYS,flybySample} from "@/lib/space/planetary-flyby";
 
 type Props={selection:JourneySelection;onSelection:(s:JourneySelection)=>void;captured:number|null;frozen:boolean;onClose:()=>void;modal:boolean;nav:ReactNode};
 function PlanetArt({planet}:{planet:typeof PLANETS[number]}){
@@ -33,13 +35,13 @@ export default function SolarSystem({selection,onSelection,captured,frozen,onClo
  const pos=positions.find(p=>p.id===planet.id);
  const map=planet.id==="Jupiter"?PLANET_MAPS.Jupiter:planet.id==="Mars"?PLANET_MAPS.Mars:null;
  useEffect(()=>{if(!modal)return;const d=ref.current;if(!d)return;d.showModal();return()=>d.close();},[modal]);
- function pick(value:string){setShowImage(false);setImageState("loading");setShare("");onSelection({...selection,planet:planetId(value),planetDate:day});}
+ function pick(value:string){setShowImage(false);setImageState("loading");setShare("");onSelection({...selection,planet:planetId(value),planetDate:day,flyby:undefined,flybySample:undefined});}
  function date(value:string){setShare("");onSelection({...selection,planet:planet.id,planetDate:new Date(planetEpoch(value,epoch)).toISOString().slice(0,10)});}
- async function copy(){const u=new URL(location.href);u.searchParams.set("view","solar-system");u.searchParams.set("planet",planet.id.toLowerCase());u.searchParams.set("planetDate",day);setShare(u.href);try{await navigator.clipboard.writeText(u.href)}catch{/* selectable fallback */}}
+ async function copy(){const u=new URL(location.href);u.searchParams.set("view","solar-system");u.searchParams.set("planet",planet.id.toLowerCase());u.searchParams.set("planetDate",day);if(planet.id==="Jupiter"&&selection.flyby){u.searchParams.set("flyby",selection.flyby);u.searchParams.set("flybySample",String(flybySample(selection.flybySample??(selection.flyby==="pj46"?255:60),FLYBYS[selection.flyby].rows)));}else{u.searchParams.delete("flyby");u.searchParams.delete("flybySample");}setShare(u.href);try{await navigator.clipboard.writeText(u.href)}catch{/* selectable fallback */}}
  const body=<div className="journey-shell solar-atlas">
  <header className="journey-header"><div><small>MAGNETOSPHERE / PLANETARY ATLAS</small><h1>Solar System</h1></div>{nav}</header>
  <div className="solar-epoch"><label>Model epoch · UTC <input aria-label="Planetary epoch" type="date" min="1900-01-01" max="2100-12-31" value={day} onChange={e=>date(e.target.value)}/></label><button type="button" onClick={copy}>Share atlas</button>{frozen&&<span>Frozen Earth passport preserved</span>}</div>
- {share&&<label className="journey-copy">Shareable atlas<input aria-label="Atlas share link" readOnly value={share} onFocus={e=>e.target.select()}/></label>}
+ {share&&!selection.flyby&&<label className="journey-copy">Shareable atlas<input aria-label="Atlas share link" readOnly value={share} onFocus={e=>e.target.select()}/></label>}
  <nav className="solar-worlds" aria-label="Select planet">{PLANETS.map(p=><button key={p.id} type="button" aria-pressed={p.id===planet.id} onClick={()=>pick(p.id)}><i style={{background:p.color}}/><span>{p.name}</span></button>)}</nav>
  <div className="solar-grid">
   <figure className="solar-orbits"><svg viewBox="0 0 320 320" aria-label="Computed heliocentric positions at selected date, compressed radial scale" role="img">
@@ -57,12 +59,14 @@ export default function SolarSystem({selection,onSelection,captured,frozen,onClo
   </section>
  </div>
 
+ {planet.id==="Jupiter"&&<div className="solar-receipt"><div><small>MEASURED ARCHIVES · JUNO FGM</small><h2>Spacecraft flybys</h2><p>Replay the original calibrated observations at Jupiter and Ganymede, independent of the atlas epoch.</p></div><button type="button" aria-expanded={!!selection.flyby} onClick={()=>{setShare("");onSelection({...selection,planet:"Jupiter",planetDate:day,flyby:selection.flyby?undefined:"pj46",flybySample:selection.flyby?undefined:255});}}>{selection.flyby?"Close":"Open"} Juno measured flyby recorder</button></div>}
+ {planet.id==="Jupiter"&&selection.flyby&&<FlybyReplay selection={selection} onSelection={next=>{setShare("");onSelection(next)}} onShare={copy} share={share}/>}
  <section className="solar-receipt" aria-label="Planetary magnetic evidence"><div><small>SOURCE RECEIPT · {map?map.kind:"Mission context only"}</small><h2>{map?planet.id==="Jupiter"?"The Great Blue Spot":"Mars' magnetic remnants":"Magnetic environment"}</h2><p>{map?map.scope:"No planet-specific magnetic field arrays are ingested for this view. Missing evidence is not a zero field or a quiet magnetosphere."}</p></div>
  {map&&<><p className="solar-map-meta">{map.id} · published {map.published} · {map.credit}</p>
  {!frozen&&<button type="button" onClick={()=>{setShowImage(v=>!v);setImageState("loading")}} aria-expanded={showImage}>{showImage?"Hide":"Load"} original NASA science map</button>}
  {showImage&&!frozen&&<figure className="solar-map"><img key={map.id} src={map.image} alt={planet.name+" published NASA radial magnetic field map with source-provided color scale"} onLoad={()=>setImageState("loaded")} onError={()=>setImageState("unavailable")} hidden={imageState==="unavailable"}/>{imageState!=="loaded"&&<p role="status">{imageState==="unavailable"?"Source image unavailable; open the receipt below.":"Loading source image…"}</p>}<figcaption>{map.credit} · source-provided colors, not visible-light imagery. This graphic is not recomputed from raw vectors.</figcaption></figure>}
  <a href={map.source} target="_blank" rel="noreferrer">Original {map.id} receipt ↗</a><details><summary>Retrieved image receipt</summary><p>{map.retrieved} UTC date · JPEG {map.dimensions} · {map.bytes.toLocaleString("en-US")} bytes</p><p className="solar-map-meta">SHA-256 {map.sha256}</p><p>This is a prior download receipt, not a hash verification of a future remotely loaded image. No image bytes are mirrored here.</p></details>{planet.id==="Jupiter"&&<p>JRM33 used Juno vectors from 32 of its first 33 polar orbits. <a href={JRM33_PAPER} target="_blank" rel="noreferrer">2022 model paper ↗</a></p>}</>}
- <div className="solar-source-links"><a href={planet.source} target="_blank" rel="noreferrer">Mission context ↗</a><a href={planet.archive} target="_blank" rel="noreferrer">Data / mission archive ↗</a></div><p className="journey-note">No Earth NOAA live values are extrapolated here. Positions are calculated locally; source release dates are not observation times. Raw Juno/MAVEN field calculations and off-Earth forecasts are not available in this phase.</p></section>
+ <div className="solar-source-links"><a href={planet.source} target="_blank" rel="noreferrer">Mission context ↗</a><a href={planet.archive} target="_blank" rel="noreferrer">Data / mission archive ↗</a></div><p className="journey-note">No Earth NOAA live values are extrapolated here. Positions are calculated locally; source release dates are not observation times. Measured Juno flyby replays are separate from source maps; no MAVEN vectors, field-model evaluation or off-Earth forecasts are available in this phase.</p></section>
  <button type="button" onClick={onClose}>Return to Earth</button>
  </div>;
  return modal?<dialog className="journey-dialog" aria-label="Solar System atlas" ref={ref} onCancel={e=>{e.preventDefault();onClose()}} onKeyDown={e=>e.stopPropagation()}>{body}</dialog>:<main className="journey-page">{body}</main>;
