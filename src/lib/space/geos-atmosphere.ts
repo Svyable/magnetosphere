@@ -27,28 +27,28 @@ function rec(v:unknown):Record<string,unknown>{require(v!==null&&typeof v==="obj
 function utc(v:unknown):string{require(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().replace(".000","")===v,"Invalid UTC");return v}
 function hex(v:unknown):string{require(typeof v==="string"&&/^[a-f0-9]{64}$/.test(v),"Invalid hash");return v}
 export function parseGeos(raw:unknown,layer:GeosLayer):GeosDataset{
- const x=rec(raw),lat=rec(x.lat),lon=rec(x.lon),indices=x.sourceIndices;
- require(x.schema===1&&x.layer===layer&&x.variable===GEOS_LAYERS[layer].variable&&x.collection==="tavg3_2d_aer_Nx"&&x.kind==="assimilation-model"&&x.units==="dimensionless optical depth","GEOS layer/units mismatch");
- require(x.width===GEOS_W&&x.height===GEOS_H&&lat.origin===-90&&lat.step===2&&lon.origin===-180&&lon.step===2.5&&x.encoding==="float32-le-base64-south-to-north","GEOS grid/frame mismatch");
+ const x=rec(raw),lat=rec(x["lat"]),lon=rec(x["lon"]),indices=x["sourceIndices"];
+ require(x["schema"]===1&&x["layer"]===layer&&x["variable"]===GEOS_LAYERS[layer].variable&&x["collection"]==="tavg3_2d_aer_Nx"&&x["kind"]==="assimilation-model"&&x["units"]==="dimensionless optical depth","GEOS layer/units mismatch");
+ require(x["width"]===GEOS_W&&x["height"]===GEOS_H&&lat["origin"]===-90&&lat["step"]===2&&lon["origin"]===-180&&lon["step"]===2.5&&x["encoding"]==="float32-le-base64-south-to-north","GEOS grid/frame mismatch");
  require(Array.isArray(indices)&&indices.length===2&&indices.every(i=>Number.isSafeInteger(i)&&i>=0)&&indices[1]-indices[0]===2,"Invalid source indices");
- const [lo,hi]=indices as [number,number],f0=utc(x.catalogFirst),f1=utc(x.catalogLast),retrievedUtc=utc(x.retrievedUtc);
+ const [lo,hi]=indices as [number,number],f0=utc(x["catalogFirst"]),f1=utc(x["catalogLast"]),retrievedUtc=utc(x["retrievedUtc"]);
  require(Date.parse(f0)+hi*10800000===Date.parse(f1)&&Date.parse(f1)<=Date.parse(retrievedUtc),"Invalid catalog time range");
  const source=GEOS_BASE+`.ascii?${GEOS_LAYERS[layer].variable.toLowerCase()}[${lo}:1:${hi}][0:8:720][0:8:1144]`;
- require(x.source===source&&typeof x.sourceBytes==="number"&&Number.isSafeInteger(x.sourceBytes)&&x.sourceBytes>0&&x.sourceBytes<=1800000,"GEOS source mismatch");
- require(Array.isArray(x.frames)&&x.frames.length===3,"GEOS frame count");
- const frames=x.frames.map((f,i)=>{
-  const a=rec(f),centerUtc=utc(a.centerUtc);
+ require(x["source"]===source&&typeof x["sourceBytes"]==="number"&&Number.isSafeInteger(x["sourceBytes"])&&x["sourceBytes"]>0&&x["sourceBytes"]<=1800000,"GEOS source mismatch");
+ require(Array.isArray(x["frames"])&&x["frames"].length===3,"GEOS frame count");
+ const frames=x["frames"].map((f,i)=>{
+  const a=rec(f),centerUtc=utc(a["centerUtc"]);
   require(Date.parse(centerUtc)===Date.parse(f0)+(lo+i)*10800000,"GEOS source timestamp mismatch");
-  require(typeof a.values==="string"&&a.values.length===Math.ceil(GEOS_W*GEOS_H*4/3)*4,"GEOS value size");
-  const bin=atob(a.values),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  require(typeof a["values"]==="string"&&a["values"].length===Math.ceil(GEOS_W*GEOS_H*4/3)*4,"GEOS value size");
+  const bin=atob(a["values"]),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
   require(bytes.byteLength===GEOS_W*GEOS_H*4,"GEOS byte size");
   const view=new DataView(bytes.buffer),values=new Float32Array(GEOS_W*GEOS_H);
   let valid=0,min=Infinity,max=-Infinity;
   for(let j=0;j<values.length;j++){const value=view.getFloat32(j*4,true);require(Number.isNaN(value)||(Number.isFinite(value)&&value>=0&&value<=100),"Invalid GEOS value");values[j]=value;if(!Number.isNaN(value)){valid++;min=Math.min(min,value);max=Math.max(max,value)}}
-  require(valid===a.valid&&valid>=.95*values.length&&max>0&&typeof a.min==="number"&&typeof a.max==="number"&&Math.abs(a.min-min)<=1e-6*Math.max(1,min)&&Math.abs(a.max-max)<=1e-6*Math.max(1,max),"GEOS coverage/range mismatch");
+  require(valid===a["valid"]&&valid>=.95*values.length&&max>0&&typeof a["min"]==="number"&&typeof a["max"]==="number"&&Math.abs(a["min"]-min)<=1e-6*Math.max(1,min)&&Math.abs(a["max"]-max)<=1e-6*Math.max(1,max),"GEOS coverage/range mismatch");
   return {layer,centerUtc,valid,min,max,values};
  });
- return {layer,source,sourceBytes:x.sourceBytes,sourceSha256:hex(x.sourceSha256),catalogSha256:hex(x.catalogSha256),catalogFirst:f0,catalogLast:f1,sourceIndices:[lo,hi],retrievedUtc,frames};
+ return {layer,source,sourceBytes:x["sourceBytes"],sourceSha256:hex(x["sourceSha256"]),catalogSha256:hex(x["catalogSha256"]),catalogFirst:f0,catalogLast:f1,sourceIndices:[lo,hi],retrievedUtc,frames};
 }
 /** Source nodes are south→north and west→east; poles are included. Longitude wraps. */
 export function geosSample(frame:GeosFrame,lat:number,lon:number):number|null{
