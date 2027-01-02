@@ -2,10 +2,10 @@
  "schemaVersion": 1,
  "source": "https://services.swpc.noaa.gov/products/alerts.json",
  "status": "success",
- "attemptedAt": "2027-01-02T06:24:25.819Z",
- "lastSuccessAt": "2027-01-02T06:24:25.819Z",
+ "attemptedAt": "2027-01-02T14:31:01.931Z",
+ "lastSuccessAt": "2027-01-02T14:31:01.931Z",
  "latestIssueAt": "2027-01-02T05:00:00.000Z",
- "messages": 87,
+ "messages": 86,
  "ambiguousLatestSerials": [],
- "payloadSha256": "c819e0fec8df962346fdc59a6c1870e0ee590579f7d42547d0c59b97b29a84d0"
+ "payloadSha256": "f1c940dc38157ce8de558505710e489e60699dfcdca0f77140ccb3cd1266c5f3"
 }
