@@ -187,6 +187,33 @@ try {
   const errors=[];p.on("pageerror",e=>errors.push(e.message));
   await p.route("**/*",route=>route.request().url().startsWith(url)?route.continue():route.abort());
   await p.goto(url,{waitUntil:"domcontentloaded"});
+  // On a runner with <=4 logical CPUs the real app defaults to low-power even
+  // at desktop widths. Exercise the user-visible policy before enabling motion.
+  async function lowPower(enabled){
+    await p.getByRole("button",{name:"Keyboard shortcuts",exact:true}).click();
+    const help=p.getByRole("dialog",{name:"Controls, comfort & accessibility"});
+    const power=help.getByRole("switch",{name:/Low-power mode/});
+    await power.waitFor();
+    if((await power.getAttribute("aria-checked")==="true")!==enabled)await power.click();
+    await p.waitForFunction(expected=>JSON.parse(localStorage.getItem("magnetosphere.prefs.v1")||"{}").lowPower===expected,enabled);
+    assert.equal(await power.getAttribute("aria-checked"),String(enabled));
+    await help.getByRole("button",{name:"Close · Esc",exact:true}).click();
+    await help.waitFor({state:"hidden"});
+  }
+  await lowPower(true);
+  await p.getByRole("navigation",{name:"Observatory view"}).getByRole("button",{name:"Sun–Earth",exact:true}).click();
+  const journey=p.getByRole("dialog",{name:"Sun Earth observatory"});
+  await journey.getByRole("combobox",{name:"Journey event"}).selectOption("may-2024");
+  await journey.getByText(/Curated historical milestone/).waitFor();
+  assert(await journey.getByRole("button",{name:"Play journey"}).isDisabled());
+  await journey.getByText("Reduced motion or low-power mode: manual checkpoints only.").waitFor();
+  await p.keyboard.press("Escape");await journey.waitFor({state:"hidden"});
+  await lowPower(false);
+  // Start fresh with the explicitly selected preference. OS no-preference still
+  // must hold, and the real brand comfort marker must agree.
+  await p.goto(url,{waitUntil:"domcontentloaded"});
+  assert(await p.evaluate(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches));
+  await p.locator('.brand-mark[data-motion="on"]').waitFor();
   await checkJourney(p,1280,url,true);assert.deepEqual(errors,[]);await p.close();
 } finally {
   await browser.close();

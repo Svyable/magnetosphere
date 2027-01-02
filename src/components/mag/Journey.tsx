@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { encodePassport, status, type Passport } from "@/lib/space/event-passport";
 import { eventById, REPLAY_EVENTS } from "@/lib/space/replay";
 import { CCMC_SCOREBOARD_PAGE, ensemble, type CmeArchive } from "@/lib/space/ccmc";
 import { checkpointIndex, historicalCheckpoints, observationCheckpoints, type JourneyMode, type JourneySelection } from "@/lib/space/journey";
 import { fmtUtcS } from "./ui";
-import SunMagnetic from "./SunMagnetic";
 import "./journey.css";
+const SunMagnetic = lazy(() => import("./SunMagnetic"));
 
 export function JourneyModes({mode,onMode}:{mode:JourneyMode;onMode:(m:JourneyMode)=>void}) {
   return <nav className="journey-mode-switch" aria-label="Observatory view">{(["earth","journey","sun"] as const).map((m,i)=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>onMode(m)}>{["Earth","Sun–Earth","Sun"][i]}</button>)}</nav>;
@@ -84,7 +84,7 @@ export default function Journey({mode,onMode,selection,onSelection,snapshot,froz
       <button type="button" onClick={()=>choose(index+1)} disabled={index>=n-1} aria-label="Next checkpoint">→</button>
       <button type="button" onClick={share}>Share</button>
     </section>
-    {(reducedMotion||osReduced)&&<small className="journey-note">Reduced motion: manual checkpoints only.</small>}
+    {(reducedMotion||osReduced)&&<small className="journey-note">Reduced motion or low-power mode: manual checkpoints only.</small>}
     {copied&&<label className="journey-copy">Shareable view<input aria-label="Journey share link" readOnly value={copied} onFocus={e=>e.target.select()}/></label>}
     <details className="journey-evidence"><summary>Evidence & three independent clocks</summary>
       <div className="journey-clocks">
@@ -94,7 +94,7 @@ export default function Journey({mode,onMode,selection,onSelection,snapshot,froz
       </div>
       <p>{event?event.scope:"Independent observations on a shared UTC axis; they do not establish a shared eruption, arrival or cause. Missing data is not quiet space weather."}</p>
       {!frozen&&!event&&<article className="journey-archive"><h3>CCMC CME Scoreboard · separate archive</h3><p>{archive?"Archive retrieved "+fmtUtcS(archive.fetchedAt)+(archiveFailed?" · refresh failed":""):"Archive unavailable or loading"}</p>{cme&&<p>Latest listed CME observation {fmtUtcS(cme.observedAt)}. {cme.arrivalAt?"Recorded L1 arrival "+fmtUtcS(cme.arrivalAt):cme.noArrivalObserved?"No arrival recorded by provider":ens?"Model-member spread "+fmtUtcS(ens.earliest)+" – "+fmtUtcS(ens.latest)+" ("+ens.n+" methods)":"No member timing available"}. Not linked to the current GOES or L1 samples.</p>}<a href={CCMC_SCOREBOARD_PAGE} target="_blank" rel="noreferrer">NASA CCMC source ↗</a></article>}
-      {!frozen&&!event&&mode==="sun"&&<div><button type="button" aria-expanded={solarOpen} onClick={()=>setSolarOpen(v=>!v)}> {solarOpen?"Hide":"Show"} live SDO magnetogram & NOAA region context</button>{solarOpen&&<SunMagnetic now={snapshot?.captured??Date.now()} speed={snapshot&&status(snapshot,"wind")==="Current"?snapshot.wind?.v??null:null}/>}</div>}
+      {!frozen&&!event&&mode==="sun"&&<div><button type="button" aria-expanded={solarOpen} onClick={()=>setSolarOpen(v=>!v)}> {solarOpen?"Hide":"Show"} live SDO magnetogram & NOAA region context</button>{solarOpen&&<Suspense fallback={<p role="status">Loading solar evidence…</p>}><SunMagnetic now={snapshot?.captured??Date.now()} speed={snapshot&&status(snapshot,"wind")==="Current"?snapshot.wind?.v??null:null}/></Suspense>}</div>}
     </details>
     <p className="journey-note">Artwork is illustrative. Solar event coordinates and the actual sunlight terminator are not reconstructed. Polar glow indicates context, not a visibility prediction. <button type="button" onClick={onClose}>Return to Earth</button></p>
   </div>;
