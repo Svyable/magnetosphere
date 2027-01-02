@@ -23,6 +23,7 @@ import { efieldColorT, efieldStats } from "@/lib/space/geoelectric";
 import { satStatus } from "@/lib/space/goes-mag";
 import OrbitalInspector from "./OrbitalInspector";
 import { highestIssuedG, opsStatus } from "@/lib/space/ops";
+import { ALERT_STALE_MS, sourceCheck } from "@/lib/space/source-check";
 import { forecastPeak, gFromKp } from "@/lib/space/forecast";
 import {parseForecastClock,parseForecastHorizon,parseStormTarget,type ForecastHorizon,type ForecastClock} from "@/lib/space/forecast-ux";
 import { estimatedArrival, incomingOutlook } from "@/lib/space/incoming";
@@ -341,7 +342,11 @@ export default function MissionApp() {
   const ovValid = live && st.ov === "live" && ov.data && ov.data.points.length > 0;
   const lastRefresh = Math.max(wind.dataUpdatedAt, mag.dataUpdatedAt, kp.dataUpdatedAt, ov.dataUpdatedAt);
   const peakKpAhead = forecastPeak(kpForecast.data ?? [], now);
-  const ops = swpcAlerts.data ? opsStatus(swpcAlerts.data, now) : null;
+  const alertCheck = sourceCheck({ now, hasData: swpcAlerts.data !== undefined,
+    successfulAt: swpcAlerts.dataUpdatedAt || null, failedAt: swpcAlerts.errorUpdatedAt || null,
+    failed: swpcAlerts.isError, pending: swpcAlerts.isPending, maxAgeMs: ALERT_STALE_MS });
+  const projection = alertCheck.state === "current" && swpcAlerts.data ? opsStatus(swpcAlerts.data, now) : null;
+  const ops = projection && !projection.ambiguous.length ? projection : null;
   const issuedG = ops ? highestIssuedG(ops, now) : null;
   const leadIssued = ops ? ([...ops.warnings].sort((x, y) => (y.scale ?? "").localeCompare(x.scale ?? ""))[0] ?? ops.watches[0] ?? null) : null;
   const issuedCount = ops ? ops.warnings.length + ops.watches.length : 0;
@@ -357,7 +362,9 @@ export default function MissionApp() {
     { id: "xr", title: "GOES X-ray long band", producer: "NOAA SWPC GOES", role: "measurement", url: XRAY_URL, observedAt: xr.data?.long.at(-1)?.t ?? null, browserUpdatedAt: xr.dataUpdatedAt || null, thresholdMinutes: 10, count: xr.data?.long.length ?? 0, failed: xr.isError, note: "Measured 0.1–0.8 nm solar X-ray flux; flare class is derived" },
   ];
   const requestRefresh = () => {
-    void Promise.allSettled([wind.refetch(), mag.refetch(), kp.refetch(), hp.refetch(), ov.refetch(), xr.refetch()]);
+    // Coalesce explicit refresh with a query already running.
+    const options = { cancelRefetch: false };
+    void Promise.allSettled([wind.refetch(options), mag.refetch(options), kp.refetch(options), hp.refetch(options), ov.refetch(options), xr.refetch(options), swpcAlerts.refetch(options), kpForecast.refetch(options)]);
   };
 
   // Share URL sync
@@ -486,7 +493,7 @@ export default function MissionApp() {
   return (
     <div ref={rootRef} className={"app-root" + (focus ? " focus-mode" : "")}>
       <header className="topbar">
-        <div className="brand"><span className="brand-mark" aria-hidden />MAGNETOSPHERE <span>/ EARTH NOW</span></div>
+        <div className="brand"><svg className="brand-mark" viewBox="0 0 80 64" width="36" height="29" data-motion={motionOff || lowPower ? "off" : "on"} aria-hidden="true" focusable="false"><rect width="80" height="64" rx="8" fill="#06101d"/><path className="brand-shield" d="M77 8C57 10 42 3 30 3C12 3 3 15 3 32S12 61 30 61C42 61 57 54 77 56" fill="none" stroke="#6e8dff" strokeWidth="2.3" strokeLinecap="round"/><g fill="none" stroke="#61f2dc" strokeWidth="2" strokeLinecap="round"><path className="brand-field-line" d="M30 16C17 8 7 20 7 32S17 56 30 48"/><path className="brand-field-line" d="M30 16C19 12 13 24 13 32S19 52 30 48"/><path className="brand-field-line" d="M30 16C53 4 72 17 72 32S53 60 30 48"/><path className="brand-field-line" d="M30 16C45 8 58 21 58 32S45 56 30 48"/><path className="brand-dipole-trace" pathLength="100" stroke="#e0fff6" strokeWidth="2.4" d="M30 16C17 8 7 20 7 32S17 56 30 48M30 16C53 4 72 17 72 32S53 60 30 48"/></g><circle className="brand-earth" cx="30" cy="32" r="15" fill="#116ca3" stroke="#baf2ff" strokeWidth="1.65"/><g className="brand-continents" fill="#78e2b5"><path d="M17 27L20 21L24 18.7L28 21L26 23.5L27 26.5L23.5 29L21 27Z"/><path d="M25 29.5L29.5 31L31.5 34.7L28.8 38L27.5 44L25.8 38.8L23.6 33Z"/><path d="M33 23L37.5 19.8L42 23.7L39 26.4L35.5 25.4Z"/><path d="M34 27.7L39.4 27.4L43 31.2L40.6 37.8L37.5 40.6L33.7 35.4L32.4 31Z"/></g><path d="M25 19.5Q30 15.2 35 19.5M25 44.5Q30 48.8 35 44.5" fill="none" stroke="#ecfbff" strokeWidth="1.6" strokeLinecap="round"/><circle className="brand-pole" cx="30" cy="16" r="2.6" fill="#f4ffff" stroke="#62f4d7" strokeWidth="1"/><circle className="brand-pole" cx="30" cy="48" r="2.6" fill="#f4ffff" stroke="#62f4d7" strokeWidth="1"/></svg>MAGNETOSPHERE <span>/ EARTH NOW</span></div>
         <div className="topbar-meta">
           <button className="btn-ghost forecast-topbar" onClick={() => setEventOpen(true)}>☉ Event Passport</button>
           <span className={live ? "mode mode-live" : "mode mode-hist"}>{live ? "LIVE" : "HISTORICAL"}</span>
@@ -612,10 +619,13 @@ export default function MissionApp() {
               <span>{peakKpAhead ? (gFromKp(peakKpAhead.kp) ?? "Below G1") + " · projected peak" : "Future slots only; no invented values"}</span>
             </div>
             <div className={"teaser-issued" + (leadIssued ? " on" : "")} role="status">
-              {swpcAlerts.isError ? <span>NOAA alerts unavailable · not an all-clear</span>
+              {alertCheck.state === "failed" || alertCheck.state === "unavailable" ? <span>NOAA alerts unavailable · not an all-clear</span>
+                : alertCheck.state === "stale" ? <span>NOAA alert check is stale · not an all-clear</span>
+                : projection?.ambiguous.length ? <span>NOAA alert revisions conflict · status unverified · not an all-clear</span>
                 : !ops ? <span>Checking NOAA-issued watches & warnings…</span>
                 : leadIssued ? <span><b>NOAA {leadIssued.kind.toUpperCase()}{issuedG ? " · " + issuedG : ""}</b> {leadIssued.title}{leadIssued.kind === "warning" && leadIssued.validTo ? " · until " + fmtTime(leadIssued.validTo) + " UTC" : ""}{issuedCount > 1 ? ` · +${issuedCount - 1} more` : ""}</span>
-                : <span>No NOAA watch or warning in effect{ops.recentAlerts.length ? ` · ${ops.recentAlerts.length} alert${ops.recentAlerts.length > 1 ? "s" : ""} in last 24 h` : ""}</span>}
+                : <span>No current NOAA watch or warning found in fetched feed · not an all-clear{ops.recentAlerts.length ? ` · ${ops.recentAlerts.length} alert${ops.recentAlerts.length > 1 ? "s" : ""} in last 24 h` : ""}</span>}
+              <br/><small>Last successful check {fmtUtc(alertCheck.lastSuccessAt)}{alertCheck.state === "failed" && alertCheck.lastAttemptAt ? ` · failed ${fmtUtc(alertCheck.lastAttemptAt)}` : ""}{swpcAlerts.isFetching ? " · checking…" : ""}</small>
             </div>
             {incomingCme && <div className="teaser-model on">
               <span><b>CME ENSEMBLE</b> {ensemble(incomingCme)!.n} method{ensemble(incomingCme)!.n === 1 ? "" : "s"} · median arrival {new Date(ensemble(incomingCme)!.median).toLocaleString("en-US", { timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} UTC · spread {Math.round((ensemble(incomingCme)!.latest - ensemble(incomingCme)!.earliest) / 3_600_000)} h (NASA CCMC)</span>
@@ -739,7 +749,7 @@ export default function MissionApp() {
             ovationTarget={ov.data?.forecast??null}/>
         </Suspense>
       </Overlay>}
-      {forecastOpen && <Suspense fallback={<div className="loading" role="status">Loading NOAA predictions…</div>}><ForecastCenter now={now} data={kpForecast.data} fetchedAt={kpForecast.dataUpdatedAt} loading={kpForecast.isPending} error={kpForecast.isError} ovation={ov.data?.observed != null && ov.data.forecast != null ? {observed:ov.data.observed, forecast:ov.data.forecast} : null} onClose={() => setForecastOpen(false)} onRefresh={() => { void kpForecast.refetch(); void wind.refetch(); void mag.refetch(); }} incomingSamples={all} previewedAt={activePreview?.t ?? null} onPreview={previewIncoming}
+      {forecastOpen && <Suspense fallback={<div className="loading" role="status">Loading NOAA predictions…</div>}><ForecastCenter now={now} data={kpForecast.data} fetchedAt={kpForecast.dataUpdatedAt} loading={kpForecast.isPending} error={kpForecast.isError} ovation={ov.data?.observed != null && ov.data.forecast != null ? {observed:ov.data.observed, forecast:ov.data.forecast} : null} onClose={() => setForecastOpen(false)} onRefresh={requestRefresh} incomingSamples={all} previewedAt={activePreview?.t ?? null} onPreview={previewIncoming}
       horizon={forecastHorizon} onHorizon={setForecastHorizon} clock={forecastClock} onClock={setForecastClock}
       selectedStorm={stormFocus} onSelectedStorm={setStormFocus}/></Suspense>}
       {eventOpen && <LivePassport now={now} sun={xr} wind={wind} kp={kp} onClose={() => setEventOpen(false)} />}
@@ -795,6 +805,14 @@ export default function MissionApp() {
             <p>Earth day/night textures: NASA Blue Marble / Earth at Night (public domain), via the three.js examples. Data courtesy of NOAA SWPC and GFZ Potsdam. Layer organization and source-state feedback inspired by <a href="https://github.com/bilawalsidhu/gods-eye-view" target="_blank" rel="noreferrer">God’s Eye View</a> (independently implemented). Conceptual inspiration: <a href="https://github.com/Kracht/AEGIS" target="_blank" rel="noreferrer">AEGIS</a> (MIT) and <a href="https://terra.terryelemans.nl/" target="_blank" rel="noreferrer">TERRA</a>; implemented independently, no code copied.</p>
             <p>IGRF-14 model status: definitive DGRF 1945–2020, earlier historical IGRF non-definitive; 2025 IGRF non-definitive and 2025–2030 secular variation predictive (<a href="https://doi.org/10.1186/s40623-025-02360-0" target="_blank" rel="noreferrer">IAGA IGRF-14 technical description</a>). The field inspector gives internal main field at geocentric radius, not a street-level compass calibration.</p>
             <p className="caveat">Scientific status: NOAA L1/X-ray are measured upstream/sun sensors; Shue, OVATION and IGRF are models or forecasts; the bow shock/field lines are schematic. The Earth texture is historical imagery; EPIC/GOES are dated satellite observations. Not an operational forecast. For official alerts use <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noreferrer">NOAA SWPC</a>.</p>
+            <footer aria-label="About Magnetosphere">
+              <h3>About Magnetosphere</h3>
+              <ul>
+                <li><a href="https://github.com/Svyable/magnetosphere" target="_blank" rel="noreferrer">Source</a></li>
+                <li><a href="https://github.com/Svyable" target="_blank" rel="noreferrer">Sven Hardy Benson</a></li>
+                <li><a href="https://svyable.github.io/LibLib/galaxy/" target="_blank" rel="noreferrer">Explore the Svyable galaxy</a></li>
+              </ul>
+            </footer>
           </aside>
         </div>
       )}

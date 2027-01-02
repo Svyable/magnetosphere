@@ -9,6 +9,7 @@ import { parseRegions, parseSolarProbabilities, SUN_URLS } from "./sun-mag";
 import { ENLIL_URL, parseEnlil } from "./enlil";
 import { ARCHIVE_BASE, parseCmeArchive } from "./ccmc";
 import { useQuery } from "@tanstack/react-query";
+import { ALERT_POLL_MS, readSource } from "./source-check";
 import { parseHp30, parseKp, parseMag, parseOvation, parseWind } from "./model";
 
 const SWPC = "https://services.swpc.noaa.gov";
@@ -20,35 +21,20 @@ export const URLS = {
   hp30: "https://kp.gfz.de/app/json/",
 };
 
-export async function getJson(url: string): Promise<unknown> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20_000);
-  try {
-    const r = await fetch(url, { signal: ctl.signal, cache: "no-store" });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return await r.json();
-  } finally {
-    clearTimeout(timer);
-  }
+export function getJson(url: string, signal?: AbortSignal): Promise<unknown> {
+  return readSource(url, r => r.json(), signal);
 }
-
-async function getText(url: string): Promise<string> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20_000);
-  try {
-    const r = await fetch(url, { signal: ctl.signal, cache: "no-store" });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    return await r.text();
-  } finally { clearTimeout(timer); }
+function getText(url: string, signal?: AbortSignal): Promise<string> {
+  return readSource(url, r => r.text(), signal);
 }
+// Refetch stale queries on focus, not while hidden.
+const opts = { refetchInterval: 60_000, refetchIntervalInBackground: false, refetchOnWindowFocus: true, retry: 1, staleTime: 30_000 } as const;
 
-const opts = { refetchInterval: 60_000, refetchOnWindowFocus: false, retry: 1, staleTime: 30_000 } as const;
-
-export const useMag = () => useQuery({ queryKey: ["mag"], queryFn: async () => parseMag(await getJson(URLS.mag)), ...opts });
-export const useWind = () => useQuery({ queryKey: ["wind"], queryFn: async () => parseWind(await getJson(URLS.wind)), ...opts });
-export const useKp = () => useQuery({ queryKey: ["kp"], queryFn: async () => parseKp(await getJson(URLS.kp)), ...opts });
+export const useMag = () => useQuery({ queryKey: ["mag"], queryFn: async ({ signal }) => parseMag(await getJson(URLS.mag, signal)), ...opts });
+export const useWind = () => useQuery({ queryKey: ["wind"], queryFn: async ({ signal }) => parseWind(await getJson(URLS.wind, signal)), ...opts });
+export const useKp = () => useQuery({ queryKey: ["kp"], queryFn: async ({ signal }) => parseKp(await getJson(URLS.kp, signal)), ...opts });
 export const useOvation = () =>
-  useQuery({ queryKey: ["ovation"], queryFn: async () => parseOvation(await getJson(URLS.ovation)), ...opts });
+  useQuery({ queryKey: ["ovation"], queryFn: async ({ signal }) => parseOvation(await getJson(URLS.ovation, signal)), ...opts });
 /** Full NOAA OVATION grid, including *zero-valued* cells. Fetch only when
  * someone opens the point inspector; keep the lighter thresholded globe data.
  * A zero-valued grid cell is not an estimate of actual sky visibility.
@@ -62,20 +48,20 @@ export const useOvationGrid = (enabled: boolean) =>
 export const useHp30 = () =>
   useQuery({
     queryKey: ["hp30"],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const end = new Date();
       const start = new Date(end.getTime() - 24 * 3600_000);
       const f = (d: Date) => d.toISOString().slice(0, 19) + "Z";
-      return parseHp30(await getJson(`${URLS.hp30}?start=${f(start)}&end=${f(end)}&index=Hp30`));
+      return parseHp30(await getJson(`${URLS.hp30}?start=${f(start)}&end=${f(end)}&index=Hp30`, signal));
     },
     ...opts,
     retry: 0,
-    refetchInterval: 300_000,
+    refetchInterval: 300_000, staleTime: 120_000,
   });
 
 
 export const useXray = () =>
-  useQuery({ queryKey: ["xray"], queryFn: async () => parseXray(await getJson(XRAY_URL)), ...opts });
+  useQuery({ queryKey: ["xray"], queryFn: async ({ signal }) => parseXray(await getJson(XRAY_URL, signal)), ...opts });
 
 /** Deferred: only fetched when the gallery is opened. */
 export const useEpic = (enabled: boolean) =>
@@ -109,15 +95,15 @@ export const useGoesMeta = (k: GoesKey, enabled: boolean) =>
 export const useKpForecast = () =>
   useQuery({
     queryKey: ["kp-forecast-72h"],
-    queryFn: async () => parseKpForecast(await getJson(FORECAST_URLS.kp)),
-    refetchInterval: 10 * 60_000, refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) => parseKpForecast(await getJson(FORECAST_URLS.kp, signal)),
+    refetchInterval: 10 * 60_000, refetchIntervalInBackground: false, refetchOnWindowFocus: true,
     retry: 1, staleTime: 5 * 60_000,
   });
 
 export const useGeomagBulletin = (enabled: boolean) =>
   useQuery({
     queryKey: ["noaa-geomag-bulletin"], enabled,
-    queryFn: async () => parseGeomagBulletin(await getText(FORECAST_URLS.geomag)),
+    queryFn: async ({ signal }) => parseGeomagBulletin(await getText(FORECAST_URLS.geomag, signal)),
     refetchInterval: enabled ? 30 * 60_000 : false, refetchOnWindowFocus: true,
     retry: 1, staleTime: 20 * 60_000,
   });
@@ -125,7 +111,7 @@ export const useGeomagBulletin = (enabled: boolean) =>
 export const use27DayOutlook = (enabled: boolean) =>
   useQuery({
     queryKey: ["noaa-27-day-outlook"], enabled,
-    queryFn: async () => parse27DayOutlook(await getText(FORECAST_URLS.outlook)),
+    queryFn: async ({ signal }) => parse27DayOutlook(await getText(FORECAST_URLS.outlook, signal)),
     refetchInterval: enabled ? 2 * 3600_000 : false, refetchOnWindowFocus: true,
     retry: 1, staleTime: 60 * 60_000,
   });
@@ -134,16 +120,16 @@ export const use27DayOutlook = (enabled: boolean) =>
 export const useSwpcAlerts = () =>
   useQuery({
     queryKey: ["noaa-swpc-alerts"],
-    queryFn: async () => parseAlerts(await getJson(OPS_URLS.alerts)),
-    refetchInterval: 2 * 60_000, refetchOnWindowFocus: true,
-    retry: 1, staleTime: 60_000,
+    queryFn: async ({ signal }) => parseAlerts(await getJson(OPS_URLS.alerts, signal)),
+    refetchInterval: ALERT_POLL_MS, refetchIntervalInBackground: false, refetchOnWindowFocus: true,
+    retry: 0, staleTime: 30_000,
   });
 
 /** Dated 3-day forecast (S1+ radiation storm, R1–R2 / R3+ radio blackout probabilities). */
 export const useThreeDayForecast = (enabled: boolean) =>
   useQuery({
     queryKey: ["noaa-3-day-forecast"], enabled,
-    queryFn: async () => parseThreeDayForecast(await getText(OPS_URLS.threeDay)),
+    queryFn: async ({ signal }) => parseThreeDayForecast(await getText(OPS_URLS.threeDay, signal)),
     refetchInterval: enabled ? 30 * 60_000 : false, refetchOnWindowFocus: true,
     retry: 1, staleTime: 20 * 60_000,
   });

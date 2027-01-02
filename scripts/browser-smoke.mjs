@@ -16,6 +16,24 @@ async function closeOverlay(page) {
   const btn = page.getByRole("button", { name: /Close · Esc/ });
   if (await btn.count()) await btn.first().click();
 }
+async function checkAboutLinks(page) {
+  await page.getByRole("button", { name: "Sources & method", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Sources and methodology" });
+  await drawer.waitFor();
+  const about = drawer.locator('footer[aria-label="About Magnetosphere"]');
+  await about.scrollIntoViewIfNeeded();
+  for (const [name, href] of [
+    ["Source", "https://github.com/Svyable/magnetosphere"],
+    ["Sven Hardy Benson", "https://github.com/Svyable"],
+    ["Explore the Svyable galaxy", "https://svyable.github.io/LibLib/galaxy/"],
+  ]) {
+    const a = about.getByRole("link", { name, exact: true });
+    if (!await a.isVisible() || await a.getAttribute("href") !== href) throw new Error("About link missing or incorrect: " + name);
+  }
+  if (!await about.evaluate(el => el.scrollWidth <= el.clientWidth + 1)) throw new Error("About links overflow the drawer");
+  await drawer.getByRole("button", { name: "Close", exact: true }).click();
+  await drawer.waitFor({ state: "hidden" });
+}
 try {
   browser = await chromium.launch({
     headless: true,
@@ -47,6 +65,46 @@ try {
     await page.locator('#scene-wrap[data-globe-ready="true"]').waitFor({ timeout: 25_000 });
     const box = await page.locator("#scene-wrap canvas").boundingBox();
     if (!box || box.width < 400 || box.height < 300) throw new Error("3D canvas has invalid dimensions: " + JSON.stringify(box));
+  });
+  await check("Decorative Earth dipole mark honors OS, app motion and power preferences", async () => {
+    const mark = page.locator(".brand-mark");
+    const trace=mark.locator(".brand-dipole-trace");
+    const animation = () => trace.evaluate(el => getComputedStyle(el).animationName);
+    if (await mark.getAttribute("aria-hidden") !== "true" || await mark.getAttribute("focusable") !== "false") throw new Error("Decorative mark is not hidden from assistive technology");
+    const geometry=await mark.evaluate(el=>({earth:!!el.querySelector(".brand-earth"),continents:el.querySelectorAll(".brand-continents path").length,poles:Array.from(el.querySelectorAll(".brand-pole")).map(n=>[n.getAttribute("cx"),n.getAttribute("cy")]),shield:!!el.querySelector(".brand-shield"),field:Array.from(el.querySelectorAll(".brand-field-line")).map(n=>n.getAttribute("d"))}));
+    if(!geometry.earth||geometry.continents!==4||!geometry.shield||geometry.poles.length!==2||geometry.poles[0].join()!=="30,16"||geometry.poles[1].join()!=="30,48"||geometry.field.length!==4||!geometry.field.every(d=>d?.startsWith("M30 16")&&d.endsWith("30 48"))) throw new Error("Mark does not depict Earth, two poles and connecting field lines");
+    if (await animation() !== "none") throw new Error("Dipole mark ignored reduced motion");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+    const low = page.getByRole("switch", { name: /Low-power mode/i });
+    const motion = page.getByRole("switch", { name: /Reduce motion/i });
+    const lowWasOn = await low.getAttribute("aria-checked") === "true";
+    const motionWasOn = await motion.getAttribute("aria-checked") === "true";
+    const before = await mark.boundingBox();
+    try {
+      if (lowWasOn) await low.click();
+      if (motionWasOn) await motion.click();
+      await page.waitForFunction(() => {
+        const el = document.querySelector(".brand-dipole-trace");
+        return el && getComputedStyle(el).animationName === "brand-dipole-flow";
+      });
+      const timing=await trace.evaluate(el=>{const s=getComputedStyle(el);return [s.animationDuration,s.animationIterationCount];});
+      if(timing[0]!=="4.4s"||timing[1]!=="1")throw new Error("Dipole motion is not a finite calm pass");
+      const after = await mark.boundingBox();
+      if (!before || !after || before.width !== after.width || before.height !== after.height) throw new Error("Dipole mark changes layout");
+      await motion.click();
+      if (await animation() !== "none") throw new Error("Dipole mark ignored app motion setting");
+      await motion.click();
+      await low.click();
+      if (await animation() !== "none") throw new Error("Dipole mark ignored low-power setting");
+      await low.click();
+    } finally {
+      if ((await low.getAttribute("aria-checked") === "true") !== lowWasOn) await low.click();
+      if ((await motion.getAttribute("aria-checked") === "true") !== motionWasOn) await motion.click();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await closeOverlay(page);
+    }
+    if (await animation() !== "none") throw new Error("Dipole mark did not return to reduced motion");
   });
   await page.screenshot({ path: out + "/desktop.png", fullPage: true });
 
@@ -162,6 +220,42 @@ try {
     const count = await page.locator(".passport-table tbody tr").count();
     if (count < 6) throw new Error("Expected 6 provenance sources, found " + count);
     await closeOverlay(page);
+  });
+  await check("About links are accessible in the native sources drawer", async () => {
+    await checkAboutLinks(page);
+  });
+  await check("Manual source refresh checks NOAA alerts and forecast; failed check is not an all-clear", async () => {
+    const p=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+    let mode="empty", alerts=0, forecasts=0;
+    try{
+      await p.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname==="/products/alerts.json",async route=>{
+        alerts++;
+        await route.fulfill({status:mode==="empty"?200:503,contentType:"application/json",body:mode==="empty"?"[]":"{}"});
+      });
+      await p.route(u=>u.hostname==="services.swpc.noaa.gov"&&u.pathname==="/products/noaa-planetary-k-index-forecast.json",async route=>{
+        forecasts++;
+        const t=new Date(Date.now()+3*3600_000).toISOString().slice(0,19);
+        await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify([{time_tag:t,kp:3,observed:"predicted",noaa_scale:null}])});
+      });
+      await p.goto(url,{waitUntil:"domcontentloaded",timeout:35_000});
+      await p.locator(".teaser-issued").getByText(/No current NOAA watch or warning found/).waitFor();
+      await p.getByRole("button",{name:/Data passport/i}).click();
+      const refresh=p.getByRole("button",{name:/Request fresh source data/});
+      await p.locator(".forecast-teaser-body strong").filter({hasText:"Kp 3.00"}).waitFor();
+      const first=alerts,prevForecast=forecasts;
+      const done=p.waitForResponse(r=>r.url().includes("/products/alerts.json")&&r.status()===200);
+      const forecastDone=p.waitForResponse(r=>r.url().includes("/products/noaa-planetary-k-index-forecast.json")&&r.status()===200);
+      await refresh.click();await Promise.all([done,forecastDone]);
+      if(alerts<=first)throw new Error("Manual refresh did not check alerts");
+      await p.waitForFunction(()=>!document.querySelector(".teaser-issued small")?.textContent?.includes("checking…"));
+      mode="failure";
+      const fail=p.waitForResponse(r=>r.url().includes("/products/alerts.json")&&r.status()===503);
+      await refresh.click();await fail;
+      await closeOverlay(p);
+      await p.locator(".teaser-issued").getByText(/NOAA alerts unavailable · not an all-clear/).waitFor();
+      if(forecasts<=prevForecast)throw new Error("Manual refresh did not check forecast");
+      if(await p.locator(".teaser-issued").getByText(/No current NOAA watch or warning found/).count())throw new Error("Failed alerts check displayed clear status");
+    }finally{await p.close();}
   });
   await check("Satellite gallery has EPIC and two GOES controls", async () => {
     await page.getByRole("button", { name: /Eyes on Earth/i }).click();
@@ -616,6 +710,8 @@ try {
     await mobile.getByRole("button", { name: /Data passport/i }).click();
     await mobile.getByRole("dialog", { name: /Data passport/i }).waitFor();
     await closeOverlay(mobile);
+    await checkAboutLinks(mobile);
+    if (await mobile.locator(".brand-dipole-trace").evaluate(el => getComputedStyle(el).animationName) !== "none") throw new Error("Mobile dipole mark ignored reduced motion");
   });
   await mobile.screenshot({ path: out + "/mobile.png", fullPage: true });
   await mobile.close();
