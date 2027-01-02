@@ -3,10 +3,11 @@ import { eventById, type ReplayEvent } from "./replay";
 import { XRAY_URL } from "./xray";
 import type { PlanetId } from "./solar-system";
 import { PLANETS, validPlanetDate } from "./solar-system";
+import {GEOS_ARCHIVE,geosLayer,type GeosLayer} from "./geos-atmosphere";
 import { flybyId, type FlybyId } from "./planetary-flyby";
 
 export type JourneyMode = "earth" | "journey" | "sun" | "solar-system";
-export type JourneySelection = { event: string | null; stage: number; planet?: PlanetId; planetDate?: string; flyby?:FlybyId; flybySample?:number };
+export type JourneySelection = { event: string | null; stage: number; planet?: PlanetId; planetDate?: string; flyby?:FlybyId; flybySample?:number; atmosphere?:GeosLayer; geosFrame?:number };
 export type JourneyCheckpoint = { key: string; label: string; phase: "sun" | "transit" | "earth"; at: number | null; date: string | null; detail: string; kind: string; source: string };
 
 export function journeyMode(value: string | null): JourneyMode {
@@ -22,9 +23,17 @@ export function readJourneySelection(q: URLSearchParams): JourneySelection {
   const flyby=(!planet||planet==="Jupiter")?flybyId(q.get("flyby")):undefined;
   const sample=q.get("flybySample");
   const index=flyby&&sample&&/^\d{1,3}$/.test(sample)?Number(sample):undefined;
-  return { event: id && eventById(id) ? id : null, stage: n, ...(planet?{planet}:{}), ...(date?{planetDate:date}:{}), ...(flyby?{flyby}:{}), ...(index!==undefined?{flybySample:index}:{}) };
+  const atmosphere=q.get("geosArchive")===null||q.get("geosArchive")===GEOS_ARCHIVE?geosLayer(q.get("geos")):undefined;
+  const gs=q.get("geosFrame");
+  const gi=atmosphere&&gs&&/^\d{1,3}$/.test(gs)?Number(gs):undefined;
+  return { event: id && eventById(id) ? id : null, stage: n, ...(planet?{planet}:{}), ...(date?{planetDate:date}:{}), ...(flyby?{flyby}:{}), ...(index!==undefined?{flybySample:index}:{}), ...(atmosphere?{atmosphere}:{}), ...(gi!==undefined?{geosFrame:gi}:{}) };
 }
 
+/** Keep the immutable archive version and chosen model frame independent of the journey clock. */
+export function writeGeosSelection(q:URLSearchParams,s:JourneySelection){
+ if(s.atmosphere){q.set("geos",s.atmosphere);q.set("geosArchive",GEOS_ARCHIVE);if(s.geosFrame!==undefined)q.set("geosFrame",String(s.geosFrame));else q.delete("geosFrame");}
+ else{q.delete("geos");q.delete("geosArchive");q.delete("geosFrame");}
+}
 /** Source observation times are not an identified common event or transit. */
 export function observationCheckpoints(p: Passport | null): JourneyCheckpoint[] {
   if (!p) return [];

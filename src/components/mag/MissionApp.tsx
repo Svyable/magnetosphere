@@ -1,6 +1,8 @@
 import { LivePassport } from "./EventPassport";
 import Journey, { JourneyModes } from "./Journey";
-import { journeyMode, readJourneySelection, type JourneyMode } from "@/lib/space/journey";
+import {AtmosphereControl,useAtmosphere} from "./AtmosphereControl";
+import {GEOS_LAYERS,geosPeriod} from "@/lib/space/geos-atmosphere";
+import { journeyMode, readJourneySelection, writeGeosSelection, type JourneyMode } from "@/lib/space/journey";
 import { passport } from "@/lib/space/event-passport";
 import {useGlotec} from "@/lib/space/data";
 import {GLOTEC_MAX_AGE} from "@/lib/space/glotec";
@@ -322,6 +324,10 @@ export default function MissionApp() {
   const tecQ=useGlotec(layers.tec||tecOpen);
   const tecValid=!!tecQ.data&&overlayCurrent(tecQ.data.t,now,GLOTEC_MAX_AGE);
   const tecVisible=live&&!historicCore&&!activePreview&&!activeWhatIf&&!earthOnly&&tecValid;
+  const geosBlocked=!live||historicCore||activePreview||activeWhatIf?"Atmosphere field hidden: historical or scenario clock differs from the archived GEOS field.":null;
+  const geos=useAtmosphere(observatoryMode==="earth"&&!geosBlocked?journeySelection.atmosphere:undefined,journeySelection.geosFrame);
+  const [geosTarget,setGeosTarget]=useState<{lat:number;lon:number}|null>(null);
+  const geosVisible=observatoryMode==="earth"&&!geosBlocked&&geos.frame!==null;
   const scenarioModel = activeWhatIf
     ? shue(activeWhatIf.pressure,activeWhatIf.bz)
     : activePreview
@@ -381,6 +387,7 @@ export default function MissionApp() {
     const q = new URLSearchParams();
     q.set("layers", (Object.keys(layers) as LayerKey[]).filter((k) => layers[k]).join(","));
     q.set("view", observatoryMode === "earth" ? preset : observatoryMode);
+    writeGeosSelection(q,journeySelection);
     if (observatoryMode !== "earth") {
       q.set("camera", preset);
       if (journeySelection.event) q.set("journeyEvent", journeySelection.event);
@@ -466,7 +473,7 @@ export default function MissionApp() {
     setLayers(missionLayers(mission)); chooseView(mission.camera); setIonoOpen(false); setTecOpen(false);
   };
   const pickGoes = (sat: number) => { setSelectedSat(sat); setOrbitalOpen(true); };
-  const pickGlobe = (lat: number, lon: number) => { if(layers.tec&&live&&!historicCore&&!activePreview&&!activeWhatIf&&!earthOnly){setTecTarget({lat,lon});setTecPicked(true);setTecOpen(true);return;} setFieldTarget({ lat, lon }); setFieldOpen(true); };
+  const pickGlobe = (lat: number, lon: number) => { if(geosVisible){setGeosTarget({lat,lon});return;} if(layers.tec&&live&&!historicCore&&!activePreview&&!activeWhatIf&&!earthOnly){setTecTarget({lat,lon});setTecPicked(true);setTecOpen(true);return;} setFieldTarget({ lat, lon }); setFieldOpen(true); };
   const resetPrefs = () => {
     clearPrefs(); setFocus(false); setEarthOnly(false); setReducedMotion(false); setFieldDetail("quiet");
     setLowPower(window.innerWidth < 768 || (navigator.hardwareConcurrency ?? 8) <= 4);
@@ -485,6 +492,7 @@ export default function MissionApp() {
   if (kpLatest) changes.push(`Latest Kp ${kpLatest.kp.toFixed(2)} (${kpLabel(kpLatest.kp)}) summarizes global geomagnetic disturbance over a 3-hour window — it reacts to, and lags, the solar-wind driving above.`);
 
   const layerReason = (k: LayerKey): string | null => {
+    if(geosVisible&&(k==="tec"||k==="saa"))return "GEOS surface raster active; toggle state preserved";
     if (earthOnly) return "Earth-only view";
     if (historicCore && !displayedLayers[k]) return "historical core clock";
     if (k === "aurora" && (activePreview || activeWhatIf)) return "scenario clock";
@@ -545,10 +553,11 @@ export default function MissionApp() {
       <main className="stage">
         <div className="canvas-area">
           <Suspense fallback={<div className="loading">Initializing scene…</div>}>
-            <Scene obscured={eventOpen || observatoryMode !== "earth"} tec={tecVisible?tecQ.data??null:null} efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
+            <Scene obscured={eventOpen || observatoryMode !== "earth"} atmosphere={geosVisible?geos.frame:null} tec={tecVisible?tecQ.data??null:null} efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, tec:displayedLayers.tec&&!geosVisible,saa:displayedLayers.saa&&!geosVisible,mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
               time={sceneTime} aurora={ovValid ? ov.data!.points : null} preset={preset} presetNonce={nonce} core={core}
-              cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={layers.tec&&tecPicked?tecTarget:layers.tec?null:fieldTarget} />
+              cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={geosVisible?geosTarget:layers.tec&&tecPicked?tecTarget:layers.tec?null:fieldTarget} />
           </Suspense>
+          {geosVisible&&geos.frame&&<div className="geos-overlay-note">GEOS-FP · {GEOS_LAYERS[geos.frame.layer].name} · archived model {geosPeriod(geos.frame.centerUtc)} · illumination follows Earth clock separately</div>}
           {leadIssued && (
             <button type="button" className="issued-pill" onClick={() => setForecastOpen(true)} aria-label={"NOAA " + leadIssued.kind + " in effect: " + leadIssued.title + ". Open forecast"}>
               <b>NOAA {leadIssued.kind}{issuedG ? " · " + issuedG : ""}</b> {leadIssued.title.replace(/^Geomagnetic /, "")}{leadIssued.kind === "warning" && leadIssued.validTo ? " · to " + fmtTime(leadIssued.validTo) + " UTC" : ""}
@@ -585,6 +594,7 @@ export default function MissionApp() {
             {findMission(selectedMission)?.broadcast && <a className="btn" href={import.meta.env.BASE_URL+"?broadcast=1&mission="+selectedMission}>OBS mission</a>}
           </div>
           <h2>Layers</h2>
+          <AtmosphereControl selection={journeySelection} onSelection={setJourneySelection} state={geos} blocked={geosBlocked} reduced={motionOff||lowPower} target={geosTarget}/>
           {LAYER_GROUPS.map(group => <section key={group.name} aria-label={group.name}><h3 className="detail-hint">{group.name}</h3><div className="layers">{group.keys.map(k => <Toggle key={k} k={k} />)}</div></section>)}
           <h2>Field-line clarity <span className="prov">illustrative</span></h2>
           <div className="seg field-detail-picker" role="group" aria-label="Schematic field line complexity">

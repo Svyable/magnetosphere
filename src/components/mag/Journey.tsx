@@ -6,6 +6,9 @@ import { checkpointIndex, historicalCheckpoints, observationCheckpoints, type Jo
 import { fmtUtcS } from "./ui";
 import "./journey.css";
 import SolarSystem from "./SolarSystem";
+import {AtmosphereControl,AtmosphereDisc,useAtmosphere} from "./AtmosphereControl";
+import type {GeosFrame} from "@/lib/space/geos-atmosphere";
+import {writeGeosSelection} from "@/lib/space/journey";
 const SunMagnetic = lazy(() => import("./SunMagnetic"));
 
 export function JourneyModes({mode,onMode}:{mode:JourneyMode;onMode:(m:JourneyMode)=>void}) {
@@ -23,7 +26,7 @@ function SunArt(){
   <g clipPath={"url(#"+id+"clip)"} fill="none" stroke="#ffda91" strokeOpacity=".24">{Array.from({length:45},(_,i)=><path key={i} d={`M${(i*73)%200+45} ${(i*67)%200+50}q9 -9 19 0t19 0`}/>)}</g>
   <circle cx="150" cy="150" r="95" fill="none" stroke="#ff9e51" strokeOpacity=".55"/></svg>;
 }
-function EarthArt(){
+function EarthArt({atmosphere}:{atmosphere:GeosFrame|null}){
   const id=useId();
   return <svg viewBox="0 0 340 300" className="journey-body-svg" aria-hidden="true" focusable="false"><defs>
    <radialGradient id={id+"ocean"} cx=".25" cy=".3" r=".85"><stop stopColor="#368cb2"/><stop offset=".65" stopColor="#1b527c"/><stop offset="1" stopColor="#091222"/></radialGradient>
@@ -37,7 +40,7 @@ function EarthArt(){
   <circle cx="150" cy="150" r="78" fill={"url(#"+id+"ocean)"} stroke="#9ad8ed"/>
   <g clipPath={"url(#"+id+"earth)"} fill="#79bfa4"><path d="M80 132L92 105 118 91 132 104 124 116 133 128 113 141 106 134 96 139ZM118 143L137 146 151 163 143 187 130 211 122 187 111 164ZM167 105L185 88 215 108 204 124 181 119 160 129ZM169 133L196 130 215 149 200 173 189 197 173 178 160 149ZM205 184L220 177 236 188 224 203Z"/>
   <path d="M72 150H228M150 72V228" stroke="#bce3eb" strokeOpacity=".13" fill="none"/>
-  <rect x="72" y="72" width="156" height="156" fill={"url(#"+id+"shade)"}/></g>
+  <rect x="72" y="72" width="156" height="156" fill={"url(#"+id+"shade)"}/><AtmosphereDisc frame={atmosphere}/></g>
   <g stroke="#acf8d3" strokeWidth="4" strokeLinecap="round" fill="none" opacity=".8"><path d="M115 88Q150 67 183 88M115 212Q150 233 183 212"/></g>
   <g fill="#e6fffa" stroke="#66e7d1"><circle cx="150" cy="72" r="3.5"/><circle cx="150" cy="228" r="3.5"/></g>
   <g fill="#c5e8e9" fontSize="10" textAnchor="middle"><text x="150" y="62">N</text><text x="150" y="244">S</text></g>
@@ -57,6 +60,8 @@ function JourneyInner({mode,onMode,selection,onSelection,snapshot,frozen=false,r
   const [solarOpen,setSolarOpen]=useState(false);
   const [osReduced,setOsReduced]=useState(false);
   const event=selection.event?eventById(selection.event):null;
+  const geosBlocked=event?"Atmosphere hidden for curated historical chronology; choose latest source context to show the separate archive.":null;
+  const geos=useAtmosphere(mode==="journey"&&!geosBlocked?selection.atmosphere:undefined,selection.geosFrame);
   const rows=event?historicalCheckpoints(event):observationCheckpoints(snapshot);
   const n=rows.length,index=checkpointIndex(selection.stage,n),row=rows[index];
   const stop=()=>setPlaying(false);
@@ -65,7 +70,7 @@ function JourneyInner({mode,onMode,selection,onSelection,snapshot,frozen=false,r
   useEffect(()=>{if(reducedMotion||osReduced||index>=n-1)setPlaying(false);},[reducedMotion,osReduced,index,n]);
   useEffect(()=>{if(!playing||reducedMotion||osReduced||index>=n-1)return;const timer=window.setTimeout(()=>onSelection({...selection,stage:index+1}),2200);return()=>window.clearTimeout(timer);},[playing,reducedMotion,osReduced,index,n,selection.event,onSelection]); // discrete, opt-in chapter playback
   function choose(stage:number){stop();onSelection({...selection,stage:checkpointIndex(stage,n)});}
-  async function share(){const url=new URL(location.href);url.searchParams.set("view",mode);url.searchParams.set("journeyStage",String(index));if(event)url.searchParams.set("journeyEvent",event.id);else {url.searchParams.delete("journeyEvent");if(snapshot)url.searchParams.set("event",encodePassport(snapshot));}const link=url.href;setCopied(link);try{await navigator.clipboard.writeText(link);}catch{/* selectable copy fallback */}}
+  async function share(){const url=new URL(location.href);url.searchParams.set("view",mode);url.searchParams.set("journeyStage",String(index));writeGeosSelection(url.searchParams,selection);if(event)url.searchParams.set("journeyEvent",event.id);else {url.searchParams.delete("journeyEvent");if(snapshot)url.searchParams.set("event",encodePassport(snapshot));}const link=url.href;setCopied(link);try{await navigator.clipboard.writeText(link);}catch{/* selectable copy fallback */}}
   const cme=archive?.events[0],ens=cme?ensemble(cme):null;
   const body=<div className="journey-shell" data-mode={mode}>
     <header className="journey-header"><div><small>MAGNETOSPHERE / OBSERVATORY</small><h1>{mode==="sun"?"The Sun":"Sun → Earth"}</h1></div><JourneyModes mode={mode} onMode={m=>{stop();onMode(m);}}/></header>
@@ -73,9 +78,10 @@ function JourneyInner({mode,onMode,selection,onSelection,snapshot,frozen=false,r
       <option value="">{frozen?"Shared snapshot":"Latest source context"}</option>{REPLAY_EVENTS.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label><span>{event?"HISTORICAL · DATE PRECISION":frozen?"SHARED SNAPSHOT · UNVERIFIED":"LATEST AVAILABLE READINGS"}</span></div>
     <figure className="journey-visual" data-phase={row?.phase??"idle"} aria-label="Illustrative Sun and Earth, not to scale">
       <div className="journey-sun"><SunArt/><strong>☉ SUN</strong><span>Solar activity</span></div>
-      {mode==="journey"&&<><div className="journey-space"><span>L1</span><i/><small>Upstream monitor</small></div><div className="journey-earth"><EarthArt/><strong>EARTH</strong><span>Magnetic shield</span></div></>}
+      {mode==="journey"&&<><div className="journey-space"><span>L1</span><i/><small>Upstream monitor</small></div><div className="journey-earth"><EarthArt atmosphere={geos.frame}/><strong>EARTH</strong><span>{geos.frame?"Archived GEOS model · Greenwich view":"Magnetic shield"}</span></div></>}
       <figcaption>SCHEMATIC · not to scale · no measured path or event-specific field/aurora</figcaption>
     </figure>
+    {mode==="journey"&&<AtmosphereControl selection={selection} onSelection={onSelection} state={geos} blocked={geosBlocked} reduced={reducedMotion}/>}
     {mode==="sun"&&<div className="journey-solar-context"><strong>GOES · X-ray context</strong><span>{!event&&snapshot?.sun?`${snapshot.sun.flux.toExponential(2)} W/m² · ${fmtUtcS(snapshot.sun.t)} · ${status(snapshot,"sun")}`:"Event-specific X-ray reading unavailable"}</span><a href="https://www.swpc.noaa.gov/products/goes-x-ray-flux" target="_blank" rel="noreferrer">NOAA source ↗</a></div>}
     <section className="journey-story" aria-label="Journey checkpoint">
       <div><small>{row?.kind??"SOURCE DATA UNAVAILABLE"}</small><h2>{row?.label??"Waiting for evidence"}</h2></div>
@@ -101,7 +107,7 @@ function JourneyInner({mode,onMode,selection,onSelection,snapshot,frozen=false,r
       {!frozen&&!event&&<article className="journey-archive"><h3>CCMC CME Scoreboard · separate archive</h3><p>{archive?"Archive retrieved "+fmtUtcS(archive.fetchedAt)+(archiveFailed?" · refresh failed":""):"Archive unavailable or loading"}</p>{cme&&<p>Latest listed CME observation {fmtUtcS(cme.observedAt)}. {cme.arrivalAt?"Recorded L1 arrival "+fmtUtcS(cme.arrivalAt):cme.noArrivalObserved?"No arrival recorded by provider":ens?"Model-member spread "+fmtUtcS(ens.earliest)+" – "+fmtUtcS(ens.latest)+" ("+ens.n+" methods)":"No member timing available"}. Not linked to the current GOES or L1 samples.</p>}<a href={CCMC_SCOREBOARD_PAGE} target="_blank" rel="noreferrer">NASA CCMC source ↗</a></article>}
       {!frozen&&!event&&mode==="sun"&&<div><button type="button" aria-expanded={solarOpen} onClick={()=>setSolarOpen(v=>!v)}> {solarOpen?"Hide":"Show"} live SDO magnetogram & NOAA region context</button>{solarOpen&&<Suspense fallback={<p role="status">Loading solar evidence…</p>}><SunMagnetic now={snapshot?.captured??Date.now()} speed={snapshot&&status(snapshot,"wind")==="Current"?snapshot.wind?.v??null:null}/></Suspense>}</div>}
     </details>
-    <p className="journey-note">Artwork is illustrative. Solar event coordinates and the actual sunlight terminator are not reconstructed. Polar glow indicates context, not a visibility prediction. <button type="button" onClick={onClose}>Return to Earth</button></p>
+    <p className="journey-note">Artwork is illustrative; any GEOS Earth disk uses its independently dated archived model and fixed geographic Greenwich view, not reconstructed Sun–Earth alignment. Solar event coordinates and the actual sunlight terminator are not reconstructed. Polar glow indicates context, not a visibility prediction. <button type="button" onClick={onClose}>Return to Earth</button></p>
   </div>;
   return modal?<dialog className="journey-dialog" ref={ref} aria-label="Sun Earth observatory" onCancel={e=>{e.preventDefault();onClose();}} onKeyDown={e=>e.stopPropagation()}>{body}</dialog>:<main className="journey-page">{body}</main>;
 }
