@@ -379,9 +379,25 @@ try {
     if (!text.includes("NOAA") || !text.includes("Science limits")) throw new Error("Source-linked evidence brief incomplete");
     await page.getByRole("button", { name: /Download .md brief/i }).click();
     await page.getByText(/Markdown evidence brief exported/i).waitFor();
+    // Test-only provisional station samples, including a gap and a stale final minute.
+    const groundRoute = u => u.hostname === "geomag.usgs.gov" && u.pathname === "/ws/data/";
+    await page.route(groundRoute, route => {
+      const q = new URL(route.request().url()).searchParams;
+      if (q.get("id") !== "BOU") return route.abort();
+      const end = Date.parse(q.get("endtime"));
+      const times = [40,39,38,37,33,32].map(m => new Date(end - m * 60000).toISOString());
+      return route.fulfill({json:{times,values:[{metadata:{element:"H"},values:[21000,21002,21001,21017,21100,21101]}]}});
+    });
     await page.getByRole("tab", { name: /Earth receipts · ground stations/i }).click();
     await page.getByRole("heading", { name: /Space weather, measured underfoot/i }).waitFor();
+    await page.locator(".ground-stale").waitFor();
+    await page.getByRole("button", {name:/Largest 3-minute swing/}).click();
+    await page.locator(".ground-selected").getByText("+17.000 nT over 3 min").waitFor();
+    await page.getByRole("button", {name:"Last sample", exact:true}).click();
+    await page.locator(".ground-selected").getByText("3 min · incomplete").waitFor();
     await page.getByRole("button", { name: /Sitka.*Alaska/i }).click();
+    await page.getByText("Ground readings unavailable.").waitFor();
+    await page.unroute(groundRoute);
     await page.getByText(/Sitka \(SIT\)/).waitFor();
     await page.getByText(/Ground truth is local, not a global storm diagnosis/i).waitFor();
     // USGS access can fail or be CORS-blocked: never turn a failed fetch into synthetic numbers.

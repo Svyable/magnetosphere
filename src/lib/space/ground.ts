@@ -63,3 +63,24 @@ export function groundStats(points: GroundPoint[], now: number) {
     range60: coverage && recent.length >= 35 ? Math.max(...recent.map(p => p.h)) - Math.min(...recent.map(p => p.h)) : null,
   };
 }
+
+// Require four consecutive observations. A three-minute gap is not a three-minute trend.
+export function threeMinuteChange(points: GroundPoint[], i: number) {
+  if (!Number.isInteger(i) || i < 3 || i >= points.length) return null;
+  for (let j = i - 2; j <= i; j++)
+    if (points[j]!.t - points[j - 1]!.t !== 60000) return null;
+  return points[i]!.h - points[i - 3]!.h;
+}
+
+export function strongestChange(points: GroundPoint[]) {
+  let index: number | null = null;
+  let peak = -1;
+  for (let i = 3; i < points.length; i++) {
+    const change = threeMinuteChange(points, i);
+    if (change !== null && Math.abs(change) > peak) {
+      index = i;
+      peak = Math.abs(change);
+    }
+  }
+  return index;
+}

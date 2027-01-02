@@ -1,5 +1,6 @@
 """Rebuild to stdout with Python 3.12, cdflib 1.3.17 and numpy 2.3.5.
 Usage: python scripts/snapshot-arrivals.py /path/to/cache > candidate.json
+Append --replication for the independent 2005–22 archive. Use a separate cache.
 Always review revisions before pinning a new archive. Never overwrite a release.
 """
 from datetime import datetime, timedelta
@@ -59,15 +60,15 @@ def wind(t):
     return dict(url=link, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), spectra=rows)
 
 
-def station(t, code):
+def station(t, code, grade="quasi-definitive", prefix=""):
     start, end = t + 8*minute, t + 120*minute
     link = ('https://geomag.usgs.gov/ws/data/?id=' + code +
-            '&elements=H&sampling_period=60&type=quasi-definitive&format=json' +
+            '&elements=H&sampling_period=60&type=' + grade + '&format=json' +
             '&starttime=' + iso(start) + '&endtime=' + iso(end))
-    path = fetch(link, f'{code}{t:%Y%m%d%H%M}.json')
+    path = fetch(link, prefix + f'{code}{t:%Y%m%d%H%M}.json')
     raw = json.loads(path.read_bytes())
     meta = raw['metadata']['intermagnet']
-    assert meta['imo']['iaga_code'] == code and meta['data_type'] == 'quasi-definitive'
+    assert meta['imo']['iaga_code'] == code and meta['data_type'] == grade
     assert meta['sampling_period'] == 60 and raw['metadata']['status'] == 200
     channel, = raw['values']
     assert channel['metadata']['element'] == 'H' and channel['metadata']['station'] == code
@@ -82,6 +83,37 @@ def station(t, code):
         if h[i] is not None and h[i-3] is not None:
             assert (h[i]-h[i-3] >= 10) == (values[i]-values[i-3] >= 10000)
     return dict(code=code,url=link,hMilliNt=values)
+
+
+def replicate():
+    events = sorted(t for year in range(2005, 2023) for t in catalog(year)
+                    if t.strftime('%Y%m%d') != '20150622')
+    assert len(events) == len(set(events)) == 221
+
+    def triplet(t, grade):
+        return [station(t, c, grade, grade) for c in ('BOU', 'FRD', 'HON')]
+
+    def complete(sites):
+        return all(None not in site['hMilliNt'] for site in sites)
+
+    for t in events:
+        row = dict(anchor=iso(t), wind=wind(t))
+        if any('v' in s for s in row['wind']['spectra']):
+            primary, alternate = ('definitive', 'quasi-definitive')
+            if t.year >= 2012:
+                primary, alternate = alternate, primary
+            sites = triplet(t, primary)
+            if not complete(sites):
+                other = triplet(t, alternate)
+                if complete(other):
+                    sites = other
+            row['sites'] = sites
+        yield row
+
+
+if '--replication' in sys.argv:
+    print(json.dumps(list(replicate()), separators=(',', ':'), allow_nan=False))
+    sys.exit()
 
 
 events = catalog(2023)

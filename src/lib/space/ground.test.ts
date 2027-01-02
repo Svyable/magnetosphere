@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groundDataUrl, groundStats, parseGroundH } from "./ground";
+import { groundDataUrl, groundStats, parseGroundH, strongestChange, threeMinuteChange } from "./ground";
 
 const now = Date.parse("2026-11-21T12:00:00Z");
 const fixture = (times: string[], values: unknown[]) => ({
@@ -35,4 +35,15 @@ describe("USGS ground receipts", () => {
     const points = Array.from({length:61}, (_,i)=>({t:now - (60-i)*60_000,h:20000 + i}));
     expect(groundStats(points,now)).toMatchObject({fresh:true,delta24:60,range60:60,count:61});
   });
+});
+
+it("selects the earliest strongest signed swing without crossing missing minutes", () => {
+  const points = [30000, 30002, 29999, 29980, 30022, 30000].map((h, i) => ({ h, t: now + i * 60000 }));
+  expect(strongestChange(points)).toBe(3);
+  expect(threeMinuteChange(points, 3)).toBe(-20);
+  expect(threeMinuteChange(points, 4)).toBe(20);
+  expect(threeMinuteChange(points, 2)).toBeNull();
+  points.splice(2, 1);
+  expect(strongestChange(points)).toBeNull();
+  expect(threeMinuteChange(points, 3)).toBeNull();
 });
