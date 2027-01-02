@@ -385,6 +385,10 @@ export default function MissionApp() {
       q.set("camera", preset);
       if (journeySelection.event) q.set("journeyEvent", journeySelection.event);
       q.set("journeyStage", String(journeySelection.stage));
+      if (observatoryMode==="solar-system") {
+        if(journeySelection.planet)q.set("planet",journeySelection.planet.toLowerCase());
+        if(journeySelection.planetDate)q.set("planetDate",journeySelection.planetDate);
+      }
     }
     if (cinematic) q.set("cine", "1");
     if (focus) q.set("focus", "1");

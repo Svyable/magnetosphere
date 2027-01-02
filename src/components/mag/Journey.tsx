@@ -5,10 +5,11 @@ import { CCMC_SCOREBOARD_PAGE, ensemble, type CmeArchive } from "@/lib/space/ccm
 import { checkpointIndex, historicalCheckpoints, observationCheckpoints, type JourneyMode, type JourneySelection } from "@/lib/space/journey";
 import { fmtUtcS } from "./ui";
 import "./journey.css";
+import SolarSystem from "./SolarSystem";
 const SunMagnetic = lazy(() => import("./SunMagnetic"));
 
 export function JourneyModes({mode,onMode}:{mode:JourneyMode;onMode:(m:JourneyMode)=>void}) {
-  return <nav className="journey-mode-switch" aria-label="Observatory view">{(["earth","journey","sun"] as const).map((m,i)=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>onMode(m)}>{["Earth","Sun–Earth","Sun"][i]}</button>)}</nav>;
+  return <nav className="journey-mode-switch" aria-label="Observatory view">{(["earth","journey","sun","solar-system"] as const).map((m,i)=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>onMode(m)}>{["Earth","Sun–Earth","Sun","Solar System"][i]}</button>)}</nav>;
 }
 function SunArt(){
   const id=useId();
@@ -43,9 +44,13 @@ function EarthArt(){
   </svg>;
 }
 
-type Props={mode:"journey"|"sun";onMode:(m:JourneyMode)=>void;selection:JourneySelection;onSelection:(s:JourneySelection)=>void;snapshot:Passport|null;frozen?:boolean;reducedMotion:boolean;archive?:CmeArchive|undefined;archiveFailed?:boolean;onClose:()=>void;modal?:boolean};
+type Props={mode:"journey"|"sun"|"solar-system";onMode:(m:JourneyMode)=>void;selection:JourneySelection;onSelection:(s:JourneySelection)=>void;snapshot:Passport|null;frozen?:boolean;reducedMotion:boolean;archive?:CmeArchive|undefined;archiveFailed?:boolean;onClose:()=>void;modal?:boolean};
 /** Shared observatory mode. Artwork is explicitly schematic and never encodes a measured trajectory. */
-export default function Journey({mode,onMode,selection,onSelection,snapshot,frozen=false,reducedMotion,archive,archiveFailed,onClose,modal=true}:Props){
+export default function Journey(props:Props){
+ if(props.mode==="solar-system")return <SolarSystem selection={props.selection} onSelection={props.onSelection} captured={props.snapshot?.captured??null} frozen={props.frozen??false} onClose={props.onClose} modal={props.modal??true} nav={<JourneyModes mode={props.mode} onMode={props.onMode}/>}/>;
+ return <JourneyInner {...props} mode={props.mode}/>;
+}
+function JourneyInner({mode,onMode,selection,onSelection,snapshot,frozen=false,reducedMotion,archive,archiveFailed,onClose,modal=true}:Omit<Props,"mode">&{mode:"journey"|"sun"}){
   const ref=useRef<HTMLDialogElement>(null);
   const [playing,setPlaying]=useState(false);
   const [copied,setCopied]=useState("");
@@ -58,13 +63,13 @@ export default function Journey({mode,onMode,selection,onSelection,snapshot,froz
   useEffect(()=>{if(!modal)return;const d=ref.current;if(!d)return;d.showModal();return()=>d.close();},[modal]);
   useEffect(()=>{const mq=window.matchMedia("(prefers-reduced-motion: reduce)");const sync=()=>setOsReduced(mq.matches);sync();mq.addEventListener("change",sync);return()=>mq.removeEventListener("change",sync);},[]);
   useEffect(()=>{if(reducedMotion||osReduced||index>=n-1)setPlaying(false);},[reducedMotion,osReduced,index,n]);
-  useEffect(()=>{if(!playing||reducedMotion||osReduced||index>=n-1)return;const timer=window.setTimeout(()=>onSelection({event:selection.event,stage:index+1}),2200);return()=>window.clearTimeout(timer);},[playing,reducedMotion,osReduced,index,n,selection.event,onSelection]); // discrete, opt-in chapter playback
+  useEffect(()=>{if(!playing||reducedMotion||osReduced||index>=n-1)return;const timer=window.setTimeout(()=>onSelection({...selection,stage:index+1}),2200);return()=>window.clearTimeout(timer);},[playing,reducedMotion,osReduced,index,n,selection.event,onSelection]); // discrete, opt-in chapter playback
   function choose(stage:number){stop();onSelection({...selection,stage:checkpointIndex(stage,n)});}
   async function share(){const url=new URL(location.href);url.searchParams.set("view",mode);url.searchParams.set("journeyStage",String(index));if(event)url.searchParams.set("journeyEvent",event.id);else {url.searchParams.delete("journeyEvent");if(snapshot)url.searchParams.set("event",encodePassport(snapshot));}const link=url.href;setCopied(link);try{await navigator.clipboard.writeText(link);}catch{/* selectable copy fallback */}}
   const cme=archive?.events[0],ens=cme?ensemble(cme):null;
   const body=<div className="journey-shell" data-mode={mode}>
     <header className="journey-header"><div><small>MAGNETOSPHERE / OBSERVATORY</small><h1>{mode==="sun"?"The Sun":"Sun → Earth"}</h1></div><JourneyModes mode={mode} onMode={m=>{stop();onMode(m);}}/></header>
-    <div className="journey-sourcebar"><label><span>Explore</span><select value={event?.id??""} aria-label="Journey event" onChange={e=>{stop();onSelection({event:e.target.value||null,stage:0});}}>
+    <div className="journey-sourcebar"><label><span>Explore</span><select value={event?.id??""} aria-label="Journey event" onChange={e=>{stop();onSelection({...selection,event:e.target.value||null,stage:0});}}>
       <option value="">{frozen?"Shared snapshot":"Latest source context"}</option>{REPLAY_EVENTS.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label><span>{event?"HISTORICAL · DATE PRECISION":frozen?"SHARED SNAPSHOT · UNVERIFIED":"LATEST AVAILABLE READINGS"}</span></div>
     <figure className="journey-visual" data-phase={row?.phase??"idle"} aria-label="Illustrative Sun and Earth, not to scale">
       <div className="journey-sun"><SunArt/><strong>☉ SUN</strong><span>Solar activity</span></div>

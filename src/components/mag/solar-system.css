@@ -1,0 +1,32 @@
+.journey-mode-switch{flex-wrap:wrap}
+.solar-atlas{gap:clamp(8px,1.4vw,16px)}
+.solar-atlas :is(h2,p,figure){margin:0}
+.solar-epoch{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;color:#b8cddd;font-size:.78rem}
+.solar-epoch label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.solar-epoch input{background:#102131;color:#e7f3ff;border:1px solid #365671;border-radius:5px;padding:.4rem;max-width:100%;font:inherit;color-scheme:dark}
+.solar-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.solar-orbits,.solar-planet,.solar-receipt{border:1px solid #2b4056;border-radius:14px;background:#091321;min-width:0;padding:clamp(10px,2vw,20px)}
+.solar-orbits{display:grid;place-items:center;background:radial-gradient(ellipse at center,#17233333,#050a13 67%);align-content:center}
+.solar-orbits svg{display:block;width:min(100%,470px);height:auto}
+.solar-orbits figcaption,.solar-map figcaption{font-size:.73rem;color:#aac1d2;line-height:1.55;overflow-wrap:anywhere}
+.solar-planet{display:grid;align-content:center;gap:8px;background:radial-gradient(ellipse at center,#25364842,#091321 70%)}
+.solar-planet h2{font-size:clamp(1.5rem,3vw,2.5rem);line-height:1.1}
+.solar-planet small,.solar-receipt small{color:#a9dfdb;font-size:.72rem;letter-spacing:.04em}
+.planet-art{display:block;width:min(100%,300px);margin:auto;height:auto}
+.solar-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.solar-stats>div{background:#122232;border:1px solid #283f56;border-radius:6px;padding:8px;display:grid;gap:3px}
+.solar-stats strong{font-size:clamp(1rem,2.8vw,1.5rem);font-variant-numeric:tabular-nums;color:#f0fffa}
+.solar-stats small{color:#b6c9d8}.solar-stats em{font-size:.7rem;font-style:normal}
+.solar-planet p,.solar-receipt p{font-size:.85rem;line-height:1.5;color:#cbdce8;overflow-wrap:anywhere}
+.solar-worlds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.solar-worlds button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;font-size:.73rem;overflow-wrap:anywhere}
+.solar-worlds button[aria-pressed=true]{border-color:#79e6d6;background:#173c3f;color:#f0fffc}
+.solar-worlds i{width:14px;height:14px;border-radius:50%;box-shadow:inset -4px -2px 5px #0008,0 0 8px #d1eeff23}
+.solar-receipt{display:grid;gap:9px}
+.solar-receipt h2{font-size:clamp(1.15rem,2.4vw,1.7rem);color:#f0f8fd;margin:.25rem 0}
+.solar-receipt button{justify-self:start}
+.solar-map{width:100%;display:grid;gap:6px;justify-items:center}
+.solar-map img{max-width:100%;width:auto;max-height:540px;object-fit:contain;border-radius:6px}
+.solar-source-links{display:flex;flex-wrap:wrap;gap:10px}
+.solar-map-meta{font-family:monospace;font-size:.72rem!important}
+@media(max-width:680px){.solar-grid{grid-template-columns:minmax(0,1fr);gap:8px}.solar-orbits svg{width:min(100%,300px)}.solar-planet{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.solar-planet header,.solar-planet .solar-stats,.solar-planet p,.solar-planet>button{grid-column:1/-1}.solar-planet .planet-art{grid-column:1/-1;width:min(100%,180px)}.solar-worlds{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.solar-epoch{justify-content:flex-start}}

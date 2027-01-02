@@ -1,20 +1,24 @@
 import { arrival, status, type Passport } from "./event-passport";
 import { eventById, type ReplayEvent } from "./replay";
 import { XRAY_URL } from "./xray";
+import type { PlanetId } from "./solar-system";
+import { PLANETS, validPlanetDate } from "./solar-system";
 
-export type JourneyMode = "earth" | "journey" | "sun";
-export type JourneySelection = { event: string | null; stage: number };
+export type JourneyMode = "earth" | "journey" | "sun" | "solar-system";
+export type JourneySelection = { event: string | null; stage: number; planet?: PlanetId; planetDate?: string };
 export type JourneyCheckpoint = { key: string; label: string; phase: "sun" | "transit" | "earth"; at: number | null; date: string | null; detail: string; kind: string; source: string };
 
 export function journeyMode(value: string | null): JourneyMode {
-  return value === "journey" || value === "sun" ? value : "earth";
+  return value === "journey" || value === "sun" || value === "solar-system" ? value : "earth";
 }
 
 export function readJourneySelection(q: URLSearchParams): JourneySelection {
   const id = q.get("journeyEvent");
   const raw = q.get("journeyStage");
   const n = raw !== null && /^\d{1,3}$/.test(raw) ? Number(raw) : 0;
-  return { event: id && eventById(id) ? id : null, stage: n };
+  const planet=PLANETS.find(p=>p.id.toLowerCase()===q.get("planet")?.toLowerCase())?.id;
+  const date=validPlanetDate(q.get("planetDate"));
+  return { event: id && eventById(id) ? id : null, stage: n, ...(planet?{planet}:{}), ...(date?{planetDate:date}:{}) };
 }
 
 /** Source observation times are not an identified common event or transit. */
