@@ -1,4 +1,6 @@
 import {EarthImpact} from "./EarthImpact";
+import Journey, { JourneyModes } from "./Journey";
+import { journeyMode, readJourneySelection, type JourneyMode } from "@/lib/space/journey";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { URLS, type useKp, type useWind, type useXray } from "@/lib/space/data";
@@ -45,8 +47,13 @@ export function LivePassport({now,sun,wind,kp,onClose}:LiveProps) {
 
 export function ReplayPassport({token}:{token:string}) {
   const data = decodePassport(token);
+  const [mode,setMode]=useState<JourneyMode>(()=>journeyMode(new URLSearchParams(location.search).get("view")));
+  const [selection,setSelection]=useState(()=>readJourneySelection(new URLSearchParams(location.search)));
+  useEffect(()=>{const url=new URL(location.href);if(mode==="earth"){url.searchParams.delete("view");url.searchParams.delete("journeyEvent");url.searchParams.delete("journeyStage");}else{url.searchParams.set("view",mode);url.searchParams.set("journeyStage",String(selection.stage));if(selection.event)url.searchParams.set("journeyEvent",selection.event);else url.searchParams.delete("journeyEvent");}window.history.replaceState(null,"",url.href);},[mode,selection]);
+  if(mode!=="earth")return <Journey mode={mode} onMode={setMode} selection={selection} onSelection={setSelection} snapshot={data} frozen reducedMotion={false} modal={false} onClose={()=>setMode("earth")}/>;
   return <main className="ep-replay"><div className="ep-dialog">
     <a href={location.pathname}>Open live Earth ↗</a>
+    <JourneyModes mode={mode} onMode={setMode}/>
     {data ? <Card data={data} replay loading={false}/> : <p>Invalid or unsupported Event Passport. No readings loaded.</p>}
   </div></main>;
 }
@@ -114,6 +121,7 @@ function Card({data,replay,loading}:{data:Passport;replay:boolean;loading:boolea
     <footer>
       <button className="btn" onClick={async()=>{setShared(link);try{await navigator.clipboard.writeText(link)}catch{/* selectable fallback below */}}}>Copy snapshot link</button>
       <button className="btn" onClick={download}>Save JSON</button>
+      <a className="btn" href={link+"&view=journey"}>Explore Sun–Earth snapshot ↗</a>
     </footer>
     {shared && <label>Frozen link · select to copy<input readOnly value={shared} onFocus={e=>e.target.select()}/></label>}
   </article>;

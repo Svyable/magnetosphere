@@ -13,6 +13,58 @@ const browser = await chromium.launch({
     "--no-sandbox",
   ],
 });
+async function checkJourney(p,width,url,motion=false){
+  const modes=p.getByRole("navigation",{name:"Observatory view"});
+  assert.equal(await modes.getByRole("button",{name:"Earth",exact:true}).getAttribute("aria-pressed"),"true");
+  await modes.getByRole("button",{name:"Sun–Earth",exact:true}).click();
+  const d=p.getByRole("dialog",{name:"Sun Earth observatory"});
+  await d.waitFor();
+  await d.getByRole("heading",{name:"Sun → Earth",exact:true}).waitFor();
+  await d.getByText("Waiting for evidence",{exact:true}).waitFor();
+  const layout=async()=>{
+    const box=await d.evaluate(el=>({scroll:el.scrollWidth,client:el.clientWidth}));
+    assert(box.scroll<=box.client+1, "Journey layout overflow "+width+" "+JSON.stringify(box));
+    assert(await d.locator(".journey-sun svg").isVisible());
+  };
+  await layout();
+  assert(await d.locator(".journey-earth svg").isVisible());
+  await d.getByRole("combobox",{name:"Journey event"}).selectOption("may-2024");
+  await d.getByText(/Curated historical milestone/).waitFor();
+  const slider=d.getByRole("slider",{name:"Journey checkpoint"});
+  await slider.press("End");
+  assert.equal(await slider.inputValue(),await slider.getAttribute("max"));
+  await slider.press("Home");
+  assert.equal(await slider.inputValue(),"0");
+  if(motion){
+    await d.getByRole("button",{name:"Play journey"}).click();
+    await p.waitForFunction(()=>Number(document.querySelector(".journey-transport input").value)>0);
+    await d.getByRole("button",{name:"Pause journey"}).click();
+  }else assert(await d.getByRole("button",{name:"Play journey"}).isDisabled());
+  await d.getByRole("button",{name:"Next checkpoint"}).click();
+  const stage=await slider.inputValue();
+  await d.getByRole("navigation",{name:"Observatory view"}).getByRole("button",{name:"Sun",exact:true}).click();
+  await d.getByRole("heading",{name:"The Sun",exact:true}).waitFor();
+  assert.equal(await d.locator(".journey-earth svg").count(),0);
+  assert.equal(await slider.inputValue(),stage);
+  await layout();
+  await d.getByRole("button",{name:"Share",exact:true}).click();
+  const link=await d.getByRole("textbox",{name:"Journey share link"}).inputValue();
+  const q=new URL(link).searchParams;
+  assert.equal(q.get("journeyEvent"),"may-2024");assert.equal(q.get("journeyStage"),stage);assert.equal(q.get("view"),"sun");
+  await p.screenshot({path:out+"/journey-sun-"+width+".png"});
+  await p.goto(link,{waitUntil:"domcontentloaded"});
+  await d.getByRole("heading",{name:"The Sun",exact:true}).waitFor();
+  assert.equal(await slider.inputValue(),stage);
+  await d.getByRole("navigation",{name:"Observatory view"}).getByRole("button",{name:"Sun–Earth",exact:true}).click();
+  await layout();assert(await d.locator(".journey-earth svg").isVisible());
+  await d.locator("summary").click();
+  await d.getByText("No event-specific energetic proton arrival series in this view.").waitFor();
+  await layout();
+  await p.screenshot({path:out+"/journey-"+width+".png"});
+  await p.keyboard.press("Escape");await d.waitFor({state:"hidden"});
+  await p.locator("#scene-wrap[data-globe-ready=true] canvas").waitFor({timeout:60000});
+  await p.goto(url,{waitUntil:"domcontentloaded"});
+}
 try {
   for (const width of [320, 390, 1440]) {
     const p = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: "reduce" });
@@ -37,6 +89,7 @@ try {
       return route.abort();
     });
     await p.goto(url, { waitUntil: "domcontentloaded" });
+    await checkJourney(p,width,url);
     const click = (name) => p.getByRole("button", { name }).first().click();
     await click(/Event Passport/);
     await click(/Earth impact/);
@@ -128,6 +181,13 @@ try {
     assert.deepEqual(errors, []);
     await p.close();
   }
+  // Exact 1280 px check with motion enabled, without repeating the full existing suite.
+  const p=await browser.newPage({viewport:{width:1280,height:850},reducedMotion:"no-preference"});
+  const url=process.env.BROWSER_BASE_URL||"http://127.0.0.1:4173/";
+  const errors=[];p.on("pageerror",e=>errors.push(e.message));
+  await p.route("**/*",route=>route.request().url().startsWith(url)?route.continue():route.abort());
+  await p.goto(url,{waitUntil:"domcontentloaded"});
+  await checkJourney(p,1280,url,true);assert.deepEqual(errors,[]);await p.close();
 } finally {
   await browser.close();
 }

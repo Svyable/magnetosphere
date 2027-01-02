@@ -1,4 +1,7 @@
 import { LivePassport } from "./EventPassport";
+import Journey, { JourneyModes } from "./Journey";
+import { journeyMode, readJourneySelection, type JourneyMode } from "@/lib/space/journey";
+import { passport } from "@/lib/space/event-passport";
 import {useGlotec} from "@/lib/space/data";
 import {GLOTEC_MAX_AGE} from "@/lib/space/glotec";
 import TecInspector, {TecLegend} from "./TecInspector";
@@ -120,14 +123,20 @@ export default function MissionApp() {
     return Object.fromEntries(LAYERS.map((x) => [x.key, on.includes(x.key)])) as Record<LayerKey, boolean>;
   });
   const [preset, setPreset] = useState<Preset>(() => {
-    const v = initQ.get("view");
+    const v = journeyMode(initQ.get("view")) === "earth" ? initQ.get("view") : initQ.get("camera");
     return v === "global" || v === "earth" || v === "tail" || v === "saa" || v === "arctic" || v === "conus" ? v : findMission(initQ.get("mission"))?.camera ?? "earth";
   });
+  const [observatoryMode, setObservatoryMode] = useState<JourneyMode>(() => journeyMode(initQ.get("view")));
+  const [journeySelection, setJourneySelection] = useState(() => readJourneySelection(initQ));
   const [nonce, setNonce] = useState(0);
   const [cinematic, setCinematic] = useState(() => initQ.get("cine") === "1");
   const [selIdx, setSelIdx] = useState<number | null>(null);
   const [pendingT, setPendingT] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
+  const changeObservatoryMode = (mode: JourneyMode) => {
+    if (mode !== "earth") setPlaying(false);
+    setObservatoryMode(mode);
+  };
   const [drawer, setDrawer] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
@@ -371,7 +380,12 @@ export default function MissionApp() {
   useEffect(() => {
     const q = new URLSearchParams();
     q.set("layers", (Object.keys(layers) as LayerKey[]).filter((k) => layers[k]).join(","));
-    q.set("view", preset);
+    q.set("view", observatoryMode === "earth" ? preset : observatoryMode);
+    if (observatoryMode !== "earth") {
+      q.set("camera", preset);
+      if (journeySelection.event) q.set("journeyEvent", journeySelection.event);
+      q.set("journeyStage", String(journeySelection.stage));
+    }
     if (cinematic) q.set("cine", "1");
     if (focus) q.set("focus", "1");
     if (earthOnly) q.set("earth", "1");
@@ -390,7 +404,7 @@ export default function MissionApp() {
     if (forecastClock==="local") q.set("clock","local");
     if (ionoOpen) q.set("rfPanel","1");
     window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}`);
-  }, [layers, preset, cinematic, focus, earthOnly, fieldDetail, coreYear, fieldTarget, fieldOpen, live, sample, forecastOpen, forecastHorizon, stormFocus, forecastClock, ionoOpen]);
+  }, [layers, preset, cinematic, focus, earthOnly, fieldDetail, coreYear, fieldTarget, fieldOpen, live, sample, forecastOpen, forecastHorizon, stormFocus, forecastClock, ionoOpen, observatoryMode, journeySelection]);
 
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
   const exportPng = useCallback(() => {
@@ -490,11 +504,19 @@ export default function MissionApp() {
     );
   };
 
+  // Match the existing Event Passport source validation; no new polling or association.
+  const journeySnapshot = passport.safeParse({
+    version:1,captured:Math.max(now,xr.dataUpdatedAt,wind.dataUpdatedAt,kp.dataUpdatedAt),
+    sun:xr.data?.long.at(-1)??null,wind:wind.data?.at(-1)??null,kp:kp.data?.at(-1)??null,
+    score:null,failed:[...(xr.isError?["sun"]:[]),...(wind.isError?["wind"]:[]),...(kp.isError?["kp"]:[])],step:0,
+  });
+
   return (
     <div ref={rootRef} className={"app-root" + (focus ? " focus-mode" : "")}>
       <header className="topbar">
         <div className="brand"><svg className="brand-mark" viewBox="0 0 80 64" width="36" height="29" data-motion={motionOff || lowPower ? "off" : "on"} aria-hidden="true" focusable="false"><rect width="80" height="64" rx="8" fill="#06101d"/><path className="brand-shield" d="M77 8C57 10 42 3 30 3C12 3 3 15 3 32S12 61 30 61C42 61 57 54 77 56" fill="none" stroke="#6e8dff" strokeWidth="2.3" strokeLinecap="round"/><g fill="none" stroke="#61f2dc" strokeWidth="2" strokeLinecap="round"><path className="brand-field-line" d="M30 16C17 8 7 20 7 32S17 56 30 48"/><path className="brand-field-line" d="M30 16C19 12 13 24 13 32S19 52 30 48"/><path className="brand-field-line" d="M30 16C53 4 72 17 72 32S53 60 30 48"/><path className="brand-field-line" d="M30 16C45 8 58 21 58 32S45 56 30 48"/><path className="brand-dipole-trace" pathLength="100" stroke="#e0fff6" strokeWidth="2.4" d="M30 16C17 8 7 20 7 32S17 56 30 48M30 16C53 4 72 17 72 32S53 60 30 48"/></g><circle className="brand-earth" cx="30" cy="32" r="15" fill="#116ca3" stroke="#baf2ff" strokeWidth="1.65"/><g className="brand-continents" fill="#78e2b5"><path d="M17 27L20 21L24 18.7L28 21L26 23.5L27 26.5L23.5 29L21 27Z"/><path d="M25 29.5L29.5 31L31.5 34.7L28.8 38L27.5 44L25.8 38.8L23.6 33Z"/><path d="M33 23L37.5 19.8L42 23.7L39 26.4L35.5 25.4Z"/><path d="M34 27.7L39.4 27.4L43 31.2L40.6 37.8L37.5 40.6L33.7 35.4L32.4 31Z"/></g><path d="M25 19.5Q30 15.2 35 19.5M25 44.5Q30 48.8 35 44.5" fill="none" stroke="#ecfbff" strokeWidth="1.6" strokeLinecap="round"/><circle className="brand-pole" cx="30" cy="16" r="2.6" fill="#f4ffff" stroke="#62f4d7" strokeWidth="1"/><circle className="brand-pole" cx="30" cy="48" r="2.6" fill="#f4ffff" stroke="#62f4d7" strokeWidth="1"/></svg>MAGNETOSPHERE <span>/ EARTH NOW</span></div>
         <div className="topbar-meta">
+          <JourneyModes mode={observatoryMode} onMode={changeObservatoryMode}/>
           <button className="btn-ghost forecast-topbar" onClick={() => setEventOpen(true)}>☉ Event Passport</button>
           <span className={live ? "mode mode-live" : "mode mode-hist"}>{live ? "LIVE" : "HISTORICAL"}</span>
           <span title={"Plasma: " + feedDisplay(st.wind, wind.isError) + "; IMF: " + feedDisplay(st.mag, mag.isError)}>L1 feed <StatusDot s={overall} />{(wind.isError || mag.isError) && <small> · refresh failed</small>}</span>
@@ -518,7 +540,7 @@ export default function MissionApp() {
       <main className="stage">
         <div className="canvas-area">
           <Suspense fallback={<div className="loading">Initializing scene…</div>}>
-            <Scene obscured={eventOpen} tec={tecVisible?tecQ.data??null:null} efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
+            <Scene obscured={eventOpen || observatoryMode !== "earth"} tec={tecVisible?tecQ.data??null:null} efield={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldPoints : null} efieldVectors={live && !historicCore && !activePreview && !activeWhatIf && efieldCurrent ? efieldQ.data?.map.points ?? null : null} goes={live && !historicCore && !activePreview && !activeWhatIf ? goesScene : null} layers={{ ...displayedLayers, mp: activePreview || activeWhatIf ? true : displayedLayers.mp, aurora: displayedLayers.aurora && !!ovValid && !activePreview && !activeWhatIf, wind: displayedLayers.wind && !activeWhatIf }} r0={scenarioModel.r0} alpha={scenarioModel.alpha} speed={activeWhatIf?null:activePreview?.v ?? sample?.v ?? null}
               time={sceneTime} aurora={ovValid ? ov.data!.points : null} preset={preset} presetNonce={nonce} core={core}
               cinematic={cinematic} reducedMotion={motionOff} lowPower={lowPower} fieldDetail={fieldDetail} baseline={baseline && !activePreview && !activeWhatIf} onGlobePick={pickGlobe} onGoesPick={pickGoes} selected={layers.tec&&tecPicked?tecTarget:layers.tec?null:fieldTarget} />
           </Suspense>
@@ -752,6 +774,7 @@ export default function MissionApp() {
       {forecastOpen && <Suspense fallback={<div className="loading" role="status">Loading NOAA predictions…</div>}><ForecastCenter now={now} data={kpForecast.data} fetchedAt={kpForecast.dataUpdatedAt} loading={kpForecast.isPending} error={kpForecast.isError} ovation={ov.data?.observed != null && ov.data.forecast != null ? {observed:ov.data.observed, forecast:ov.data.forecast} : null} onClose={() => setForecastOpen(false)} onRefresh={requestRefresh} incomingSamples={all} previewedAt={activePreview?.t ?? null} onPreview={previewIncoming}
       horizon={forecastHorizon} onHorizon={setForecastHorizon} clock={forecastClock} onClock={setForecastClock}
       selectedStorm={stormFocus} onSelectedStorm={setStormFocus}/></Suspense>}
+      {observatoryMode !== "earth" && <Journey mode={observatoryMode} onMode={changeObservatoryMode} selection={journeySelection} onSelection={setJourneySelection} snapshot={journeySnapshot.success ? journeySnapshot.data : null} reducedMotion={motionOff || lowPower} archive={cmeArchive.data} archiveFailed={cmeArchive.isError} onClose={()=>setObservatoryMode("earth")}/>}
       {eventOpen && <LivePassport now={now} sun={xr} wind={wind} kp={kp} onClose={() => setEventOpen(false)} />}
       {passportOpen && <DataPassport now={now} feeds={feedLines} timeline={timeline} sample={sample} estimatedArrival={arrival} modelR0={model.r0} missingBz={bz === null} onClose={() => setPassportOpen(false)} onRefresh={requestRefresh} />}
       {fieldOpen && <Overlay title="Inspect Earth's magnetic field" onClose={() => setFieldOpen(false)} wide><FieldExplorer core={core} target={fieldTarget} onTarget={setFieldTarget} /></Overlay>}
