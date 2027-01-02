@@ -3,9 +3,10 @@ import { eventById, type ReplayEvent } from "./replay";
 import { XRAY_URL } from "./xray";
 import type { PlanetId } from "./solar-system";
 import { PLANETS, validPlanetDate } from "./solar-system";
+import { flybyId, type FlybyId } from "./planetary-flyby";
 
 export type JourneyMode = "earth" | "journey" | "sun" | "solar-system";
-export type JourneySelection = { event: string | null; stage: number; planet?: PlanetId; planetDate?: string };
+export type JourneySelection = { event: string | null; stage: number; planet?: PlanetId; planetDate?: string; flyby?:FlybyId; flybySample?:number };
 export type JourneyCheckpoint = { key: string; label: string; phase: "sun" | "transit" | "earth"; at: number | null; date: string | null; detail: string; kind: string; source: string };
 
 export function journeyMode(value: string | null): JourneyMode {
@@ -18,7 +19,10 @@ export function readJourneySelection(q: URLSearchParams): JourneySelection {
   const n = raw !== null && /^\d{1,3}$/.test(raw) ? Number(raw) : 0;
   const planet=PLANETS.find(p=>p.id.toLowerCase()===q.get("planet")?.toLowerCase())?.id;
   const date=validPlanetDate(q.get("planetDate"));
-  return { event: id && eventById(id) ? id : null, stage: n, ...(planet?{planet}:{}), ...(date?{planetDate:date}:{}) };
+  const flyby=(!planet||planet==="Jupiter")?flybyId(q.get("flyby")):undefined;
+  const sample=q.get("flybySample");
+  const index=flyby&&sample&&/^\d{1,3}$/.test(sample)?Number(sample):undefined;
+  return { event: id && eventById(id) ? id : null, stage: n, ...(planet?{planet}:{}), ...(date?{planetDate:date}:{}), ...(flyby?{flyby}:{}), ...(index!==undefined?{flybySample:index}:{}) };
 }
 
 /** Source observation times are not an identified common event or transit. */
