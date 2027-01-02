@@ -35,7 +35,8 @@ export default function SolarSystem({selection,onSelection,captured,frozen,onClo
  const pos=positions.find(p=>p.id===planet.id);
  const map=planet.id==="Jupiter"?PLANET_MAPS.Jupiter:planet.id==="Mars"?PLANET_MAPS.Mars:null;
  useEffect(()=>{if(!modal)return;const d=ref.current;if(!d)return;d.showModal();return()=>d.close();},[modal]);
- function pick(value:string){setShowImage(false);setImageState("loading");setShare("");onSelection({...selection,planet:planetId(value),planetDate:day,flyby:undefined,flybySample:undefined});}
+ function clearFlyby():JourneySelection{const next={...selection};delete next.flyby;delete next.flybySample;return next;}
+ function pick(value:string){setShowImage(false);setImageState("loading");setShare("");onSelection({...clearFlyby(),planet:planetId(value),planetDate:day});}
  function date(value:string){setShare("");onSelection({...selection,planet:planet.id,planetDate:new Date(planetEpoch(value,epoch)).toISOString().slice(0,10)});}
  async function copy(){const u=new URL(location.href);u.searchParams.set("view","solar-system");u.searchParams.set("planet",planet.id.toLowerCase());u.searchParams.set("planetDate",day);if(planet.id==="Jupiter"&&selection.flyby){u.searchParams.set("flyby",selection.flyby);u.searchParams.set("flybySample",String(flybySample(selection.flybySample??(selection.flyby==="pj46"?255:60),FLYBYS[selection.flyby].rows)));}else{u.searchParams.delete("flyby");u.searchParams.delete("flybySample");}setShare(u.href);try{await navigator.clipboard.writeText(u.href)}catch{/* selectable fallback */}}
  const body=<div className="journey-shell solar-atlas">
@@ -59,7 +60,7 @@ export default function SolarSystem({selection,onSelection,captured,frozen,onClo
   </section>
  </div>
 
- {planet.id==="Jupiter"&&<div className="solar-receipt"><div><small>MEASURED ARCHIVES · JUNO FGM</small><h2>Spacecraft flybys</h2><p>Replay the original calibrated observations at Jupiter and Ganymede, independent of the atlas epoch.</p></div><button type="button" aria-expanded={!!selection.flyby} onClick={()=>{setShare("");onSelection({...selection,planet:"Jupiter",planetDate:day,flyby:selection.flyby?undefined:"pj46",flybySample:selection.flyby?undefined:255});}}>{selection.flyby?"Close":"Open"} Juno measured flyby recorder</button></div>}
+ {planet.id==="Jupiter"&&<div className="solar-receipt"><div><small>MEASURED ARCHIVES · JUNO FGM</small><h2>Spacecraft flybys</h2><p>Replay the original calibrated observations at Jupiter and Ganymede, independent of the atlas epoch.</p></div><button type="button" aria-expanded={!!selection.flyby} onClick={()=>{setShare("");onSelection({...clearFlyby(),planet:"Jupiter",planetDate:day,...(selection.flyby?{}:{flyby:"pj46" as const,flybySample:255})});}}>{selection.flyby?"Close":"Open"} Juno measured flyby recorder</button></div>}
  {planet.id==="Jupiter"&&selection.flyby&&<FlybyReplay selection={selection} onSelection={next=>{setShare("");onSelection(next)}} onShare={copy} share={share}/>}
  <section className="solar-receipt" aria-label="Planetary magnetic evidence"><div><small>SOURCE RECEIPT · {map?map.kind:"Mission context only"}</small><h2>{map?planet.id==="Jupiter"?"The Great Blue Spot":"Mars' magnetic remnants":"Magnetic environment"}</h2><p>{map?map.scope:"No planet-specific magnetic field arrays are ingested for this view. Missing evidence is not a zero field or a quiet magnetosphere."}</p></div>
  {map&&<><p className="solar-map-meta">{map.id} · published {map.published} · {map.credit}</p>

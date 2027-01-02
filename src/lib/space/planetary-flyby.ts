@@ -100,7 +100,7 @@ export function segments(rows:FieldSample[]):FieldSample[][]{
  for(const [i,r] of rows.entries()){if(!i||r.t-rows[i-1]!.t>GAP_MS)out.push([]);out.at(-1)!.push(r)}return out;
 }
 async function checked(url:string,bytes:number,sha:string,signal?:AbortSignal):Promise<string>{
- const response=await fetch(url,{signal});required(response.ok,"Missing archive");
+ const response=await fetch(url,signal?{signal}:{});required(response.ok,"Missing archive");
  const buffer=await response.arrayBuffer();required(buffer.byteLength===bytes,"Archive byte length");
  required(globalThis.crypto?.subtle,"No secure checksum support");
  const actual=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buffer))).map(n=>n.toString(16).padStart(2,"0")).join("");
