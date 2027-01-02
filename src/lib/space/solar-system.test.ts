@@ -19,7 +19,16 @@ describe("planetary atlas",()=>{
   const p=planetPositions(Date.UTC(2024,4,10)),q=planetPositions(Date.UTC(2025,4,10));
   expect(new Set(p.map(x=>x.id)).size).toBe(8);
   expect(p.map(x=>x.id)).toEqual(PLANETS.map(x=>x.id));
-  for(let i=0;i<8;i++){expect(p[i].au).toBeGreaterThan(0);expect(p[i].x).toBeGreaterThan(0);expect(p[i].x).toBeLessThan(320);expect(p[i].y).toBeGreaterThan(0);expect(p[i].y).toBeLessThan(320);expect(p[i].longitude).not.toBe(q[i].longitude);}
+  expect(q.map(x=>x.id)).toEqual(PLANETS.map(x=>x.id));
+  for(const [i,position] of p.entries()){
+   const next=q[i];
+   if(!next)throw new Error("Missing paired model position: "+position.id);
+   expect(next.id).toBe(position.id);
+   expect(position.au).toBeGreaterThan(0);
+   expect(position.x).toBeGreaterThan(0);expect(position.x).toBeLessThan(320);
+   expect(position.y).toBeGreaterThan(0);expect(position.y).toBeLessThan(320);
+   expect(position.longitude).not.toBe(next.longitude);
+  }
   expect(p.find(x=>x.id==="Earth")!.au).toBeGreaterThan(.98);expect(p.find(x=>x.id==="Earth")!.au).toBeLessThan(1.02);
   expect(p.find(x=>x.id==="Jupiter")!.au).toBeGreaterThan(4.9);expect(p.find(x=>x.id==="Jupiter")!.au).toBeLessThan(5.5);
   expect(()=>planetPositions(NaN)).toThrow();
