@@ -25,6 +25,7 @@ export default function EventReplay(){
    </select>
   </label>
   <p className="replay-summary">{event.summary}</p>
+  <a className="btn" href={location.pathname+"?view=journey&journeyEvent="+encodeURIComponent(event.id)+"&journeyStage="+step}>Open Sun–Earth journey ↗</a>
   <div className="replay-nav">
    <button type="button" className="btn" disabled={step===0} onClick={()=>chooseStep(step-1)}>← Earlier</button>
    <span>Stage {step+1} of {event.stages.length} · {stage.at} UTC date</span>

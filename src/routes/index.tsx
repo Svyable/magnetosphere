@@ -1,4 +1,5 @@
 import {StormLab} from "@/components/mag/StormLab";
+import { journeyMode } from "@/lib/space/journey";
 import { ReplayPassport } from "@/components/mag/EventPassport";
 import { createFileRoute } from "@tanstack/react-router";
 import MissionApp from "@/components/mag/MissionApp";
@@ -24,6 +25,6 @@ function IndexView(){
  const token=typeof window==="undefined"?null:new URLSearchParams(window.location.search).get("event");
  if(!broadcast && token!==null) return <ReplayPassport token={token}/>;
  const storm=typeof window==="undefined"?null:new URLSearchParams(location.search).get("storm");
- if(!broadcast&&storm!==null)return <main className="ep-replay"><div className="ep-dialog"><a href={location.pathname}>Live Earth ↗</a><StormLab token={storm}/></div></main>;
+ if(!broadcast&&storm!==null&&journeyMode(new URLSearchParams(location.search).get("view"))==="earth")return <main className="ep-replay"><div className="ep-dialog"><a href={location.pathname}>Live Earth ↗</a><StormLab token={storm}/></div></main>;
  return broadcast?<BroadcastApp/>:<MissionApp/>;
 }
