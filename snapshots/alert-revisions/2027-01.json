@@ -4,10 +4,25 @@
   "productId": "EF3A",
   "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3798\nIssue Time: 2027 Jan 01 0501 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3797\nBegin Time: 2026 Dec 30 1700 UTC\n\nYesterday Maximum 2MeV Flux: 5431 pfu\nMax time: 2026 Dec 31 1610 UTC"
  },
+ "ALTEF3#3799@2027-01-02T05:00:00.000Z#6ff3cfa0c850580e26c5935ffe799b20b8ad1f01485adec3b761c20c8b8e0ac9": {
+  "issuedAt": "2027-01-02T05:00:00.000Z",
+  "productId": "EF3A",
+  "message": "Space Weather Message Code: ALTEF3\nSerial Number: 3799\nIssue Time: 2027 Jan 02 0500 UTC\n\nCONTINUED ALERT: Electron 2MeV Integral Flux exceeded 1,000pfu\nContinuation of Serial Number: 3798\nBegin Time: 2026 Dec 30 1700 UTC\n\nYesterday Maximum 2MeV Flux: 5940 pfu\nMax time: 2027 Jan 01 1440 UTC"
+ },
  "ALTK04#2707@2027-01-01T21:03:00.000Z#4f337df509fb248c729371c263dd611245422a2972bd387cea0ee5ca932eb59e": {
   "issuedAt": "2027-01-01T21:03:00.000Z",
   "productId": "K04A",
   "message": "Space Weather Message Code: ALTK04\nSerial Number: 2707\nIssue Time: 2027 Jan 01 2103 UTC\n\nALERT: Geomagnetic K-index of 4 \nThreshold Reached: 2027 Jan 01 2058 UTC\nSynoptic Period: 1800-2100\nActive Warning: YES\nComment: \n\nNOAA Space Weather Scale descriptions can be found at\nwww.swpc.noaa.gov/noaa-scales-explanation\n\nPotential Impacts: Area of impact primarily poleward of 65 degrees Geomagnetic Latitude.\nInduced Currents - Weak power grid fluctuations can occur.\nAurora - Aurora may be visible at high latitudes such as Canada and Alaska."
+ },
+ "ALTTP2#1541@2027-01-01T23:59:00.000Z#410337ae375d1d577cd7ab7401915ebe72e443b10c22ec8302c25357406b7005": {
+  "issuedAt": "2027-01-01T23:59:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1541\nIssue Time: 2027 Jan 01 2359 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2027 Jan 01 2332 UTC\nEstimate Velocity: 839 km/s\nComment:"
+ },
+ "ALTTP2#1542@2027-01-02T02:02:00.000Z#2d2d7af44cc64620f25ce9cb1f4581bf67a39a68980f533bdd652e598d7c0510": {
+  "issuedAt": "2027-01-02T02:02:00.000Z",
+  "productId": "TIIA",
+  "message": "Space Weather Message Code: ALTTP2\nSerial Number: 1542\nIssue Time: 2027 Jan 02 0202 UTC\n\nALERT: Type II Radio Emission \nBegin Time: 2027 Jan 02 0120 UTC\nEstimate Velocity: 869 km/s\nComment:"
  },
  "WARK04#5482@2027-01-01T16:50:00.000Z#235a2b2f6261d75eb1c4001681cd1d01a7dde7eb78e17ad0f6dedd5d689ab566": {
   "issuedAt": "2027-01-01T16:50:00.000Z",
