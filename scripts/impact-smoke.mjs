@@ -65,6 +65,39 @@ async function checkJourney(p,width,url,motion=false){
   await p.locator("#scene-wrap[data-globe-ready=true] canvas").waitFor({timeout:60000});
   await p.goto(url,{waitUntil:"domcontentloaded"});
 }
+async function checkSolarSystem(p,width,url){
+  await p.getByRole("navigation",{name:"Observatory view"}).getByRole("button",{name:"Solar System",exact:true}).click();
+  const d=p.getByRole("dialog",{name:"Solar System atlas"});
+  await d.getByRole("heading",{name:"Solar System",exact:true}).waitFor();
+  await d.getByRole("heading",{name:"Jupiter",exact:true}).waitFor();
+  await d.getByText(/PIA25035 · published 2021-12-17/).waitFor();
+  const nav=d.getByRole("navigation",{name:"Select planet"});
+  assert.equal(await nav.getByRole("button").count(),8);
+  await nav.getByRole("button",{name:"Mars",exact:true}).click();
+  await d.getByRole("heading",{name:"Mars",exact:true}).waitFor();
+  await d.getByText(/PIA02819 · published 2001-01-17/).waitFor();
+  await d.getByText(/No global dynamo field today/).waitFor();
+  await d.getByRole("button",{name:"Load original NASA science map"}).click();
+  // Offline route fixture blocks remote images; a real unavailable-source state must be visible.
+  await d.getByText(/Source image unavailable/).waitFor();
+  await d.getByLabel("Planetary epoch",{exact:true}).fill("2024-05-10");
+  await d.getByRole("button",{name:"Share atlas"}).click();
+  const link=await d.getByRole("textbox",{name:"Atlas share link"}).inputValue();
+  assert.equal(new URL(link).searchParams.get("view"),"solar-system");
+  assert.equal(new URL(link).searchParams.get("planet"),"mars");
+  assert.equal(new URL(link).searchParams.get("planetDate"),"2024-05-10");
+  assert(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Solar System overflow "+width);
+  await p.screenshot({path:out+"/solar-system-"+width+".png"});
+  await p.goto(link,{waitUntil:"domcontentloaded"});
+  await d.getByRole("heading",{name:"Mars",exact:true}).waitFor();
+  assert.equal(await d.getByLabel("Planetary epoch",{exact:true}).inputValue(),"2024-05-10");
+  await d.getByRole("navigation",{name:"Observatory view"}).getByRole("button",{name:"Sun",exact:true}).click();
+  await p.getByRole("dialog",{name:"Sun Earth observatory"}).getByRole("heading",{name:"The Sun",exact:true}).waitFor();
+  await p.keyboard.press("Escape");
+  await p.getByRole("dialog",{name:"Sun Earth observatory"}).waitFor({state:"hidden"});
+  await p.locator("#scene-wrap[data-globe-ready=true] canvas").waitFor({timeout:60000});
+  await p.goto(url,{waitUntil:"domcontentloaded"});
+}
 try {
   for (const width of [320, 390, 1440]) {
     const p = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: "reduce" });
@@ -90,6 +123,7 @@ try {
     });
     await p.goto(url, { waitUntil: "domcontentloaded" });
     await checkJourney(p,width,url);
+    await checkSolarSystem(p,width,url);
     const click = (name) => p.getByRole("button", { name }).first().click();
     await click(/Event Passport/);
     await click(/Earth impact/);
@@ -214,7 +248,7 @@ try {
   await p.goto(url,{waitUntil:"domcontentloaded"});
   assert(await p.evaluate(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches));
   await p.locator('.brand-mark[data-motion="on"]').waitFor();
-  await checkJourney(p,1280,url,true);assert.deepEqual(errors,[]);await p.close();
+  await checkJourney(p,1280,url,true);await checkSolarSystem(p,1280,url);assert.deepEqual(errors,[]);await p.close();
 } finally {
   await browser.close();
 }
