@@ -13,6 +13,48 @@ const browser = await chromium.launch({
     "--no-sandbox",
   ],
 });
+async function checkAtmosphere(p,width,url){
+ const panel=p.getByRole("region",{name:"GEOS Earth atmosphere model"});
+ const layer=panel.getByRole("combobox",{name:"Atmosphere model layer"});
+ assert.equal(await layer.inputValue(),"off");
+ await p.locator('#scene-wrap[data-geos-active="false"]').waitFor();
+ await layer.selectOption("salt");
+ await panel.getByText(/2027-01-01 18:00 → 2027-01-01 21:00 UTC/).waitFor();
+ await p.locator('#scene-wrap[data-geos-active="true"]').waitFor();
+ assert(await panel.getByText(/NASA GEOS-FP assimilation model, not a measurement or live forecast/).isVisible());
+ const slider=panel.getByRole("slider",{name:"Atmosphere model frame"});
+ await slider.press("Home");assert.equal(await slider.inputValue(),"0");
+ await panel.getByText(/2027-01-01 12:00 → 2027-01-01 15:00 UTC/).waitFor();
+ assert(await p.waitForFunction(()=>new URLSearchParams(location.search).get("geosFrame")==="0"));
+ const route="**/data/geos/v1/dust.json";
+ await p.route(route,r=>r.abort(),{times:1});
+ await layer.selectOption("dust");
+ await panel.getByText(/GEOS archive unavailable or failed validation/).waitFor();
+ await p.locator('#scene-wrap[data-geos-active="false"]').waitFor();
+ await panel.getByRole("button",{name:"Retry GEOS archive"}).click();
+ await p.locator('#scene-wrap[data-geos-active="true"]').waitFor();
+ await panel.getByText(/2027-01-01 18:00 → 2027-01-01 21:00 UTC/).waitFor();
+ await p.screenshot({path:out+"/geos-earth-"+width+".png"});
+ await p.getByRole("navigation",{name:"Observatory view"}).getByRole("button",{name:"Sun–Earth",exact:true}).click();
+ const journey=p.getByRole("dialog",{name:"Sun Earth observatory"});
+ await journey.getByText("Archived GEOS model · Greenwich view").waitFor();
+ await journey.locator('.journey-earth svg image[aria-label="GEOS modeled Earth atmospheric layer, geographic Greenwich view"]').waitFor({state:"visible"});
+ assert.equal(await journey.locator(".journey-sun svg image").count(),0);
+ const jp=journey.getByRole("region",{name:"GEOS Earth atmosphere model"});
+ assert.equal(await jp.getByRole("combobox",{name:"Atmosphere model layer"}).inputValue(),"dust");
+ await jp.getByRole("slider",{name:"Atmosphere model frame"}).press("Home");
+ await journey.getByRole("button",{name:"Share",exact:true}).click();
+ const link=await journey.getByRole("textbox",{name:"Journey share link"}).inputValue();
+ const q=new URL(link).searchParams;assert.equal(q.get("geos"),"dust");assert.equal(q.get("geosArchive"),"v1");assert.equal(q.get("geosFrame"),"0");
+ assert(await journey.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"GEOS overflow "+width);
+ await p.screenshot({path:out+"/geos-journey-"+width+".png"});
+ await p.goto(link,{waitUntil:"domcontentloaded"});
+ const jd=p.getByRole("region",{name:"GEOS Earth atmosphere model"});await jd.getByText(/2027-01-01 12:00 → 2027-01-01 15:00 UTC/).waitFor();
+ await p.getByRole("navigation",{name:"Observatory view"}).getByRole("button",{name:"Sun",exact:true}).click();
+ assert.equal(await p.getByRole("region",{name:"GEOS Earth atmosphere model"}).count(),0);
+ await p.goto(url,{waitUntil:"domcontentloaded"});
+ await p.locator('#scene-wrap[data-geos-active="false"]').waitFor();
+}
 async function checkJourney(p,width,url,motion=false){
   const modes=p.getByRole("navigation",{name:"Observatory view"});
   assert.equal(await modes.getByRole("button",{name:"Earth",exact:true}).getAttribute("aria-pressed"),"true");
@@ -148,6 +190,7 @@ try {
       return route.abort();
     });
     await p.goto(url, { waitUntil: "domcontentloaded" });
+    await checkAtmosphere(p,width,url);
     await checkJourney(p,width,url);
     await checkSolarSystem(p,width,url);
     const click = (name) => p.getByRole("button", { name }).first().click();
@@ -274,7 +317,7 @@ try {
   await p.goto(url,{waitUntil:"domcontentloaded"});
   assert(await p.evaluate(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches));
   await p.locator('.brand-mark[data-motion="on"]').waitFor();
-  await checkJourney(p,1280,url,true);await checkSolarSystem(p,1280,url);assert.deepEqual(errors,[]);await p.close();
+  await checkAtmosphere(p,1280,url);await checkJourney(p,1280,url,true);await checkSolarSystem(p,1280,url);assert.deepEqual(errors,[]);await p.close();
 } finally {
   await browser.close();
 }

@@ -1,0 +1,14 @@
+.geos-control{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid #31566c;border-radius:9px;background:linear-gradient(145deg,#102a37,#0a1423);color:#d7e8f3;font-size:.78rem;margin:8px 0}
+.geos-control *{box-sizing:border-box;min-width:0}.geos-control header{display:grid;gap:2px}.geos-control header small{font-size:.65rem;color:#a4ddd9;letter-spacing:.05em}.geos-control h3{font-size:1rem;color:#e6fffb;margin:0}
+.geos-control p{font-size:.75rem;line-height:1.5;margin:0;overflow-wrap:anywhere;color:#bfcedc}
+.geos-control a{color:#9ae9e3;text-decoration:underline;overflow-wrap:anywhere}
+.geos-control label{display:grid;gap:3px;font-size:.74rem;color:#bcd1e4}
+.geos-control select{width:100%;max-width:100%;background:#122333;color:#effbff;border:1px solid #42647a;border-radius:5px;padding:.38rem;font:inherit}
+.geos-model-label{color:#f0d79f!important;font-weight:600}
+.geos-time{display:grid;gap:3px;color:#c9edf0}.geos-time small,.geos-time span{font-size:.68rem;color:#adc8d7}.geos-time strong{font-size:.82rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.geos-legend{display:grid;gap:3px}.geos-ramp{height:8px;border-radius:6px;display:block}.geos-legend>div{display:flex;justify-content:space-between;color:#d9e9ef;font-variant-numeric:tabular-nums}.geos-legend small{font-size:.68rem;color:#afc6d8;line-height:1.4}
+.geos-slider input{width:100%;accent-color:#76dfd6}
+.geos-buttons{display:flex;flex-wrap:wrap;gap:5px}.geos-buttons button,.geos-control [role=alert] button{background:#142d3c;color:#e9fbfb;border:1px solid #456878;border-radius:5px;padding:.42rem .6rem;font:inherit;cursor:pointer}.geos-buttons button:disabled{opacity:.5;cursor:default}
+.geos-control :is(button,select,input,summary,a):focus-visible{outline:2px solid #93fae5;outline-offset:2px}.geos-control summary{cursor:pointer;font-weight:600;color:#cceaff}
+.geos-hash{font-family:monospace;font-size:.68rem!important}.geos-credit{font-size:.67rem!important;color:#a5bdca!important}
+.geos-overlay-note{position:absolute;left:10px;top:10px;z-index:2;max-width:calc(100% - 20px);background:#081826db;border:1px solid #45818a;padding:6px 9px;border-radius:6px;color:#d5fffa;font-size:.7rem;pointer-events:none;overflow-wrap:anywhere}

@@ -13,6 +13,7 @@ import { FIELD_DETAIL, type FieldDetail } from "@/lib/space/visuals";
 export interface CoreField { grid: FieldGrid; north: PoleMotion; south: PoleMotion; geomag: LatLon; year: number }
 
 import {tecRgb,TEC_WIDTH,TEC_HEIGHT,type TecGrid} from "@/lib/space/glotec";
+import {geosPixels,GEOS_W,GEOS_H,type GeosFrame} from "@/lib/space/geos-atmosphere";
 export type LayerKey = "saa" | "poles" | "mp" | "bs" | "fl" | "tail" | "wind" | "aurora" | "axes" | "geo" | "labels" | "efield" | "goes" | "tec";
 export type Preset = "global" | "earth" | "tail" | "saa" | "arctic" | "conus";
 
@@ -43,6 +44,7 @@ export interface SceneProps {
   /** Model components in geographic north/east, mV/km. */
   efieldVectors?: EPoint[] | null;
   tec?: TecGrid | null;
+  atmosphere?:GeosFrame|null;
   /** GOES magnetometer satellites at their NOAA-listed slots (degrees west). */
   goes?: { sat: number; lonWest: number; state: string; hp: number | null }[] | null;
 }
@@ -117,6 +119,19 @@ function TecMap({grid}:{grid:TecGrid}){
  },[grid]);
  useEffect(()=>()=>tex.dispose(),[tex]);
  return <mesh><sphereGeometry args={[1.009,96,72]}/><meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false}/></mesh>;
+}
+/** Source grid nodes are at ±90 latitude and −180 longitude, not pixel centers.
+ * Align texture coordinates to exact geographic nodes; nearest filtering avoids fictitious data. */
+function GeosMap({frame}:{frame:GeosFrame}){
+ const tex=useMemo(()=>{
+  const canvas=document.createElement("canvas");canvas.width=GEOS_W;canvas.height=GEOS_H;
+  const ctx=canvas.getContext("2d")!,img=ctx.createImageData(GEOS_W,GEOS_H);img.data.set(geosPixels(frame));ctx.putImageData(img,0,0);
+  const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;
+  t.offset.set(.5/GEOS_W,.5/GEOS_H);t.repeat.set(1,(GEOS_H-1)/GEOS_H);
+  t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;
+  return t;
+ },[frame]);useEffect(()=>()=>tex.dispose(),[tex]);
+ return <mesh><sphereGeometry args={[1.003,96,72]}/><meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false}/></mesh>;
 }
 function SaaLabel({ grid }: { grid: FieldGrid }) {
   const pos = useMemo(() => geoDir(grid.min.lat, grid.min.lon, 1.08), [grid]);
@@ -570,6 +585,7 @@ function World(p: SceneProps) {
           {L.aurora && p.aurora && <AuroraDots points={p.aurora} />}
           {L.efield && p.efield && <EfieldDots points={p.efield} />}
           {L.efield && p.efieldVectors && <EfieldVectors points={p.efieldVectors}/>}
+          {p.atmosphere&&<GeosMap frame={p.atmosphere}/>}
           {L.tec && p.tec && <TecMap grid={p.tec}/>}
           {L.goes && p.goes && <GoesSats sats={p.goes} labels={L.labels} onPick={p.onGoesPick} />}
           {L.saa && p.core && <FieldMap grid={p.core.grid} />}
@@ -644,7 +660,7 @@ export default function Scene(props: SceneProps) {
     };
   }, []);
   return (
-    <div ref={wrapRef} className="absolute inset-0" id="scene-wrap">
+    <div ref={wrapRef} className="absolute inset-0" id="scene-wrap" data-geos-active={props.atmosphere?"true":"false"}>
       <Canvas
         frameloop={props.obscured ? "demand" : "always"}
         dpr={props.lowPower ? [1, 1.25] : [1, 2]}
